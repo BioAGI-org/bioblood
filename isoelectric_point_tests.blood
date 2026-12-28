@@ -1,0 +1,12 @@
+namespace bio.isoelectric_point.tests
+
+test "a small peptide" {
+    let pi = bio.isoelectric_point.pi("INGAR")?
+    assert std.text.fmt_f64_fixed(pi, 2) == "9.75"
+    let charge = bio.isoelectric_point.charge_at_ph("INGAR", 7.0)?
+    assert std.text.fmt_f64_fixed(charge, 2) == "0.76"
+}
+
+test "an empty protein has no charge" {
+    assert (try bio.isoelectric_point.pi("")) == .Err(.EmptySequence)
+}

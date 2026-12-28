@@ -1,0 +1,49 @@
+namespace bio.prot_param.tests
+
+/// The example protein from the Python documentation.
+const PROTEIN: str = "MAEGEITTFTALTEKFNLPPGNYKKPKLLYCSNGGHFLRILPDGTVDGTRDRSDQHIQLQLSAESVGEVYIKSTETGQYLAMDTSGLLYGSQTPSEECLFLERLEENHYNTYTSKKHAEKNWFVGLKKNGSCKRGPRTHYGQKAILFLPLPV"
+
+priv fn two_decimals(x: f64) -> str { std.text.fmt_f64_fixed(x, 2) }
+
+test "counting amino acids" {
+    assert bio.prot_param.count_amino_acids(PROTEIN).get('E')? == 12
+    assert two_decimals(bio.prot_param.amino_acids_percent(PROTEIN)?.get('L')?) == "11.84"
+}
+
+test "one number for the whole protein" {
+    assert two_decimals(bio.prot_param.aromaticity(PROTEIN)?) == "0.10"
+    assert two_decimals(bio.prot_param.instability_index(PROTEIN)?) == "41.98"
+    assert two_decimals(bio.prot_param.gravy(PROTEIN, .{})?) == "-0.60"
+    assert two_decimals(bio.prot_param.gravy(PROTEIN, scale: bio.prot_param.ABODERIN)?) == "4.57"
+    assert two_decimals(bio.prot_param.isoelectric_point(PROTEIN)?) == "7.72"
+    assert two_decimals(bio.prot_param.charge_at_ph(PROTEIN, 2.0)?) == "23.89"
+}
+
+test "structure and light absorption" {
+    let structure = bio.prot_param.secondary_structure_fraction(PROTEIN)?
+    assert two_decimals(structure.helix) == "0.33"
+    assert two_decimals(structure.turn) == "0.29"
+    assert two_decimals(structure.sheet) == "0.37"
+    let extinction = bio.prot_param.molar_extinction_coefficient(PROTEIN)
+    assert extinction.reduced == 17420
+    assert extinction.cystines == 17545
+}
+
+test "a profile has one score for each full window" {
+    let scale = bio.prot_param.HOPP_WOODS
+    assert bio.prot_param.protein_scale("RAD", scale, window: 1)? == [3.0, -0.5, 3.0]
+    assert bio.prot_param.protein_scale("RAD", scale, window: 2)? == [1.25, 1.25]
+    assert bio.prot_param.protein_scale("RAD", scale, window: 3, edge: 0.0)? == [-0.5]
+    assert bio.prot_param.protein_scale("RAD", scale, window: 9)?.is_empty()
+    assert bio.prot_param.protein_scale("RAD", scale, window: std.u64.MAX)?.is_empty()
+    assert bio.prot_param.flexibility(PROTEIN)?.len() == PROTEIN.len() - 8
+}
+
+test "questions with no answer" {
+    let scale = bio.prot_param.HOPP_WOODS
+    assert (try bio.prot_param.gravy("", .{})) == .Err(.EmptySequence)
+    assert (try bio.prot_param.gravy("MAX", .{})) == .Err(.UnknownAminoAcid { letter: "X" })
+    assert (try bio.prot_param.protein_scale("RAD", scale, window: 0)) == .Err(.EmptyWindow)
+    assert (try bio.prot_param.protein_scale("RAD", scale, window: 2, edge: 0.0))
+        == .Err(.ZeroWeights { window: 2, edge: 0.0 })
+}
