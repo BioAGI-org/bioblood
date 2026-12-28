@@ -1,0 +1,90 @@
+/// `bio` for other languages: C functions that Python or a web page can call. Text goes in as a
+/// pointer and a length. A negative answer means it failed; see `Failure`.
+namespace bio.cabi
+
+/// Why a call failed, as the number it returns.
+@derive(Copy, Eq, Show)
+pub enum Failure { BadInput, TooSmall }
+
+pub fn Failure.code(failure: Failure) -> i64 {
+    match failure {
+        .BadInput => -1
+        .TooSmall => -2
+    }
+}
+
+/// How to align. The fields match a C struct of six numbers.
+@repr(C) @derive(Copy)
+pub struct Settings {
+    /// 1 for a local alignment, 0 for a global one.
+    pub local: u32
+    /// 1 to score with BLOSUM62, 0 to use `match_score` and `mismatch_score`.
+    pub blosum62: u32
+    pub match_score: f64
+    pub mismatch_score: f64
+    pub open: f64
+    pub extend: f64
+}
+
+priv fn Settings.options(settings: Settings) -> bio.pairwise.Options {
+    let gaps = bio.pairwise.GapPlaces.everywhere(.{ open: settings.open, extend: settings.extend })
+    bio.pairwise.Options {
+        mode: if settings.local == 1 { .Local } else { .Global }
+        substitution: if settings.blosum62 == 1 { .Matrix(protein_matrix()) } else {
+            .Letters { match_score: settings.match_score, mismatch_score: settings.mismatch_score }
+        }
+        insertion: gaps
+        deletion: gaps
+        max_cells: 100_000_000
+    }
+}
+
+priv fn protein_matrix() -> bio.substitution_matrix.SubstitutionMatrix {
+    bio.substitution_matrix.load(.Blosum62).with_letters_like("UO", 'X')
+}
+
+/// Write the score of the best alignment to `score[0]`.
+@export("bio_score")
+pub fn score(target: [u8], query: [u8], settings: Settings, mut score: [f64]) -> i64 {
+    if score.is_empty() { return Failure.TooSmall.code() }
+    let a = std.text.from_utf8_lossy(target)
+    let b = std.text.from_utf8_lossy(query)
+    score[0] = bio.pairwise.score(a, b, settings.options()) ?? { return Failure.BadInput.code() }
+    0
+}
+
+/// Write one of the best alignments to `text`, laid out for reading. Returns its length.
+@export("bio_align")
+pub fn align(target: [u8], query: [u8], settings: Settings, mut text: [u8]) -> i64 {
+    let a = std.text.from_utf8_lossy(target)
+    let b = std.text.from_utf8_lossy(query)
+    let alignments = bio.pairwise.align(a, b, settings.options()) ?? { return Failure.BadInput.code() }
+    let .Some(best) = alignments.next() else { return 0 }
+    let layout = std.bytes.of_str(best.format())
+    if layout.len() > text.len() { return Failure.TooSmall.code() }
+    for i in 0..layout.len() { text[i] = layout[i] }
+    layout.len().to_i64()
+}
+
+/// Write the best local score of `query` with each target to `scores`, using every core and
+/// BLOSUM62 with penalties of 11 and 1. The targets are one after another in `targets`, and
+/// `ends` says where each one stops.
+@export("bio_search")
+pub fn search(query: [u8], targets: [u8], ends: [u64], mut scores: [i64]) -> i64 {
+    if scores.len() < ends.len() { return Failure.TooSmall.code() }
+    let sequences: Vec<str> = Vec.with_capacity(ends.len())
+    let start: u64 = 0
+    for end in ends {
+        if end < start || end > targets.len() { return Failure.BadInput.code() }
+        sequences.push(std.text.from_utf8_lossy(targets[start..end]))
+        start = end
+    }
+    provide { std.tasks.PoolTasks } {
+        let wanted = std.text.from_utf8_lossy(query)
+        let found = bio.search.scores(wanted, sequences, matrix: protein_matrix()) ?? {
+            return Failure.BadInput.code()
+        }
+        for i in 0..found.len() { scores[i] = found[i] }
+    }
+    0
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioBlood: align two sequences</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 25%, transparent); }
+  body { font: 1.05rem/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  textarea, select { font: 1rem ui-monospace, monospace; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; }
+  textarea { width: 100%; box-sizing: border-box; }
+  .choices { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+  select { display: block; }
+  pre { font: .95rem/1.4 ui-monospace, monospace; overflow-x: auto; border-top: 1px solid var(--line); padding-top: 1rem; }
+</style>
+<h1>Align two sequences</h1>
+<p>Everything happens on this page. Your sequences are not sent anywhere.</p>
+<label for="target">Target</label>
+<textarea id="target" rows="3" spellcheck="false">MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHG</textarea>
+<label for="query">Query</label>
+<textarea id="query" rows="3" spellcheck="false">MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHG</textarea>
+<div class="choices">
+  <label>Letters <select id="kind"><option value="1">Protein (BLOSUM62)</option><option value="0">DNA or RNA</option></select></label>
+  <label>Line up <select id="local"><option value="0">All of both</option><option value="1">The best part</option></select></label>
+</div>
+<p id="summary" role="status"></p>
+<pre id="result"></pre>
+<script type="module">
+const bytes = Uint8Array.from(atob("WASM_BASE64"), c => c.charCodeAt(0));
+// The module asks for nothing from the page, so there is nothing to pass it.
+const bio = (await WebAssembly.instantiate(bytes, {})).instance.exports;
+bio.__wasm_call_ctors();
+const field = id => document.getElementById(id);
+const letters = id => new TextEncoder().encode(field(id).value.replace(/^>.*$/gm, "").replace(/\s/g, "").toUpperCase());
+
+function align() {
+  const target = letters("target"), query = letters("query");
+  const room = (Math.floor((target.length + query.length) / 60) + 3) * 300;
+  const sizes = [target.length, query.length, 40, room, 8];
+  const places = sizes.map(size => bio.blood_alloc(Math.max(size, 1), 16) >>> 0);
+  if (places.includes(0)) return show("There is not enough memory for these sequences.", "");
+  const [a, b, settings, text, score] = places;
+  try {
+    new Uint8Array(bio.memory.buffer).set(target, a);
+    new Uint8Array(bio.memory.buffer).set(query, b);
+    const protein = Number(field("kind").value);
+    const view = new DataView(bio.memory.buffer);
+    view.setUint32(settings, Number(field("local").value), true);
+    view.setUint32(settings + 4, protein, true);
+    [2, -1, protein ? -11 : -5, protein ? -1 : -2].forEach((x, i) => view.setFloat64(settings + 8 + 8 * i, x, true));
+    const start = performance.now();
+    const length = Number(bio.bio_align(a, target.length, b, query.length, settings, text, room));
+    if (length < 0) return show("These cannot be aligned. Check for empty boxes, unexpected letters or very long sequences.", "");
+    const took = performance.now() - start;
+    bio.bio_score(a, target.length, b, query.length, settings, score, 1);
+    const points = new DataView(bio.memory.buffer).getFloat64(score, true);
+    show(`Score ${points}, found in ${took.toFixed(1)} ms.`,
+      new TextDecoder().decode(new Uint8Array(bio.memory.buffer, text, length)));
+  } finally {
+    places.forEach((place, i) => bio.blood_free(place, Math.max(sizes[i], 1)));
+  }
+}
+
+function show(summary, result) {
+  field("summary").textContent = summary;
+  field("result").textContent = result;
+}
+
+for (const id of ["target", "query", "kind", "local"]) field(id).addEventListener("input", align);
+align();
+</script>
+</html>

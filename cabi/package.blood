@@ -1,0 +1,7 @@
+Package {
+    name: "bio.cabi"
+    // It may use the processor cores and nothing else.
+    caps: [.Scheduler]
+    deps: [Dep { name: "bio", caps: [] }]
+    ffi: Ffi { symbols: ["bio_*"] }
+}
