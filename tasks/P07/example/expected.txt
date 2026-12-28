@@ -1,0 +1,5 @@
+sample	reads	bases
+liver	1	4
+heart	1	2
+ambiguous	0	0
+unassigned	1	6

@@ -1,0 +1,1 @@
+./run example/reads.fastq 20 5

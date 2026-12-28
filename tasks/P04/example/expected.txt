@@ -1,0 +1,3 @@
+rank	id	score
+1	same	62
+2	near	17

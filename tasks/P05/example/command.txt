@@ -1,0 +1,1 @@
+./run example/reference.fasta example/sample.fasta

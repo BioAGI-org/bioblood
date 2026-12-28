@@ -1,0 +1,1 @@
+./run example/barcodes.tsv example/reads.fastq 1
