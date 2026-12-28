@@ -1,0 +1,147 @@
+{
+ "python": "3.12.3",
+ "cpu": "Intel(R) Xeon(R) Platinum 8276 CPU @ 2.20GHz",
+ "everyday": [
+  {
+   "what": "reverse_complement",
+   "python_s": 0.005368801997974515,
+   "blood_s": 0.005589579
+  },
+  {
+   "what": "gc_fraction",
+   "python_s": 0.045624082908034325,
+   "blood_s": 0.014701908
+  },
+  {
+   "what": "crc64",
+   "python_s": 0.8117185381706804,
+   "blood_s": 0.020534874
+  },
+  {
+   "what": "translate",
+   "python_s": 0.07597075309604406,
+   "blood_s": 0.02735536
+  },
+  {
+   "what": "parse_fasta",
+   "python_s": 0.15429650899022818,
+   "blood_s": 0.082959782
+  },
+  {
+   "what": "tm_nn_1000",
+   "python_s": 0.01272859307937324,
+   "blood_s": 0.00586288
+  }
+ ],
+ "pairwise": [
+  {
+   "what": "score",
+   "mode": "global",
+   "gaps": "open and extend",
+   "python_s": 0.013127873884513974,
+   "blood_s": 0.015022112987935543
+  },
+  {
+   "what": "alignment",
+   "mode": "global",
+   "gaps": "open and extend",
+   "python_s": 0.06305435905233026,
+   "blood_s": 0.03513406100682914
+  },
+  {
+   "what": "score",
+   "mode": "global",
+   "gaps": "simple",
+   "python_s": 0.00830669398419559,
+   "blood_s": 0.014980870997533202
+  },
+  {
+   "what": "alignment",
+   "mode": "global",
+   "gaps": "simple",
+   "python_s": 0.03125415509566665,
+   "blood_s": 0.035162616055458784
+  },
+  {
+   "what": "score",
+   "mode": "local",
+   "gaps": "open and extend",
+   "python_s": 0.02741815010085702,
+   "blood_s": 0.01578777190297842
+  },
+  {
+   "what": "alignment",
+   "mode": "local",
+   "gaps": "open and extend",
+   "python_s": 0.09150668908841908,
+   "blood_s": 0.07231833995319903
+  },
+  {
+   "what": "score",
+   "mode": "local",
+   "gaps": "simple",
+   "python_s": 0.00810945499688387,
+   "blood_s": 0.015783439856022596
+  },
+  {
+   "what": "alignment",
+   "mode": "local",
+   "gaps": "simple",
+   "python_s": 0.06135223200544715,
+   "blood_s": 0.06681684101931751
+  }
+ ],
+ "search": [
+  {
+   "query": "HBA_HUMAN",
+   "letters": 142,
+   "python_gcups": 0.14037644126804982,
+   "parasail_gcups": 4.715602507002367,
+   "blood_gcups": 3.8137710838773504
+  },
+  {
+   "query": "P53_HUMAN",
+   "letters": 393,
+   "python_gcups": 0.14074205324034098,
+   "parasail_gcups": 9.521634298242809,
+   "blood_gcups": 6.1474399776736846
+  },
+  {
+   "query": "EGFR_HUMAN",
+   "letters": 1210,
+   "python_gcups": 0.1389548706551072,
+   "parasail_gcups": 15.524908559556097,
+   "blood_gcups": 7.811281069851267
+  }
+ ],
+ "threads": [
+  {
+   "threads": 1,
+   "gcups": 7.879931865904176
+  },
+  {
+   "threads": 2,
+   "gcups": 14.988611747057355
+  },
+  {
+   "threads": 4,
+   "gcups": 27.89066434817255
+  },
+  {
+   "threads": 8,
+   "gcups": 51.597478923084694
+  },
+  {
+   "threads": 16,
+   "gcups": 79.40567567121556
+  },
+  {
+   "threads": 32,
+   "gcups": 95.37604035788658
+  },
+  {
+   "threads": 56,
+   "gcups": 94.84708811245729
+  }
+ ]
+}

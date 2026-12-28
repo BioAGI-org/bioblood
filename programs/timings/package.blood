@@ -1,0 +1,6 @@
+Package {
+    name: "timings"
+    entry: "timings.main"
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [Dep { name: "bio", caps: [.Scheduler] }]
+}

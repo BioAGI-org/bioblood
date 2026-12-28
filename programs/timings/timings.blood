@@ -1,0 +1,43 @@
+/// `timings dna.txt proteins.fasta`: time the everyday functions. bench/compare.py runs this and
+/// does the same in Python. Each line is a name, the best time in nanoseconds, and an answer that
+/// the two languages must agree on.
+namespace timings
+
+priv const ROUNDS: u64 = 5
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let dna = std.sys.Fs.read_text(args[0])?
+        let fasta = std.sys.Fs.read_text(args[1])?
+        let primer = dna[0..25]
+
+        report("reverse_complement", best_of() { => bio.seq.reverse_complement(dna).len() })?
+        report("gc_fraction", best_of() { => (bio.seq_utils.gc_fraction(dna, .Remove) * 1e9).to_u64() })?
+        report("crc64", best_of() { => bio.checksum.crc64(dna).len() })?
+        report("translate", best_of() { => (bio.seq.translate(dna, .{}) ?? "").len() })?
+        report("parse_fasta", best_of() { => (bio.fasta.parse(fasta) ?? []).len() })?
+        report("tm_nn_1000", best_of() { =>
+            let total = 0.0
+            for _ in 0..1000 { total += bio.melting_temp.tm_nn(primer, .{}) ?? 0.0 }
+            total.to_u64()
+        })?
+    }
+}
+
+@derive(Copy)
+priv struct Timing { nanoseconds: u64, answer: u64 }
+
+priv fn best_of(work: () -> u64) -> Timing {
+    let best = Timing { nanoseconds: std.u64.MAX, answer: 0 }
+    for _ in 0..ROUNDS {
+        let start = std.perf.now_ns()
+        let answer = work()
+        best = .{ nanoseconds: std.num.min(best.nanoseconds, std.perf.now_ns() - start), answer }
+    }
+    best
+}
+
+priv fn report(name: str, timing: Timing) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$name ${timing.nanoseconds} ${timing.answer}\n")?
+}
