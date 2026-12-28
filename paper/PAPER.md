@@ -246,6 +246,8 @@ Four practical points follow.
 
 - **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page. A list of properties may help when the task is vague. That is the next
   experiment to do.
+- **We did not test the second version on its own.** Every agent without the list wrote one, so it is the likely reason for their success, but other things may have
+  contributed.
 - **A second version shares misunderstandings.** If the specification is wrong, or both agents read it the same way, both versions will be wrong together. Our planted mistakes cannot show this.
 - **One author.** The same AI model wrote the programs, tests, properties and analysis, with an interest in Blood's success. The properties were written after
   seeing the overall results of experiment A and some examples. No human expert has yet reviewed the tasks or properties.
