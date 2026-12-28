@@ -1,0 +1,49 @@
+namespace app
+
+struct Group { id: str, seq: str, size: u64 }
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 1)?
+    let groups: Vec<Group> = []
+    let place_of = Map.new<str, u64>()
+    for record in common.read_fasta(args[0], "ACGTRYSWKMBDHVN")? {
+        let opposite = common.reverse_complement(record.seq)
+        let key = if record.seq < opposite { record.seq.clone() } else { opposite }
+        if place_of.get_cloned(key) is .Some(place) {
+            groups[place].size += 1
+        } else {
+            place_of.insert(key, groups.len())
+            groups.push(Group { id: record.id.clone(), seq: record.seq.clone(), size: 1 })
+        }
+    }
+    let text = ""
+    for group in groups {
+        text.push(">${group.id} size=${group.size}\n")
+        text.push(wrapped(group.seq, 60))
+    }
+    text
+}
+
+fn wrapped(seq: str, width: u64) -> str {
+    let text = ""
+    let start: u64 = 0
+    while start < seq.len() {
+        let end = std.num.min(start + width, seq.len())
+        text.push(seq[start..end])
+        text.push("\n")
+        start = end
+    }
+    text
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

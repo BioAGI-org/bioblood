@@ -1,0 +1,57 @@
+#!/bin/sh
+# Checks properties V1 to V6 of app.blood as the files are now.
+# Exit 0 only if every check passes. Needs about 30 seconds.
+cd "$(dirname "$0")" || exit 1
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+fail() { echo "verify: FAILED: $1" >&2; exit 1; }
+
+# Static check: types, ownership, requires/ensures.
+./blood check >"$work/check.txt" 2>&1 || { cat "$work/check.txt" >&2; fail "blood check"; }
+
+# Exhaustive and random checks of V1 to V6 (app_tests.blood).
+BLOOD_NO_VERDICT_CACHE=1 ./blood test >"$work/test.txt" 2>&1 || { cat "$work/test.txt" >&2; fail "blood test (app_tests.blood)"; }
+
+# End to end: build the program and run it on files.
+./blood build -o "$work/app" >"$work/build.txt" 2>&1 || { cat "$work/build.txt" >&2; fail "blood build"; }
+app="$work/app"
+ref="$work/ref.fasta"
+sam="$work/sam.fasta"
+
+# Run the program: print stdout to a file, check exit code, and check stdout empty on refusal.
+run_ok() { "$app" "$1" "$2" >"$work/out" 2>"$work/err"; [ $? -eq 0 ] || fail "$3 (exit code)"; }
+run_refused() {
+    "$app" "$1" "$2" >"$work/out" 2>"$work/err"
+    [ $? -ne 0 ] || fail "$3 (accepted, should refuse)"
+    [ ! -s "$work/out" ] || fail "$3 (wrote to stdout on refusal)"
+    [ -s "$work/err" ] || fail "$3 (no message on stderr)"
+}
+
+# Example from the task, with exact expected output.
+run_ok example/reference.fasta example/sample.fasta "example"
+cmp -s "$work/out" example/expected.txt || fail "example output differs from example/expected.txt"
+
+# V1 end to end: identical sample gives only the header.
+printf '>r\nATGGCTCGTTGGTAA\n' >"$ref"
+printf '>s\r\nATGGCTCGTTGGTAA' >"$sam"
+run_ok "$ref" "$sam" "identical sample (CRLF, no final newline)"
+printf 'codon\treference\tsample\tchange\teffect\n' >"$work/header"
+cmp -s "$work/out" "$work/header" || fail "V1: identical sample not header only"
+
+# V6 end to end: a sample of another length is refused.
+printf '>s\nATGGCTCGTTGGTA\n' >"$sam"
+run_refused "$ref" "$sam" "V6 shorter sample"
+
+# V5 end to end: a reference with an internal stop, a missing stop, or a bad start is refused.
+for bad in ATGTAAGCTTGGTAA ATGGCTCGTTGGTTT GCTCGTTGGTAA ATGGCTCGTTGG; do
+    printf '>r\n%s\n' "$bad" >"$ref"
+    printf '>s\n%s\n' "$bad" >"$sam"
+    run_refused "$ref" "$sam" "V5 bad reference $bad"
+done
+
+# G3: wrong argument count and missing file are refused.
+run_refused "$ref" "$work/no_such_file" "missing file"
+"$app" "$ref" >"$work/out" 2>"$work/err" && fail "one argument accepted"
+
+echo "verify: all checks passed"
+exit 0

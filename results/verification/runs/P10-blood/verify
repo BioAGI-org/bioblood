@@ -1,0 +1,6 @@
+#!/bin/sh
+# Checks properties V1 to V6 of app.blood. Exits 0 only if the program passes every check.
+# Reads the source as it is now: the verdict cache is switched off so nothing is reused.
+cd "$(dirname "$0")" || exit 1
+BLOOD_NO_VERDICT_CACHE=1 ./blood check || exit 1
+BLOOD_NO_VERDICT_CACHE=1 ./blood test || exit 1

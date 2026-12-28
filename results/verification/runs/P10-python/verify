@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks properties V1 to V6 of P10. Exits 0 only if every property holds.
+cd "$(dirname "$0")" || exit 2
+exec ./python check_props.py

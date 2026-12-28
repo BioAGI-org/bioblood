@@ -1,0 +1,4 @@
+Python: 95% (216 of 227)
+Blood: 97% (199 of 206)
+{'P01 blood': '19 of 20', 'P03 python': '30 of 31', 'P03 blood': '25 of 26', 'P04 python': '14 of 15', 'P04 blood': '16 of 17', 'P05 python': '18 of 19', 'P07 python': '14 of 19', 'P07 blood': '16 of 19', 'P08 python': '22 of 23', 'P10 python': '34 of 36', 'P10 blood': '26 of 27'}
+Blood minus Python: 1.7 points, 95% interval -0.6 to 4.3

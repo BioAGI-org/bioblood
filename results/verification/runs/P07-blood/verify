@@ -1,0 +1,13 @@
+#!/bin/sh
+# Checks properties V1 to V6 of P07 (PROPERTIES.md) on the source as it is now.
+# Exits 0 only if the type check, every test in app_tests.blood, and the example all pass.
+set -e
+cd "$(dirname "$0")"
+./blood check
+./blood test
+out=$(./blood run -- example/barcodes.tsv example/reads.fastq 1)
+if [ "$out" != "$(cat example/expected.txt)" ]; then
+    echo "verify: example output differs from example/expected.txt" >&2
+    exit 1
+fi
+echo "verify: all checks passed"

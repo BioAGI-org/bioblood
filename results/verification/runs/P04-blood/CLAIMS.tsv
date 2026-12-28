@@ -1,0 +1,6 @@
+V1	running	best_score has an ensures rule (score >= 0) checked on every call; random and exhaustive short tests also call it
+V2	samples	exhaustive over all pairs of sequences up to 2 letters, plus random and gap-heavy related pairs
+V3	samples	exhaustive over standard-letter sequences up to 3 letters, plus random sequences up to 40 letters
+V4	samples	random and gap-heavy related pairs, appending 1 to 4 random letters to the target
+V5	samples	compared with a brute-force reference (every pair of start and end points, Gotoh global alignment); random, related, and exhaustive up to 1 letter
+V6	samples	random small databases with ties, run end to end in memory; checks header, rank, order, ties in file order, no zero, count at most TOP

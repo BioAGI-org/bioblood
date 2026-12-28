@@ -1,0 +1,6 @@
+V1	bounded	exhaustive: every list of up to 4 qualities over 0,1,2,3,4,92,93 and limits 0-5,92,93; trimmed_length <= length
+V2	bounded	exhaustive: same lists and limits; kept last letter >= limit, every removed letter < limit
+V3	samples	exhaustive for top and bottom 0-60 (bounded), plus 300 random u64 pairs (samples); weakest part is samples
+V4	samples	exhaustive single reads of 1-2 letters (ACGTN x quality !456I~), plus 150 random read sets; weakest part is samples
+V5	samples	exhaustive single reads of 1-2 letters over grid of 8 MIN_QUALITY x 4 MIN_LENGTH, adjacent steps checked, plus random read sets
+V6	samples	exhaustive single reads of 1-2 letters over the grid, checking 100.00 when kept letters are all G/C and range; plus random read sets

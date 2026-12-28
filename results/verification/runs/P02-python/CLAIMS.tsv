@@ -1,0 +1,6 @@
+V1	bounded	every sequence of 1-7 letters from ACGTN checked exhaustively, plus codon-token runs and random inputs; M first, no star
+V2	bounded	same exhaustive set; end-start+1 == 3*(length+1) and length == len(protein)
+V3	bounded	same exhaustive set; slice (reverse complemented for -) starts ATG, ends stop, translates to protein
+V4	bounded	same exhaustive set; walk back in frame from start, stop or sequence start met before any ATG
+V5	bounded	same exhaustive set; reverse complement gives same ORFs with strands swapped and positions mirrored
+V6	bounded	same exhaustive set; sorted by start, end, then + before -

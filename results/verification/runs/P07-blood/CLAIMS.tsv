@@ -1,0 +1,6 @@
+V1	bounded	every read list up to 1 read of 3 letters or 2 reads of 2 letters, 13 barcode sets, MAX 0-2; reads column sums to the read count
+V2	bounded	same grid; bases plus barcode length per sample read equals all bases
+V3	bounded	every barcode of up to 3 letters and every read start of up to 4 letters (ACGTN); mismatches equals the oracle, is 0 only at a prefix match, is at most the barcode length
+V4	bounded	same grid with MAX 0; each sample count and bases equal its prefix reads
+V5	bounded	same grid with MAX 0 to 3; unassigned count never rises
+V6	bounded	same grid, every order of the barcode lines (up to 3 samples), MAX 0-2; sample rows permuted, other rows unchanged

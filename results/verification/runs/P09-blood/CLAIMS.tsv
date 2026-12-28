@@ -1,0 +1,6 @@
+V1	bounded	every file of up to 3 records (exhaustive, 2-letter sequences); sizes summed and checked per group
+V2	bounded	same exhaustive files; every pair of printed sequences compared with its reverse complement
+V3	bounded	same exhaustive files; every input sequence found among printed ones or their reverse complements
+V4	bounded	wrapped: every string up to 3 of the 15 letters at widths 1-4, plus lengths 0-300 at width 60; output layout checked exactly
+V5	bounded	same exhaustive files; output run again, same ids and sequences, each size=1
+V6	bounded	same exhaustive files; printed id and first record compared per group

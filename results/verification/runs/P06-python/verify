@@ -1,0 +1,11 @@
+#!/bin/sh
+# Checks properties V1-V6 of app.py as it is now. Exit 0 only if all hold.
+cd "$(dirname "$0")" || exit 1
+PY="$(pwd)/python"
+rm -rf __pycache__ .hypothesis
+timeout 50 "$PY" -B checks.py
+status=$?
+rm -rf .hypothesis
+[ "$status" -eq 0 ] || exit 1
+timeout 50 "$PY" -m mypy --strict --cache-dir=/dev/null app.py || exit 1
+exit 0

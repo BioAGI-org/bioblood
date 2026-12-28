@@ -1,0 +1,5 @@
+#!/bin/sh
+# Checks properties V1 to V6 (see PROPERTIES.md) against the current app.py.
+# Exit 0 only if every check passes. Runs in about a minute or less.
+cd "$(dirname "$0")" || exit 2
+PYTHONDONTWRITEBYTECODE=1 timeout 55 ./python -m pytest -q -p no:cacheprovider test_props.py

@@ -1,0 +1,6 @@
+V1	bounded	every 2- and 3-codon reference (all valid ones) with the sample equal to it: output compared with the exact expected text; CLI check with identical files
+V2	bounded	every single-codon change of every 2- and 3-codon reference; every codon pair for every 2-codon reference; 300 random 4 to 9 codon genes; output compared line by line with the expected text
+V3	bounded	same inputs as V2: the codons in the output lines put back into the reference rebuild the sample
+V4	bounded	describe on every amino acid pair at codons 1, 2 and 3; effect column on the same inputs as V2
+V5	bounded	every ACGT text up to 7 letters, and every text of 3, 6 and 9 letters, against a written rule; CLI check with bad references
+V6	bounded	every sample of another length to every small reference (all ACGT texts up to 4 letters; one longer text per length up to 9); CLI check of a shorter sample

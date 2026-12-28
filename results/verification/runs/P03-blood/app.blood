@@ -1,0 +1,74 @@
+namespace app
+
+const PAIRS: [str; 10] = ["AA", "AT", "TA", "CA", "GT", "CT", "GA", "CG", "GC", "GG"]
+const ENTHALPY: [f64; 10] = [-7.9, -7.2, -7.2, -8.5, -8.4, -7.8, -8.2, -10.6, -9.8, -8.0]
+const ENTROPY: [f64; 10] = [-22.2, -20.4, -21.3, -22.7, -22.4, -21.0, -22.2, -27.2, -24.4, -19.9]
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 1)?
+    let text = "name\tlength\tgc_percent\tself_complementary\ttm\n"
+    for pair in common.read_pairs(args[0])? {
+        let primer = pair.letters.clone()
+        if primer.len() < 8 || !common.all_in(primer, "ACGT") {
+            fail common.Refuse { why: "bad primer: ${pair.name}" }
+        }
+        let size = primer.len()
+        let same = primer == common.reverse_complement(primer)
+        let gc = common.fixed(100.0 * common.count_of(primer, "GC").to_f64() / size.to_f64(), 2)
+        let tm = common.fixed(melting_temperature(primer, same), 2)
+        let word = if same { "yes" } else { "no" }
+        text.push("${pair.name}\t$size\t$gc\t$word\t$tm\n")
+    }
+    text
+}
+
+fn melting_temperature(primer: str, same: bool) -> f64 {
+    let enthalpy = 0.0
+    let entropy = 0.0
+    for at in 0..primer.len() - 1 {
+        let place = pair_place(primer[at..at + 2])
+        enthalpy += ENTHALPY[place]
+        entropy += ENTROPY[place]
+    }
+    for letter in [primer.byte(0), primer.byte(primer.len() - 1)] {
+        if letter == 'A' || letter == 'T' {
+            enthalpy += 2.3
+            entropy += 4.1
+        } else {
+            enthalpy += 0.1
+            entropy -= 2.8
+        }
+    }
+    entropy += 0.368 * (primer.len() - 1).to_f64() * std.f64.ln(0.05)
+    let strands: f64 = 0.0000000125
+    if same {
+        strands = 0.000000025
+        entropy -= 1.4
+    }
+    1000.0 * enthalpy / (entropy + 1.987 * std.f64.ln(strands)) - 273.15
+}
+
+fn pair_place(pair: str) -> u64 {
+    if find_pair(pair) is .Some(place) { return place }
+    let .Some(place) = find_pair(common.reverse_complement(pair)) else { return assert false }
+    place
+}
+
+fn find_pair(pair: str) -> Option<u64> {
+    for i in 0..PAIRS.len() {
+        if PAIRS[i] == pair { return .Some(i) }
+    }
+    .None
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

@@ -1,0 +1,6 @@
+V1	bounded	every ACGT sequence up to 9 letters and every ACGTN sequence up to 6: each protein starts M, no *
+V2	bounded	same sweeps: end-start+1 = 3(length+1), length = protein letters
+V3	bounded	same sweeps: span (reverse complement for -) is ATG...stop and translates to the protein
+V4	bounded	same sweeps: no ATG in frame between each ORF start and the previous stop or sequence start
+V5	bounded	same sweeps: rc input gives the same ORFs with strand flipped and positions mirrored
+V6	bounded	same sweeps: lines sorted by start, end, strand (only start can tie-break in practice)

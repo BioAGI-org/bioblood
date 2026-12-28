@@ -1,0 +1,6 @@
+V1	samples	every protein up to 3 letters reversed (exact length and extinction, last decimal tolerance); 200 random proteins
+V2	samples	every pair of short proteins (one of up to 2 letters, one of 1 letter) plus 200 random pairs, within 0.02
+V3	samples	every protein up to 3 letters checks ranges; RRRR and IIII give the exact extremes; 200 random proteins
+V4	samples	every protein up to 2 letters gets Y, W, CC added (front and back); 200 random proteins
+V5	samples	final star equals no star for up to 2 letters; star before or inside a sequence refused for up to 3 letters and fixed cases; 200 random
+V6	bounded	all 20 one-letter proteins checked against the TASK.md weight and hydropathy table

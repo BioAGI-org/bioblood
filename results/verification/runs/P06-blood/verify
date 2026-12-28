@@ -1,0 +1,4 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+./blood check || exit 1
+./blood test || exit 1

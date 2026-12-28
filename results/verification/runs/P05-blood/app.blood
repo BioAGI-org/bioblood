@@ -1,0 +1,59 @@
+namespace app
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 2)?
+    let reference = read_one(args[0])?
+    let sample = read_one(args[1])?
+    check_gene(reference)?
+    if sample.len() != reference.len() { fail common.Refuse { why: "the sequences have different lengths" } }
+    let text = "codon\treference\tsample\tchange\teffect\n"
+    for index in 0..reference.len() / 3 {
+        let old = reference[3 * index..3 * index + 3].clone()
+        let new = sample[3 * index..3 * index + 3].clone()
+        if old == new { continue }
+        let before = common.translate_codon(old)
+        let after = common.translate_codon(new)
+        let effect = describe(index, before, after)
+        text.push("${index + 1}\t$old\t$new\t$before${index + 1}$after\t$effect\n")
+    }
+    text
+}
+
+fn read_one(path: str) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    let records = common.read_fasta(path, "ACGT")?
+    if records.len() != 1 { fail common.Refuse { why: "$path must have one record" } }
+    records[0].seq.clone()
+}
+
+fn check_gene(gene: str) fails { common.Refuse } {
+    if gene.len() % 3 != 0 || !gene.starts_with("ATG") {
+        fail common.Refuse { why: "the reference is not a complete gene" }
+    }
+    let last = gene.len() / 3 - 1
+    for index in 0..last + 1 {
+        let stop = common.translate_codon(gene[3 * index..3 * index + 3]) == "*"
+        if stop != (index == last) {
+            fail common.Refuse { why: "the reference must have one stop codon, at the end" }
+        }
+    }
+}
+
+fn describe(index: u64, before: str, after: str) -> str {
+    if index == 0 { return "start_lost" }
+    if before == after { return "synonymous" }
+    if after == "*" { return "nonsense" }
+    if before == "*" { return "stop_lost" }
+    "missense"
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

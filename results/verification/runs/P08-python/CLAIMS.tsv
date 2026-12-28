@@ -1,0 +1,6 @@
+V1	bounded	every 1-codon input (ACGTN, lower case, U) and every 2-codon input (ACGTN), and every pair of 1-codon records, against an independent reference; random samples beyond
+V2	bounded	same families as V1: header, 64 rows, codons exactly the alphabetical list written with T
+V3	bounded	same families as V1: fractions sum to 1 within 0.001 per amino acid with counts, NA otherwise
+V4	bounded	all record pairs of 1-codon records in both orders; all 2-codon records cut into two records at the codon boundary; random shuffles and cuts beyond
+V5	bounded	tables 1, 11, 2 on the same families: amino columns compared; set of differing codons checked; crosshair proves table_for returns the exact table strings on all paths
+V6	samples	hypothesis random codes and count vectors (up to 10^6), plus one count on each of the 64 places in each table

@@ -1,0 +1,6 @@
+V1	bounded	check_props.py: every cut set on sizes 1-7 (linear and circular), and find_sites+cuts+fragments on all ACGTN sequences up to 4 letters with all sites up to 2 codes; plus 3000 seeded random cases
+V2	bounded	same inputs as V1; fragment count compared to cut count and shape
+V3	bounded	same inputs as V1; cut range, order and repeats checked on every start set
+V4	bounded	find_sites vs. the spec (TASK.md R1-R2) for every pair of sequence and site codes up to 2 codes each, both shapes; plus the ACGTN pipeline and the random cases
+V5	bounded	circular: every ACGTN sequence up to 4 letters, every site up to 2 codes, every offset, every rotation; compares site count and sorted fragments; plus random cases
+V6	bounded	circular vs linear site count on every ACGTN sequence up to 4 letters and every site up to 2 codes; plus random cases

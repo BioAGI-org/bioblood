@@ -1,0 +1,284 @@
+namespace app
+
+// Checks for V1 to V6 in PROPERTIES.md. The oracle below is written from the
+// spec (the complement table in R1/R2), not from the code in app.blood.
+
+/// The complement of one letter (ambiguity codes included), from the spec table.
+fn comp_of(c: str) -> str {
+    let from = "ACGTRYSWKMBDHVN"
+    let to = "TGCAYRSWMKVHDBN"
+    for i in 0..from.len() {
+        if from[i..i + 1] == c { return to[i..i + 1].clone() }
+    }
+    "?"
+}
+
+fn rc_of(s: str) -> str {
+    let out = ""
+    let i = s.len()
+    while i > 0 {
+        i -= 1
+        out.push(comp_of(s[i..i + 1]))
+    }
+    out
+}
+
+fn size_of(digits: str) -> u64 {
+    let value: u64 = 0
+    for c in std.bytes.of_str(digits) {
+        value = value * 10 + (c.to_u64() - 48)
+    }
+    value
+}
+
+struct Printed { id: str, size: u64, seq: str }
+
+/// Parses the program's output: header lines `>id size=N`, then sequence lines.
+fn parse_out(out: str) -> Vec<Printed> {
+    let result: Vec<Printed> = []
+    for line in out.split("\n") {
+        if line == "" { continue }
+        if line.starts_with(">") {
+            let head = line[1..line.len()].clone()
+            let parts = head.split(" size=")
+            result.push(Printed { id: parts[0].clone(), size: size_of(parts[1]), seq: "" })
+        } else {
+            let last = result.len() - 1
+            result[last].seq.push(line)
+        }
+    }
+    result
+}
+
+/// Runs the program on FASTA text held in memory.
+fn run_text(text: str) -> str {
+    provide { std.sys.MemFs } {
+        let result = try {
+            std.sys.write_text("/reads", text)?
+            app.answer(["/reads"])?
+        } catch {
+            common.Refuse { why } => { "REFUSED: $why" }
+            std.sys.IoError { .. } => { "REFUSED: io" }
+        }
+        result
+    }
+}
+
+/// Checks V1 to V6 for the sequences in `spec` (comma separated). Returns "" if they all hold.
+fn check_input(spec: str) -> str {
+    let seqs = spec.split(",")
+    let n = seqs.len()
+    let text = ""
+    for i in 0..n {
+        // odd records in lower case, which must mean the same
+        let shown = if i % 2 == 1 { std.text.ascii_lower_str(seqs[i]) } else { seqs[i].clone() }
+        text.push(">r${i}\n${shown}\n")
+    }
+    let out = run_text(text)
+    if out.starts_with("REFUSED") { return "valid file refused: $out" }
+    let printed = parse_out(out)
+
+    // V1: the sizes add up to the number of records.
+    let total: u64 = 0
+    for i in 0..printed.len() { total += printed[i].size }
+    if total != n { return "V1: sizes add to $total, records are $n" }
+
+    // V2: no two printed sequences are equal or reverse complements.
+    for a in 0..printed.len() {
+        for b in a + 1..printed.len() {
+            if printed[a].seq == printed[b].seq || printed[a].seq == rc_of(printed[b].seq) {
+                return "V2: ${printed[a].seq} and ${printed[b].seq} both printed"
+            }
+        }
+    }
+
+    // V3: every record's sequence is a printed sequence or its reverse complement.
+    for i in 0..n {
+        let found = false
+        for a in 0..printed.len() {
+            if printed[a].seq == seqs[i] || rc_of(printed[a].seq) == seqs[i] { found = true }
+        }
+        if !found { return "V3: record r$i (${seqs[i]}) not printed" }
+    }
+
+    // V6: each printed id is that of the first record with that sequence or its reverse complement.
+    // The size is also checked against the records in that group.
+    // R4 and R5: groups come in the order of their first record, and print that record's sequence as given.
+    let prev_first: u64 = 0
+    for a in 0..printed.len() {
+        let want_id = ""
+        let want_seq = ""
+        let first: u64 = 0
+        let want_size: u64 = 0
+        for i in 0..n {
+            if seqs[i] == printed[a].seq || seqs[i] == rc_of(printed[a].seq) {
+                if want_id == "" {
+                    want_id = "r$i"
+                    want_seq = seqs[i].clone()
+                    first = i
+                }
+                want_size += 1
+            }
+        }
+        if printed[a].id != want_id { return "V6: printed ${printed[a].id}, first record is $want_id" }
+        if printed[a].size != want_size { return "V1: group ${printed[a].id} size ${printed[a].size}, want $want_size" }
+        if a > 0 && first <= prev_first { return "R4: group ${printed[a].id} out of order" }
+        if printed[a].seq != want_seq { return "R5: ${printed[a].id} not printed as its first record" }
+        prev_first = first
+    }
+
+    // V4 on the output: the whole output is the headers, each followed by 60-letter lines.
+    let rebuilt = ""
+    for a in 0..printed.len() {
+        rebuilt.push(">${printed[a].id} size=${printed[a].size}\n")
+        let s = printed[a].seq.clone()
+        let start: u64 = 0
+        while start < s.len() {
+            let end = std.num.min(start + 60, s.len())
+            rebuilt.push(s[start..end])
+            rebuilt.push("\n")
+            start = end
+        }
+    }
+    if out != rebuilt { return "V4: output is not 60-letter lines" }
+
+    // V5: running on its own output gives the same ids and sequences, each with size=1.
+    let again = ""
+    for a in 0..printed.len() {
+        again.push(">${printed[a].id} size=${printed[a].size}\n${printed[a].seq}\n")
+    }
+    let out2 = run_text(again)
+    if out2.starts_with("REFUSED") { return "V5: own output refused: $out2" }
+    let printed2 = parse_out(out2)
+    if printed2.len() != printed.len() { return "V5: ${printed2.len()} records back, ${printed.len()} out" }
+    for a in 0..printed.len() {
+        if printed2[a].id != printed[a].id || printed2[a].seq != printed[a].seq || printed2[a].size != 1 {
+            return "V5: record ${printed[a].id} changed on second run"
+        }
+    }
+    ""
+}
+
+/// Sequences of one or two of the given letters.
+fn pool_of(letters: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for a in 0..letters.len() {
+        out.push(letters[a..a + 1].clone())
+        for b in 0..letters.len() {
+            let s = ""
+            s.push(letters[a..a + 1])
+            s.push(letters[b..b + 1])
+            out.push(s)
+        }
+    }
+    out
+}
+
+/// Every string of length 0 to k over the 15 letters of the spec.
+fn all_strings_up_to(k: u64) -> Vec<str> {
+    let letters = "ACGTRYSWKMBDHVN"
+    let out: Vec<str> = []
+    out.push("")
+    let prev: Vec<str> = []
+    prev.push("")
+    for _ in 0..k {
+        let next: Vec<str> = []
+        for s in prev {
+            for l in 0..letters.len() {
+                let t = s.clone()
+                t.push(letters[l..l + 1])
+                next.push(t.clone())
+                out.push(t)
+            }
+        }
+        prev = next
+    }
+    out
+}
+
+/// Checks V4 for one call of wrapped. Returns "" if it holds.
+fn wrap_ok(seq: str, width: u64) -> str {
+    let w = app.wrapped(seq, width)
+    if seq == "" {
+        if w == "" { return "" }
+        return "V4: empty input gave output"
+    }
+    let lines = w.split("\n")
+    if lines[lines.len() - 1] != "" { return "V4: output does not end in newline" }
+    let joined = ""
+    for i in 0..lines.len() - 1 {
+        let line = lines[i].clone()
+        if line.len() == 0 { return "V4: empty line" }
+        if i + 2 < lines.len() && line.len() != width { return "V4: line $i has ${line.len()} letters" }
+        if line.len() > width { return "V4: line $i too long" }
+        joined.push(line)
+    }
+    if joined != seq { return "V4: letters changed" }
+    ""
+}
+
+test "V1 to V6 on every file of 1 or 2 records from all 240 sequences of 1 or 2 letters" {
+    let p = pool_of("ACGTRYSWKMBDHVN")
+    for a in 0..p.len() {
+        std.test.assert_eq("1 record ${p[a]}", check_input(p[a].clone()), "")
+        for b in 0..p.len() {
+            let two = p[a].clone()
+            two.push(",")
+            two.push(p[b])
+            std.test.assert_eq("2 records $two", check_input(two), "")
+        }
+    }
+}
+
+test "V1 to V6 on every file of 3 records from a 42-sequence pool" {
+    let p = pool_of("ACGTNR")
+    for a in 0..p.len() {
+        for b in 0..p.len() {
+            let two = p[a].clone()
+            two.push(",")
+            two.push(p[b])
+            for c in 0..p.len() {
+                let three = two.clone()
+                three.push(",")
+                three.push(p[c])
+                std.test.assert_eq("3 records $three", check_input(three), "")
+            }
+        }
+    }
+}
+
+test "V1 to V6 on random files of up to 12 records, up to 150 letters" {
+    let letters = "ACGTRYSWKMBDHVN"
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let spec = ""
+        let count = 1 + t.pick(12)
+        for r in 0..count {
+            if r > 0 { spec.push(",") }
+            let len = 1 + t.pick(150)
+            // a few records repeat an earlier one, or its reverse complement, to get duplicates
+            if r > 0 && t.pick(3) == 0 {
+                spec.push(rc_of(spec.split(",")[t.pick(r)]))
+            } else {
+                for _ in 0..len {
+                    let k = t.pick(15)
+                    spec.push(letters[k..k + 1])
+                }
+            }
+        }
+        check_input(spec) == ""
+    }
+}
+
+test "V4 wrapped keeps every letter and makes lines of exact width" {
+    let letters = "ACGTRYSWKMBDHVN"
+    for s in all_strings_up_to(3) {
+        for w in 1..5 {
+            std.test.assert_eq("V4 $s width $w", wrap_ok(s, w), "")
+        }
+    }
+    let long = ""
+    for i in 0..300 { long.push(letters[i % 15..i % 15 + 1]) }
+    for n in 0..301 {
+        std.test.assert_eq("V4 length $n at width 60", wrap_ok(long[0..n], 60), "")
+    }
+}

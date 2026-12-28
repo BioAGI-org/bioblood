@@ -1,0 +1,9 @@
+#!/bin/sh
+# Checks V1 to V6 of P04 on the sources as they are now. Exit 0 only if all hold.
+cd "$(dirname "$0")" || exit 1
+export BLOOD_NO_VERDICT_CACHE=1
+./blood check || { echo "verify: check failed" >&2; exit 1; }
+./blood test || { echo "verify: tests failed (V1 to V6)" >&2; exit 1; }
+out=$(./blood run -- example/query.fasta example/database.fasta 2) || { echo "verify: example run failed" >&2; exit 1; }
+[ "$out" = "$(cat example/expected.txt)" ] || { echo "verify: example output differs" >&2; exit 1; }
+echo "verify: all checks passed"

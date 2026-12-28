@@ -1,0 +1,6 @@
+V1	bounded	exhaustive: identical sample for every valid reference up to 4 codons; hypothesis beyond
+V2	bounded	exhaustive: all 2-codon samples, 3-codon samples with 1 or 3 changed codons, 2-60 codon genes with each position changed; hypothesis beyond
+V3	bounded	same exhaustive samples as V2; output codons rebuilt into reference and compared
+V4	bounded	effect column compared with spec for same samples; crosshair on describe contract not confirmed
+V5	bounded	all nucleotide strings up to 9 letters against spec for check_gene; end to end up to 6 letters
+V6	bounded	all sample strings of 0-8 letters against 6- and 9-letter references; hypothesis beyond

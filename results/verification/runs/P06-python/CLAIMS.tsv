@@ -1,0 +1,6 @@
+V1	samples	Reversed protein: exhaustive up to 3 letters, random up to 300; numbers equal within last decimal
+V2	samples	Joined pairs: exhaustive small pairs and random; weight within 0.02 of sum less 18.0153
+V3	samples	Exact-oracle check of every printed gravy and aromaticity; range checked on each output
+V4	samples	Adding Y, W, or CC: exhaustive up to 3 letters and random; extinction change exact
+V5	samples	Trailing star: same numbers; other stars refused (exhaustive up to 3, random up to 40); CLI exit codes
+V6	bounded	All 20 one-letter proteins checked exactly against TASK.md table
