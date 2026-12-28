@@ -1,0 +1,209 @@
+/// Search a set of sequences for the ones most like a query, by the best local alignment with
+/// each. The scores are those of `bio.pairwise.score` (Smith-Waterman), found faster:
+///
+/// - 16 targets at a time on each processor core, using the processor's vector instructions.
+/// - All cores at once. The caller says how many by what it provides for `std.tasks.Tasks`, and
+///   the answer is the same whatever it provides.
+///
+/// Python has no equivalent: there you call `PairwiseAligner.score` in a loop.
+namespace bio.search
+
+/// Why a search could not be done.
+@derive(Eq, Show)
+pub enum Error {
+    EmptySequence
+    /// The substitution matrix has no scores for this letter.
+    LetterNotInMatrix { letter: str }
+    /// Matrix scores must be whole numbers from -1000 to 1000.
+    MatrixScore { score: f64 }
+    /// Penalties must have `open >= extend`. A gap that costs less to start than to continue
+    /// makes no sense, and needs a slower method.
+    GapPenalty
+}
+
+pub struct Options {
+    pub matrix: bio.substitution_matrix.SubstitutionMatrix = bio.substitution_matrix.load(.Blosum62)
+    /// What the first letter of a gap costs.
+    pub open: Penalty = 11
+    /// What each letter after the first costs.
+    pub extend: Penalty = 1
+}
+
+/// Points taken off the score.
+pub type Penalty = u16 where self <= 1000
+
+/// A target that matches the query.
+@derive(Copy, Eq, Show)
+pub struct Hit {
+    /// Which target, counting from 0.
+    pub target: u64
+    pub score: i64
+}
+
+/// The `keep` targets that score highest, best first. Equal scores stay in the order given.
+pub fn best_hits(query: str, targets: [str], keep: u64, options: Options) -> Vec<Hit>
+    needs { std.tasks.Tasks } fails { Error }
+{
+    let found = scores(query, targets, options)?
+    let hits = [Hit { target: i, score: found[i] } for i in 0..found.len()]
+    hits.sort_by { a, b => b.score.cmp(a.score) }
+    hits.truncate(keep)
+    hits
+}
+
+/// The best local score of `query` with each target, in order.
+pub fn scores(query: str, targets: [str], options: Options) -> Vec<i64>
+    needs { std.tasks.Tasks } fails { Error }
+{
+    if options.open < options.extend { fail .GapPenalty }
+    let table = LetterTable.new(options.matrix)?
+    let query_letters = table.encode(query)?
+    let encoded: Vec<Vec<u8>> = []
+    for target in targets { encoded.push(table.encode(target)?) }
+
+    // Targets of like length go together, so that no lane waits long for the others.
+    let order = [i for i in 0..targets.len()]
+    order.sort_by { a, b => encoded[b].len().cmp(encoded[a].len()) }
+    let batches = [first for first in 0..order.len() if first % LANES == 0]
+    let batch_scores = std.tasks.par_map_dynamic(batches, 1) { first =>
+        let members = order.view_of()[first..std.num.min(first + LANES, order.len())]
+        score_batch(query_letters, encoded, members, table, options)
+    }
+
+    let scores: Vec<i64> = Vec.filled(targets.len(), 0)
+    let too_high: Vec<u64> = []
+    for at in 0..order.len() {
+        let score = batch_scores[at / LANES][at % LANES].to_i64()
+        scores[order[at]] = score
+        if score >= table.ceiling() { too_high.push(order[at]) }
+    }
+
+    // A few very high scores may not fit in 16 bits. Do those the ordinary way.
+    let again = std.tasks.par_map_dynamic(too_high, 1) { i => slow_score(query, targets[i], options) }
+    for at in 0..too_high.len() { scores[too_high[at]] = again[at] }
+    scores
+}
+
+/// `bio.pairwise.score` with the same scoring. The letters have been checked, so it cannot fail.
+priv fn slow_score(query: str, target: str, options: Options) -> i64 {
+    let gaps = bio.pairwise.GapPlaces.everywhere(.{
+        open: -options.open.to_f64()
+        extend: -options.extend.to_f64()
+    })
+    let same = bio.pairwise.Options {
+        mode: .Local
+        substitution: .Matrix(options.matrix.clone())
+        insertion: gaps
+        deletion: gaps
+    }
+    let .Ok(score) = try bio.pairwise.score(target, query, same) else { return assert false }
+    score.to_i64()
+}
+
+// ---- Letters as numbers ----
+
+/// The matrix, with letters numbered by their place in it.
+priv struct LetterTable {
+    letters: str
+    /// Row after row, with an extra column at the end for `padding`.
+    scores: Vec<i16>
+    highest: i16
+}
+
+priv fn LetterTable.new(matrix: bio.substitution_matrix.SubstitutionMatrix) -> LetterTable fails { Error } {
+    let scores: Vec<i16> = []
+    let highest: i16 = 0
+    for a in std.bytes.of_str(matrix.letters) {
+        for b in std.bytes.of_str(matrix.letters) {
+            let score = matrix.score(a, b) ?? 0.0
+            if score != std.f64.trunc(score) || std.f64.abs(score) > 1000.0 { fail .MatrixScore { score } }
+            scores.push(score.to_i16())
+            highest = std.num.max(highest, score.to_i16())
+        }
+        scores.push(std.i16.MIN)
+    }
+    LetterTable { letters: matrix.letters.clone(), scores, highest }
+}
+
+/// The number that fills a lane after its target has ended. It scores so badly with every letter
+/// that nothing can be lined up with it.
+priv fn LetterTable.padding(table: LetterTable) -> u8 { table.letters.len().to_u8() }
+
+/// A 16-bit score at least this high may have been cut short.
+priv fn LetterTable.ceiling(table: LetterTable) -> i64 { std.i16.MAX.to_i64() - table.highest.to_i64() }
+
+priv fn LetterTable.encode(table: LetterTable, sequence: str) -> Vec<u8> fails { Error } {
+    if sequence.is_empty() { fail .EmptySequence }
+    let number_of: Vec<Option<u8>> = Vec.filled(256, .None)
+    for i in 0..table.letters.len() { number_of[table.letters.byte(i).to_u64()] = .Some(i.to_u8()) }
+    let numbers: Vec<u8> = Vec.with_capacity(sequence.len())
+    for i in 0..sequence.len() {
+        let letter = sequence.byte(i)
+        numbers.push(number_of[letter.to_u64()] ?? {
+            fail .LetterNotInMatrix { letter: std.text.from_utf8_lossy([letter]) }
+        })
+    }
+    numbers
+}
+
+// ---- Sixteen alignments at once ----
+
+priv const LANES: u64 = 16
+
+
+/// The best local score of the query with each member, by Gotoh's algorithm. It is the loop in
+/// `bio.pairwise`, with every number replaced by 16 of them, one for each target. Sums stop at
+/// the ends of the 16-bit range instead of wrapping round.
+priv fn score_batch(
+    query: [u8], targets: [Vec<u8>], members: [u64], table: LetterTable, options: Options,
+) -> [i16; 16] {
+    let zero = std.simd.i16x16.splat(0)
+    let open = std.simd.i16x16.splat(options.open.to_i16())
+    let extend = std.simd.i16x16.splat(options.extend.to_i16())
+    let nowhere = std.simd.i16x16.splat(std.i16.MIN)
+    let best = zero
+
+    // For each query letter: the best score that ends there, and the best that ends there with a
+    // gap in the query.
+    let ends: Vec<simd<i16, 16>> = Vec.filled(query.len(), zero)
+    let gapped: Vec<simd<i16, 16>> = Vec.filled(query.len(), nowhere)
+    let profile: Vec<simd<i16, 16>> = Vec.filled(table.letters.len(), zero)
+
+    // The members are in order of length, longest first.
+    for column in 0..targets[members[0]].len() {
+        fill_profile(mut profile, targets, members, column, table)
+        let diagonal = zero
+        let target_gap = nowhere
+        for i in 0..query.len() {
+            let paired = std.simd.i16x16.sat_add(diagonal, profile[query[i].to_u64()])
+            diagonal = ends[i]
+            let gap = std.simd.i16x16.max(gapped[i], target_gap)
+            let end = std.simd.i16x16.max(std.simd.i16x16.max(paired, gap), zero)
+            best = std.simd.i16x16.max(best, end)
+            ends[i] = end
+
+            let opened = std.simd.i16x16.sat_sub(end, open)
+            gapped[i] = std.simd.i16x16.max(opened, std.simd.i16x16.sat_sub(gapped[i], extend))
+            target_gap = std.simd.i16x16.max(opened, std.simd.i16x16.sat_sub(target_gap, extend))
+        }
+    }
+    std.simd.i16x16.to_array(best)
+}
+
+/// Set `profile[a]` to the scores of letter `a` beside the letter each target has in `column`.
+priv fn fill_profile(
+    mut profile: Vec<simd<i16, 16>>, targets: [Vec<u8>], members: [u64], column: u64, table: LetterTable,
+) {
+    let width = table.letters.len() + 1
+    let letters: [u64; 16] = [table.padding().to_u64(); 16]
+    for lane in 0..members.len() {
+        let target = targets[members[lane]]
+        if column < target.len() { letters[lane] = target[column].to_u64() }
+    }
+    for a in 0..profile.len() {
+        let scores = table.scores.view_of()[a * width..(a + 1) * width]
+        let row: [i16; 16] = [0; 16]
+        for lane in 0..LANES { row[lane] = scores[letters[lane]] }
+        profile[a] = std.simd.i16x16.from_array(row)
+    }
+}

@@ -1,0 +1,76 @@
+/// `biosearch query.fasta database.fasta [hits]`: find the proteins most like yours.
+namespace biosearch
+
+/// Something the person running the program needs to put right.
+@derive(Eq, Show)
+pub struct Problem { pub what: str }
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        try {
+            let args = std.os.args()
+            if args.len() < 2 || args.len() > 3 {
+                fail Problem { what: "usage: biosearch query.fasta database.fasta [hits]" }
+            }
+            let keep = if args.len() == 3 { read_number(args[2])? } else { 10 }
+            std.sys.Stdio.write_out(report(args[0], args[1], keep)?)?
+            0
+        } catch {
+            Problem { what } => { std.sys.Stdio.eprintln(what); 1 }
+            std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("$path: $kind"); 1 }
+        }
+    }
+}
+
+priv fn read_number(text: str) -> u64 fails { Problem } {
+    std.num.parse_u64(text) ?? { fail Problem { what: "[hits] must be a whole number, not $text" } }
+}
+
+priv fn read_fasta(path: str) -> Vec<bio.seq_record.SeqRecord>
+    needs { std.sys.Fs } fails { Problem, std.sys.IoError }
+{
+    let text = std.text.from_utf8(std.sys.Fs.read(path)?) ?? { fail Problem { what: "$path is not text" } }
+    try { bio.fasta.parse(text)? } catch { e => { fail Problem { what: "$path: $e" } } }
+}
+
+/// The hits for each query, as a table, then the alignment with the best of them.
+pub fn report(query_path: str, database_path: str, keep: u64) -> str
+    needs { std.sys.Fs, std.tasks.Tasks }
+    fails { Problem, std.sys.IoError }
+{
+    let queries = read_fasta(query_path)?
+    let database = read_fasta(database_path)?
+    let targets = [record.seq.clone() for record in database]
+
+    let text = ""
+    for query in queries {
+        text.push("${query.id}: ${query.seq.len()} letters against ${database.len()} sequences\n\n")
+        let hits = try { bio.search.best_hits(query.seq, targets, keep, matrix: scoring())? } catch {
+            e => { fail Problem { what: "cannot search for ${query.id}: $e" } }
+        }
+        for hit in hits { text.push("${hit.score}\t${database[hit.target].description}\n") }
+        if hits.is_empty() || hits[0].score == 0 { continue }
+        text.push("\n${align_with(query.seq, targets[hits[0].target])?}\n")
+    }
+    text
+}
+
+/// BLOSUM62, with the rare amino acids U and O scored like an unknown one.
+priv fn scoring() -> bio.substitution_matrix.SubstitutionMatrix {
+    bio.substitution_matrix.load(.Blosum62).with_letters_like("UO", 'X')
+}
+
+/// One of the best alignments, with the gap penalties that `bio.search` uses unless told otherwise.
+priv fn align_with(query: str, target: str) -> str fails { Problem } {
+    let gaps = bio.pairwise.GapPlaces.everywhere(.{ open: -11.0, extend: -1.0 })
+    let options = bio.pairwise.Options {
+        mode: .Local
+        substitution: .Matrix(scoring())
+        insertion: gaps
+        deletion: gaps
+    }
+    let alignments = try { bio.pairwise.align(target, query, options)? } catch {
+        e => { fail Problem { what: "cannot align the best hit: $e" } }
+    }
+    if alignments.next() is .Some(best) { best.format() } else { "" }
+}

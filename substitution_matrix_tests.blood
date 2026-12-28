@@ -7,6 +7,14 @@ test "looking up a score" {
     assert blosum62.score('A', 'a') == .None
 }
 
+test "letters that BLOSUM62 does not know" {
+    let matrix = bio.substitution_matrix.load(.Blosum62).with_letters_like("UOA", 'X')
+    assert matrix.letters == "ARNDCQEGHILKMFPSTWYVBZX*UO"
+    assert matrix.score('U', 'W') == matrix.score('X', 'W')
+    assert matrix.score('P', 'O') == matrix.score('P', 'X')
+    assert matrix.score('A', 'A') == .Some(4.0)
+}
+
 test "every matrix is square" {
     for name in bio.substitution_matrix.NAMES {
         let matrix = bio.substitution_matrix.load(name)

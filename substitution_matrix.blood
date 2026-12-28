@@ -37,6 +37,27 @@ priv fn SubstitutionMatrix.position(matrix: SubstitutionMatrix, letter: u8) -> O
     .None
 }
 
+/// The same matrix, with each of `letters` scored as if it were `known`. BLOSUM62 has nothing for
+/// selenocysteine, `U`, so real proteins may need `load(.Blosum62).with_letters_like("UO", 'X')`.
+/// Letters it already has keep their scores. `known` must be one of them.
+pub fn SubstitutionMatrix.with_letters_like(
+    matrix: SubstitutionMatrix, letters: str, known: u8,
+) -> SubstitutionMatrix
+    requires matrix.position(known).is_some()
+{
+    let all = matrix.letters.clone()
+    for i in 0..letters.len() {
+        if !all.contains(letters[i..i + 1]) { all.push(letters[i..i + 1]) }
+    }
+    // Where each letter's scores are in the old matrix.
+    let old = [matrix.position(letter) ?? matrix.position(known) ?? 0 for letter in std.bytes.of_str(all)]
+    let scores: Vec<f64> = []
+    for row in old {
+        for column in old { scores.push(matrix.scores[row * matrix.letters.len() + column]) }
+    }
+    SubstitutionMatrix { letters: all, scores }
+}
+
 /// Read a matrix in the format NCBI uses: `#` comments, a line of letters, then a row of scores
 /// for each letter.
 pub fn parse(text: str) -> SubstitutionMatrix fails { Error } {

@@ -1,0 +1,59 @@
+namespace bio.search.tests
+
+test "best hits first" {
+    provide { std.tasks.PoolTasks } {
+        let targets = ["MKTAYIAKQR", "GGGGGGGG", "MKTAYIGKQR"]
+        let hits = bio.search.best_hits("MKTAYIAKQR", targets, 2, .{})?
+        assert hits == [.{ target: 0, score: 49 }, .{ target: 2, score: 45 }]
+    }
+}
+
+test "scores match bio.pairwise.score, however many cores there are" {
+    let random = std.rand.seeded(494)
+    for round in 0..40 {
+        let letters: u64 = if round % 2 == 0 { 20 } else { 3 }
+        let query = protein(mut random, 1 + random.below(80), letters)
+        let targets = [protein(mut random, 1 + random.below(120), letters) for _ in 0..1 + random.below(50)]
+        let options = bio.search.Options {
+            open: bio.search.Penalty(1 + random.below(12).to_u16())
+            extend: bio.search.Penalty(random.below(2).to_u16())
+        }
+        let gaps = bio.pairwise.GapPlaces.everywhere(.{ open: -options.open.to_f64(), extend: -options.extend.to_f64() })
+        let slow = bio.pairwise.Options { mode: .Local, substitution: .Matrix(options.matrix.clone()), insertion: gaps, deletion: gaps }
+
+        let pooled = provide { std.tasks.PoolTasks } { bio.search.scores(query, targets, options)? }
+        let in_turn = provide { std.tasks.Tasks.Deterministic } { bio.search.scores(query, targets, options)? }
+        assert pooled == in_turn
+        for i in 0..targets.len() {
+            assert pooled[i].to_f64() == bio.pairwise.score(targets[i], query, slow)?
+        }
+    }
+}
+
+test "a score too big for 16 bits is still right" {
+    provide { std.tasks.PoolTasks } {
+        let long = ""
+        for _ in 0..4000 { long.push("W") }
+        assert bio.search.scores(long, [long.clone(), "WW"], .{})? == [44000, 22]
+    }
+}
+
+test "searches that cannot be done" {
+    provide { std.tasks.PoolTasks } {
+        assert (try bio.search.scores("", ["A"], .{})) == .Err(.EmptySequence)
+        assert (try bio.search.scores("A", ["A1"], .{})) == .Err(.LetterNotInMatrix { letter: "1" })
+        assert (try bio.search.scores("A", ["A"], open: 1, extend: 2)) == .Err(.GapPenalty)
+        assert bio.search.scores("A", [], .{})? == []
+        let benner = bio.substitution_matrix.load(.Benner22)
+        assert (try bio.search.scores("A", ["A"], matrix: benner)) == .Err(.MatrixScore { score: 2.5 })
+    }
+}
+
+fn protein(mut random: std.rand.Rng, length: u64, letters: u64) -> str {
+    let text = ""
+    for _ in 0..length {
+        let at = random.below(letters)
+        text.push("ARNDCQEGHILKMFPSTWYV"[at..at + 1])
+    }
+    text
+}

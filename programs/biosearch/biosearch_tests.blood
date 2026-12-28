@@ -1,0 +1,10 @@
+namespace biosearch.tests
+
+test "a whole search, with files that exist only in memory" {
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic } {
+        std.sys.write_text("/query.fa", ">mine\nHEAGAWGHEE\n")?
+        std.sys.write_text("/database.fa", ">a unrelated\nCCCC\n>b related\nPAWHEAE\n")?
+        let text = biosearch.report("/query.fa", "/database.fa", 1)?
+        assert text == "mine: 10 letters against 2 sequences\n\n17\tb related\n\ntarget            1 AW-HE 5\n                  0 ||-|| 5\nquery             4 AWGHE 9\n\n"
+    }
+}
