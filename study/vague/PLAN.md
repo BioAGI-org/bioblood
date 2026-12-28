@@ -1,71 +1,64 @@
 # Experiment D: vague requests
 
-*Plan, version 1. Nothing has run. To be reviewed, then copied into PROTOCOL.md and committed before the first agent starts.*
+*Plan, version 2, revised after three reviews (`../REVIEW_RESPONSE.md`). Nothing has run. It starts only when Dan agrees.*
 
 ## Why
 
-Our result so far is that agents checked programs very well when they had a complete specification. Most scientists do not write one. They write two
-sentences and give an example. This experiment starts from there. It also tests two claims that the paper makes without evidence: that the
-complete specification matters, and that writing a second version is what makes checking work.
+So far, agents had a full specification and were guarding programs that they were told were correct. Real life is the other way round: two sentences, an example, and a program that
+may well be wrong. This experiment starts there.
 
 ## Questions
 
-1. How often does a program written from a vague request give a silent wrong answer?
-2. Which of these helps, and by how much: a complete specification, a list of properties, or a second agent?
-3. If a second agent helps, is it because it writes its own version, or would any second look do?
+1. How often does a program written from a vague request give a silent wrong answer, on good input and on bad?
+2. Does a second agent, who is **not** told that the program is right, reduce that?
+3. Is it better if the second agent writes its own version before looking at the first?
 
-## Design
+The list of properties is dropped. We found no sign that it helped, and it would cost a third more runs.
 
-The ten tasks of the earlier experiments. For each there is now also a short request in a scientist's words (`requests/`), with the command and the same
-worked example. The request fixes the science choices that no one could guess, such as which melting temperature method. It does not mention traps: bad files,
-odd letters, ties, sequences that match across the join of a plasmid.
+## Before anything runs
 
-All agents use Python with its standard library and biop-ai, because that is what a scientist would have. We found no clear difference between languages, and leaving one
-out halves the cost.
+1. **Correct the tasks** in `../ERRATA.md`, in new copies. P10 must search both strands. Add hidden tests for each fault.
+2. **An expert fills in `EXPERT_SHEET.md`.** It asks what a program *should* do in 38 situations. It does not show our answers. This decides which hidden tests are fair, and it is the first time a
+   human expert judges the science. If the expert says that several behaviours are fine, the test becomes `a choice` and does not count in the main measure.
+3. **Split tests that mix choices**, so that a disputed rule, such as whether N counts in GC content, does not spoil a test of ordinary trimming.
+4. **Decide what counts as layout.** The example fixes the columns and decimals. A result that differs only in spacing, or in the wording of the header, is scored `layout`, not `silent`.
+5. Commit the corrected tasks, expert sheet, tests, scorer **and analysis code**, then ask for a time stamp from outside by pushing to GitHub first.
 
-| Arm | What the agent gets | What it does | Runs |
-|---|---|---|---|
-| `request` | the request and example | writes the program | 10 |
-| `request + list` | the same, and the six properties of experiment B | writes the program | 10 |
-| `specification` | the full task sheet and example | writes the program | 10 |
-| `+ second look` | the request, example and the finished program from `request` | checks it is correct, and fixes it | 10 |
-| `+ second version` | the same | first writes its own version without opening the first, then compares the two on many inputs, settles each difference from the request, and fixes the program | 10 |
+## Stage 1: pilot (10 agents, about 0.7 million tokens)
 
-Fifty Claude Haiku agents, about 3.5 million tokens. The two checking arms start from the same ten programs, so they are compared like with like.
+One Claude Haiku agent writes each of the ten programs from its request. All use Python with biop-ai available. Each writes down in `ASSUMPTIONS.md` what the request left open.
 
-Each agent may ask nothing. That is a limit: a good human programmer would ask. So every agent is told to write down, in `ASSUMPTIONS.md`, each decision that
-the request left open. We report whether each silent error had been written down there, because an assumption that is stated is no longer silent.
+**Rule, set now:** if fewer than 5% of fair tests on good input end `silent`, averaged over tasks, there is too little to fix. We stop, and report that. Otherwise we go on to stage 2. Pilot runs are reported, but not
+pooled with stage 2.
 
-## Which hidden tests are fair
+## Stage 2 (90 agents, about 6 million tokens; needs a separate yes)
 
-The 274 hidden tests were written for the full task sheets. With only a request, some are unfair: nobody could know that codons with an `N` should be skipped. So
-before any agent runs, each test is put in one of two groups by raters who see the request, the example and the test, but not each other's answers:
+| Arm | What the agent does | Runs |
+|---|---|---|
+| `request` | writes the program from the request | 10 tasks, 3 times |
+| `second look` | gets the request, example and that program; checks whether it is right, and fixes it | the same 30 programs |
+| `second version` | the same, but first writes its own version without opening the first, then compares the two and settles each difference | the same 30 programs |
 
-- **Expected:** a careful expert would call any other result wrong. For example, a FASTQ file cut off half way must not be summarised as if it were whole.
-- **A choice:** more than one behaviour is reasonable.
-
-Three raters. A test is `expected` if at least two say so. We report how often they agree. The main measure uses only `expected` tests. Ratings are committed before the
-first agent runs.
+Both second agents are told that the program *may or may not* be right. Both must test on at least 200 inputs, and have the same limit on tool calls. The arms run mixed together, not one after the other.
 
 ## Measures
 
-- **Main:** for each arm, the share of `expected` tests that end `silent`, with each task counted equally.
-- **Planned comparisons**, each with a 95% interval from resampling the ten tasks in pairs:
-  1. `specification` minus `request`
-  2. `request + list` minus `request`
-  3. `second version` minus `second look`
-- **Also:** the share that pass; the same for tests that are `a choice`; how many silent errors were written down as assumptions; tokens and time.
+- **Main:** share of fair tests **on good input** that end `silent`. A wrong number matters more to a scientist than a badly refused file.
+- **Second:** the same for input that should be refused.
+- **Also:** how many silent errors were written down as assumptions, since a stated assumption is no longer silent; whether each second agent broke something that worked; how many of the silent errors the
+  worked example would have caught; tokens and time.
 
-Three comparisons on one set of tasks give three chances of a false finding. We call a comparison clear only if its 98.3% interval leaves out zero, and give the 95%
-interval as well.
+**Planned comparisons:** `second look` minus `request`; `second version` minus `request`; `second version` minus `second look`. Each task is averaged over its three runs, giving ten paired differences. We use an exact sign-flip test with
+Holm's correction for three comparisons, and *t* intervals. Clear means corrected p below 0.05.
 
 ## What each result would mean
 
-- (1) below zero: a complete specification prevents silent errors, and the paper may say so. Includes zero: it may not.
-- (2) below zero: a list helps when the request is vague, which would limit the claim from experiment B2. Above zero: it harms here too.
-- (3) below zero: a second version is better than a second look, and the paper's title has support. Includes zero: the title must change to something like "ask for a
-  second look".
+- Neither second agent beats `request`: a second agent does not help when the request is vague, and advice to use one is not supported.
+- Both do, and alike: any second look is enough.
+- `second version` beats `second look`: writing it twice is worth the cost.
+
+With ten tasks, only consistent effects can reach p < 0.05. A result that is not clear is not evidence of no effect.
 
 ## Limits known now
 
-One run for each cell. One model. Tasks written by an AI. The raters are AI models too, unless a human expert joins them. Ten tasks can only show large differences.
+One model. Ten small utilities. The requests were written by an AI. The agents cannot ask a question, and a good programmer would.

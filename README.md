@@ -45,7 +45,7 @@ for found in bio.pairwise.align("TACCG", "ACG", .{})? { print(found.format()) }
 There is also:
 
 - **A program.** `biosearch query.fasta database.fasta` finds the proteins most like yours. It
-  searches all of Swiss-Prot (576,073 proteins) in about 3 seconds on a 56-core server.
+  searches all of Swiss-Prot (576,073 proteins) for haemoglobin in about 3 seconds on a 56-core server.
 - **A Python module**, [cabi/bioblood.py](cabi/bioblood.py), that calls the aligner and the search.
 - **A web page** that aligns two sequences without sending them anywhere.
 

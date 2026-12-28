@@ -1,0 +1,14 @@
+Log of bench/check_alignments.py, seeds 1 to 8, 2026-12-28, Blood 0.0.25, commit b07c78a
+6 8670 pairs, 1732000 search scores vs parasail: all match
+5 1903 pairs, 379905 search scores vs parasail: all match
+3 2080 pairs, 416000 search scores vs parasail: all match
+2 2440 pairs, 488000 search scores vs parasail: all match
+8 1522 pairs, 304000 search scores vs parasail: all match
+4 2300 pairs, 460000 search scores vs parasail: all match
+7 2420 pairs, 484000 search scores vs parasail: all match
+1 2340 pairs, 468000 search scores vs parasail: all match
+
+biosearch, haemoglobin alpha (142 letters) against Swiss-Prot 2026_04 (576,073 proteins), all cores, three runs, seconds:
+3.20
+3.21
+3.26

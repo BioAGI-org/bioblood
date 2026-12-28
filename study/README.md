@@ -1,7 +1,7 @@
 # Does Blood stop wrong answers slipping through?
 
 A comparison of Blood and Python for bioinformatics. Each part's criteria were committed before it ran. The history of this folder came with it, so the commits show the
-order: `git log -- study` starts at the merge, and `git log e94d264..8116050` lists the original ones.
+order: `git log -- study` starts at the merge, and `git log e94d264^..ba67129` lists the original ones.
 
 - [PROTOCOL.md](PROTOCOL.md): the questions, method and criteria.
 - [results/planted/RESULTS.md](results/planted/RESULTS.md): experiment A, planted mistakes. Done.
@@ -10,13 +10,15 @@ order: `git log -- study` starts at the merge, and `git log e94d264..8116050` li
   list. Done.
 - [results/trial/RESULTS.md](results/trial/RESULTS.md): the trial for experiment C, pipelines written by agents. The
   full experiment is on hold until its tasks are harder.
-- [paper/PAPER.md](paper/PAPER.md): first draft of the paper.
+- [paper/PAPER.md](paper/PAPER.md): draft paper, revised after [three reviews](REVIEW_RESPONSE.md).
+- [ERRATA.md](ERRATA.md): known faults in our own materials.
+- [vague/PLAN.md](vague/PLAN.md): the next experiment. A plan only.
 
 ## So far
 
-- On its own, Blood lets about as many mistakes through silently as Python with a type checker (40% and 43%).
-- AI agents asked to check a program against its task sheet caught 99% of those silent mistakes, in either language.
-- Giving the agents a short list of properties to check made them worse, not better (92%).
-- We have found no clear advantage for Blood in catching mistakes.
+- On its own, Blood lets about as many mistakes through silently as Python with a type checker (40% and 43%). There is no clear difference.
+- One worked example, with no agent at all, catches 76% of those silent mistakes.
+- Agents' checks from a full specification catch 92 to 99%. We have no evidence that giving them a list of properties helps.
+- None of this found an error in the science of one task. A reviewer did.
 
-The tasks, programs, tests and checks here were all written by AI models, and no human expert has reviewed them yet.
+The tasks, programs, tests, checks and reviews were all made by AI models. No human expert has reviewed them yet.

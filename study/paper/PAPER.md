@@ -1,6 +1,7 @@
-# Ask for a second version: independent checks by AI agents, more than language, expose silent errors in bioinformatics code
+# What exposes silent errors in AI-written sequence utilities: a worked example, a second look, and the limits of both
 
-*Draft, 28 December 2026. Not peer reviewed. No human expert has yet reviewed the tasks, tests or properties.*
+*Draft 2, 28 December 2026. Not peer reviewed. Revised after three internal reviews by AI agents; see `REVIEW_RESPONSE.md`. No human expert has yet reviewed the tasks,
+tests or properties.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
 "Use of AI".
@@ -8,48 +9,48 @@
 ## Abstract
 
 **Background.** AI agents now write scientific software quickly. The errors that matter most are silent: the program finishes and gives
-a wrong answer. New programming languages promise to prevent such errors. We asked whether the choice of language does so in
-bioinformatics, and whether checks written by AI agents do better.
+a wrong answer. We asked what exposes them: a stricter programming language, a worked example, or checks written by another agent.
 
-**Methods.** We compared Python with Blood, a new compiled language with strict checking. We wrote ten small bioinformatics programs in both,
-with the same structure, and a script planted 1,226 small mistakes in them, one at a time, by the same rules. Forty AI agents then each wrote checks for one
-correct program, working from a detailed task sheet. Half were also given six plain-language properties to check. We ran all their checks on the 433
-mistakes in the ten programs that had been silent. Criteria were committed to version control before each experiment.
+**Methods.** We wrote ten small sequence utilities in Python and in Blood, a new compiled language with strict checking, with matching structure. A script planted 1,226 small
+mistakes, one at a time, by the same rules. Forty AI agents then each wrote checks for one correct program from a detailed task sheet; half were
+also given six properties to check. We ran the checks on the 433 mistakes in the ten programs that our hidden tests had shown to be silent. The main measures and
+decision rules were committed before each experiment. Several analyses, marked as such, were added after review.
 
-**Results.** The languages alone performed alike: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference
-3 percentage points, 95% interval −3 to 9). Agents given only the task sheet caught 98.9% of the silent mistakes. Agents also given the properties caught
-fewer, 92.0% (difference −6.9 points, −14.5 to −0.6). We had expected the opposite. The better agents all compared the program with a second version of their own. The
-agents also found a silent error in one of our own programs that our 274 hidden tests had missed. Hardly any behaviour was formally proved.
+**Results.** We found no clear difference between the languages: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference 3
+points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). The agents' checks caught
+92% with the list of properties and 99% without. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
+the agents noticed that one task sheet was scientifically wrong. A reviewer did.
 
-**Conclusions.** For these programs, having a second agent check the work against a complete specification exposed nearly every silent error, whichever language was
-used. A short list of properties narrowed the agents' attention. The strength of the approach depends on the specification, which still needs scientific judgement.
+**Conclusions.** For small, fully specified utilities, one good worked example exposed most planted silent errors, and an agent's checks exposed most of the rest, in either language. We found no evidence that a
+list of properties helped. No check written from a specification can find an error in the specification.
 
 ## 1. Introduction
 
 A program that crashes is a nuisance. A program that finishes and gives the wrong answer can end up in a paper. In bioinformatics
 such errors are hard to see, because the right answer is often unknown: this is why the program was written. Software
-testing calls this the oracle problem \[1\], and it has long been recognised in bioinformatics \[2\].
+testing calls this the oracle problem \[1\]. It has long been recognised in bioinformatics, where it has been met by checking relations between runs, first in small programs \[2\] and later in read
+aligners \[3\].
 
 AI agents sharpen the problem. They can port a library or write a pipeline in minutes, faster than anyone can read the result. If a human
 cannot check every line, what should do the checking?
 
-One answer is the programming language. Languages with strict compilers refuse some faulty programs before they run. The evidence that
-this improves software overall is mixed. A study of bugs in public JavaScript projects estimated that adding types would have caught 15% of
-them \[3\]. A large study of GitHub projects found links between language and defects \[4\]. A reanalysis found fewer, with
-very small effects \[5\], and the original authors disputed it.
+One answer is the programming language. The evidence that stricter languages improve software overall is mixed. A study of bugs in public JavaScript projects estimated that adding types would have
+caught 15% of them \[4\]. A large study of GitHub projects found links between language and defects \[5\]. A reanalysis found fewer, with
+very small effects \[6\], and the original authors disputed it.
 
-Another answer is to state what must be true of the result, and test that. Property-based testing does this with made-up input \[6, 7\]. Metamorphic
-testing compares related runs, and was applied to bioinformatics programs in 2009 \[2\]. An example is that reversing a protein must not change its weight. Recent
-work shows that language models can write property-based tests \[8, 9\], and that they can satisfy formal
-verifiers in some languages \[10\], though what is verified may not be what was wanted \[11, 12\].
+Another answer is testing. Property-based testing checks stated properties on made-up input \[7, 8\]. Language models can write such tests, though not reliably: in one study the best model wrote correct
+tests for 21% of the properties in a library's documentation \[9\], and in another, agents found between 42% and 83% of planted bugs \[10\]. A third answer is to have the program written
+twice and compare. Independent versions tend to fail together more often than chance predicts \[11\], and this holds for versions written by coding agents, whose shared failures often trace to
+unclear parts of the specification \[12\].
 
-We compared the two answers directly. Our starting point was BioBlood, a port of parts of Biopython \[13\], by way of
-its fork biop-ai, to Blood \[14\], a compiled language first published in December 2026. We expected its strict checking to be an
-advantage. We asked:
+Our starting point was BioBlood, a port of parts of Biopython \[13\], by way of its fork biop-ai, to Blood \[14\], a compiled language first published in December
+2026. We expected its strict checking to be an advantage. We asked:
 
 1. When a correct program acquires a small mistake, does the language stop it?
 2. If an AI agent writes checks for the program, how many of the remaining mistakes are found?
 3. Does it help to give the agent a list of what must be true?
+
+After review we added a fourth, which we should have asked first: how many are found by a single worked example?
 
 ## 2. Methods
 
@@ -57,12 +58,12 @@ advantage. We asked:
 
 Blood 0.0.25 is compiled. Its compiler checks types and ownership of memory, requires a function to declare how it can fail and which parts of
 the computer it uses, and refuses a `match` that omits a case. While running, a program stops on arithmetic overflow and on
-positions out of range. It is new and changes often.
+positions out of range. It changes often.
 
 We used Python 3.12, with complete type hints checked by `mypy --strict`. Many Python programs are written without a type checker, so we also
 report Python alone.
 
-Before the second experiment we tested what each language's tools can establish (Table 1). Blood's compiler accepted an `ensures` rule that was
+Before experiment B we tested what each language's tools can establish (Table 1). Blood's compiler accepted an `ensures` rule that was
 false, and stopped the program only when the rule was broken at run time. CrossHair \[15\], a tool for Python, found the same error without running
 the program normally, and proved a true rule for all inputs.
 
@@ -72,23 +73,22 @@ the program normally, and proved a true rule for all inputs.
 |---|---|---|
 | Proof for every input | ranges of numbers (`type … where`) | some functions, with CrossHair |
 | Every input up to a size | `verify` package, or loops | loops |
-| Random samples | `verify` package | Hypothesis \[7\] |
+| Random samples | `verify` package | Hypothesis \[8\] |
 | Rules checked while running | `requires`, `ensures` | `icontract`, `deal` |
 
 ### 2.2 Programs
 
 We defined ten command-line tasks: trimming and summarising reads, finding open reading frames, checking primers, searching proteins
-by local alignment, describing mutations, describing proteins, sorting reads by barcode, counting codon usage, removing
+by local alignment, describing mutations, describing proteins, counting reads by barcode, counting codon usage, removing
 duplicate sequences, and cutting DNA with a restriction enzyme. Each has a task sheet of numbered requirements, which includes the
-input that must be refused.
+input that must be refused, and one worked example with its input, command and right output. We chose the examples to be small and to show the main features of each task.
 
-We wrote a reference solution from the task sheets, without either library, and 274 hidden tests, at least one for every numbered task requirement. Where
-Biopython's fork, BioBlood or the alignment library parasail \[16\] could do the same calculation, we
-compared them with the reference and found no disagreement.
+We wrote a reference solution from the task sheets, without either library, and 274 hidden tests, at least one for every numbered task requirement. Of these, 169 are input to be refused. For eight tasks
+we compared the reference with Biopython's fork, BioBlood or the alignment library parasail \[16\], and found no disagreement. That comparison missed an error (Section 3.5).
 
 Each task was then written once in Python and once in Blood, with the same functions doing the same steps and only the standard library.
-Reading and refusing input was kept in one shared file for each language. All 20 programs passed all hidden tests. The Python passed `mypy --strict`, and
-the Blood passed its compiler and style checker.
+Reading and refusing input was kept in one shared file for each language. All 20 programs passed all hidden tests. The programs are plain translations, and do not use Blood's distinctive
+features, such as number types with limits.
 
 ### 2.3 Experiment A: planted mistakes
 
@@ -101,47 +101,43 @@ and kind it picked ten places at random, or all of them if there were fewer. No 
 
 Each altered program was given the first outcome that applied: refused *before running*; *no effect* on any hidden test; *stops*, if at
 least one test went wrong but never silently; or *silent*, if at least one test finished normally with a wrong answer, or accepted input that it should
-refuse. The main measure was the share of planted mistakes that were silent, with each kind weighted equally, and each file equally within a kind. We
-resampled the 11 files to obtain 95% intervals. We decided in advance that an interval for Python with `mypy` minus Blood that included zero, or
+refuse. The definition is broad: some silent mistakes also caused loud failures in other tests. The main measure was the share of planted mistakes that were silent, with each kind weighted equally, and each file
+equally within a kind. We resampled the 11 files to obtain 95% intervals. We decided in advance that an interval for Python with `mypy` minus Blood that included zero, or
 lay below it, would count against Blood.
 
 ### 2.4 Experiment B: checks written by agents, with and without a list of properties
 
-For each of the ten programs we wrote six properties in plain language, the same for both languages. Examples are:
+Twenty agents (Claude Haiku 5.5), one for each program and language, received the correct program, its task sheet and example, six properties in plain language, and a page describing the tools
+in Table 1 with tested examples. The properties were the same for both languages. One was: "A primer and its reverse complement have the same melting temperature, to within 0.02." Each agent wrote one command that
+checks all six, and stated how strong each check was.
 
-- "A primer and its reverse complement have the same melting temperature, to within 0.02."
-- "The fragment lengths add up to the length of the sequence, and none is 0."
-- "Adding letters to the end of the target never lowers the score."
+Twenty more agents then had the same job without the list, and were asked for checks "that the program is correct". This second set was designed after we knew the results of the first. We decided beforehand what each
+result would mean.
 
-We tested nearly all of them on random input before use.
+All agents were told that the program was correct, that a failing check was therefore a faulty check, and that mistakes would be planted later. So the experiment measures how well agents can
+guard a program that works. It does not measure how well they find errors in a program that may not.
 
-For the first set, twenty agents (Claude Haiku 5.5), one for each program and language, received the correct program,
-its task sheet, the properties and a page describing the tools in Table 1 with tested examples. Each wrote one command that
-checks all six properties, and stated for each how strong the check was: proved for all inputs, checked for all inputs up to a size, checked on samples,
-checked while running, or not checked. The agents knew that mistakes would be planted, but not which.
-
-Twenty more agents then had the same job without the list. The programs, task sheets, tools and rules were the same. The only differences were that the
-properties were missing and that the instructions asked for checks "that the program is correct". We decided beforehand what each result would mean: if the list
-helped, if it made no clear difference, or if it did harm.
-
-We ran each agent's command on the correct program three times, to look for false alarms, and once on every mistake that had been silent in experiment
+We ran each agent's command three times on the correct program, to look for false alarms, and once on every mistake that had been silent in experiment
 A for that program and language: 227 in Python and 206 in Blood. The main measure was the share caught, with each program weighted equally, and intervals from
-resampling the ten programs in pairs.
+resampling the ten programs. By design this leaves out mistakes that our hidden tests did not notice, and 38 silent mistakes in the shared files.
 
 ### 2.5 Planning and records
 
-The question, method and criteria for each experiment were committed to version control before it ran. Analyses added afterwards are labelled as such below.
+The question, main measures and decision rules of each experiment were committed to version control before it ran; the analysis code for experiment B was committed with its results. The dates come from our own
+computer, and the history was made public only when the work was finished, so no outside party can vouch for them. Experiment A was started, stopped before we looked at any result, and restarted, because a slow script risked false
+timeouts.
+
+After review we added three analyses: the worked example alone; intervals from Student's *t* and exact sign-flip tests, which suit ten programs better than resampling; and leaving out one program at a time.
 
 ## 3. Results
 
 ### 3.1 A trial: agents met requirements that were spelled out
 
-In a trial, eight agents each wrote one of two programs from the detailed task sheets, in Python or Blood, with or without a library. All eight
+In a trial, eight agents each wrote one of two programs from the task sheets, in Python or Blood, with or without a library. All eight
 passed every hidden test (256 of 256 results). The task sheets listed every trap, so the trial could not separate the languages. It did show that a small
-model could write correct Blood, a language too new to have featured much in its training, given the language guide. The Blood runs used 1.6 times as many
-tokens. We therefore turned to planted mistakes.
+model could write correct Blood when given the language guide. The Blood runs used 1.6 times as many tokens.
 
-### 3.2 The languages let similar shares of mistakes through
+### 3.2 No clear difference between the languages
 
 **Table 2. What happened to 1,226 planted mistakes.**
 
@@ -155,112 +151,104 @@ tokens. We therefore turned to planted mistakes.
 
 *Shares are weighted as described in Section 2.3, and rounded. 622 mistakes in Python and 604 in Blood.*
 
-Blood had 3 percentage points fewer silent errors than Python with `mypy` (−3 to 9), which by our criterion is no clear advantage. Against
-Python alone the difference was 6 points (0.1 to 12.6).
+Blood had 3 percentage points fewer silent errors than Python with `mypy` (−3 to 9). By our criterion this counts against a clear advantage. It does not show that the
+languages are equal: the data are compatible with an advantage of up to 9 points. Against Python alone the difference was 6 points (0.1 to 12.6), which a *t* interval widens to include zero.
 
-The type checker and the Blood compiler caught a similar share. Mistakes that change meaning but not type passed both: about 62–65% of
-altered comparisons and 53–54% of numbers out by one were silent in either language.
+Mistakes that change meaning but not type passed both: about 62–65% of altered comparisons and 53–54% of numbers out by one were silent in either language. For altered arithmetic, 41% of
+mistakes were silent in Blood and 52% in Python with `mypy`, a pattern we noticed only afterwards. Blood stops when a count falls below zero, whereas one altered Python program reported a group of size −1 and carried
+on.
 
-One pattern favoured Blood, though we noticed it only afterwards. For altered arithmetic, 41% of mistakes were silent in Blood and 52% in Python with
-`mypy`. Blood stops when a count falls below zero, whereas one altered Python program reported a group of size −1 and carried on.
+### 3.3 One worked example caught three quarters of the silent mistakes
 
-### 3.3 Agents' checks caught nearly all silent mistakes, and a list of properties did not help
+A reviewer asked how many silent mistakes the worked example would catch by itself. We ran each altered program on its example and compared the output, with no agent involved. This caught 178 of 227 in Python and 152 of 206 in Blood, or 76%
+with each program weighted equally (71 to 82%). It takes one command.
 
-![Silent errors before and after agents' checks](figure1.png)
+This changes how the agents' results should be read. Their contribution is the step from 76% to more than 90%, not from nothing.
 
-**Figure 1.** Share of planted mistakes giving a silent wrong answer in the ten programs: with the language's own checks, and after adding checks written by
-AI agents who had the task sheet and six properties, or the task sheet alone. Unweighted; mistakes in the shared files are left out.
+### 3.4 Agents' checks caught most of the rest, and a list of properties did not clearly help
 
-**Table 3. Silent mistakes caught by the agents' checks.** Each program counts equally in the percentages.
+![Silent errors remaining after each kind of check](figure1.png)
+
+**Figure 1.** Share of planted mistakes still giving a silent wrong answer in the ten programs: with the language's own checks; after comparing with one worked example; and after agents' checks, written
+with and without a list of properties. Each bar after the first is a separate alternative, not a further step. Unweighted; mistakes in the shared files are left out.
+
+**Table 3. Silent mistakes caught.** Percentages weight each program equally.
 
 | | Python | Blood | Both |
 |---|---|---|---|
-| With the list of properties | 88% (193 of 227) | 96% (198 of 206) | 92.0% |
-| Without the list | 98% (225 of 227) | 99% (205 of 206) | 98.9% |
+| One worked example, no agent *(added after review)* | 78% (178 of 227) | 74% (152 of 206) | 76.2% |
+| Agents with the list of properties | 88% (193 of 227) | 96% (198 of 206) | 92.0% |
+| Agents without the list | 98% (225 of 227) | 99% (205 of 206) | 98.9% |
 
-Agents without the list caught more. The difference, with the list minus without, was −6.9 points (−14.5 to −0.6), which by our own criterion means that the list did
-harm. Without it, three of 433 silent mistakes escaped. In 120 runs on correct programs there were no false alarms.
+There were no false alarms in 120 runs on correct programs.
 
-With the list, Blood did better than Python by 8.5 points (0.7 to 20.3). Most of that came from one program, for which the Blood agent had also compared the output
-with the worked example in the task folder, and the Python agent had not. When we added that comparison to every run, the difference between languages fell to 1.7 points
-(−0.6 to 4.3), an analysis we had not planned. Without the list the difference was 1.1 points (−1.8 to 5.0). We conclude that the language made little difference.
+**Did the list matter?** Agents with it caught 6.9 points fewer. Resampling, our planned method, gave −14.5 to −0.6, which by our own rule would mean that the list did harm. We do not rely on that. Resampling is known to give intervals that are too narrow with so few programs. A *t* interval is −15.3 to 1.5, and a sign-flip test gives p = 0.12. One program (P03, Python) supplied much of the difference, and
+leaving out any one of three programs brings the interval over zero. Our planned second measure, which added the worked example to every run, also included zero (−3.2 points, −7.9 to 0.7). We conclude that there is no evidence that the
+list helped, and that it may have hurt.
 
-The same added comparison, planned this time, reduced the effect of the list to −3.2 points (−7.9 to 0.7). So part of the harm came from agents with the list
-not using the example they had been given.
+**Did the language matter?** With the list, Blood did better by 8.5 points on the planned measure (0.7 to 20.3). The same stricter tests do not support that either (−3.7 to 20.7, p = 0.06), and without the list the difference was 1.1 points (−1.8 to
+5.0).
 
-What the agents did suggests why the list did not help. Several who had it checked the six properties and stopped. One noted that a wrong constant in a formula would pass all its
-checks, and left it, because this was outside the list. Each of the 20 agents without the list wrote its own reference version of the program from the task sheet and compared
-the two, usually on every small input and then on random larger ones.
+**What the agents did.** Many wrote their own version of the program, or of part of it, and compared the two. All 20 agents without the list did so, and at least 12 of the 20 with it, so this does not explain the difference between the sets. A clearer
+difference is in bad input. Of the 47 silent mistakes that only affect input which should be refused, agents without the list caught 46 and agents with it caught 30. Few properties mentioned bad input. For
+mistakes that affect valid input, the figures were 384 and 361 of 386.
 
-### 3.4 The agents found errors in our own programs
+### 3.5 Errors in our own materials
 
-We had treated the programs as correct, because they passed all 274 hidden tests. The agents found two faults that those tests had missed.
+We had treated our programs as correct, because they passed 274 hidden tests. They were not, in two ways that matter.
 
-One was a silent error. Python's `upper()` turns the letter `ß` into `SS`, so the Python programs accept a protein file containing `ß`, which the task sheet says to refuse, and
-report on two serines that are not there. The Blood programs refuse it. The other was that whole numbers of 19 digits or more were refused in both languages, though the task sheets set no limit.
+**A silent error in the code.** Python's `upper()` turns the letter `ß` into `SS`. Our shared Python reader therefore accepts a protein file containing `ß`, and reports two serines that are not there. Our reference solution has the same fault. The
+Blood programs refuse the file. Two agents found this. Both had been told that the program was correct, so they recorded it as a known gap, and their checks still pass on the faulty program.
 
-### 3.5 Hardly any behaviour was proved
+**An error in the science.** Our restriction enzyme task searches for the enzyme's site on the forward strand only. That is right for sites that read the same on both strands. For others, such as BsaI (`GGTCTC`), the enzyme also cuts where the
+site is on the opposite strand, and our program silently reports no cut. The task sheet said so explicitly, so the reference, the Python program, the Blood program and the hidden tests all agreed with each other. Our comparison with Biopython used
+four enzymes that all have symmetrical sites. None of the four agents that checked these programs remarked on it. A reviewer, asked to judge the biology, found it.
 
-Agents stated how strong each check was. With the list, one of 120 claims was a proof for all inputs, made with CrossHair in Python for a function with 16 possible inputs. Without it,
-agents made 192 claims and called 15 of them proofs, but 12 of those said only that the types were consistent. Two were CrossHair proofs about small functions, and one was a comparison of two tables.
+The other faults are listed in `ERRATA.md`. None is covered by the hidden tests, so the results above are unchanged.
 
-CrossHair did not complete proofs where the code loops over text or lists. Blood proves only ranges of numbers, which no agent managed to
-apply here. In both languages the work was done by simple means: trying every small input, trying many random larger ones, and comparing with a second
-version. On reading the claims made with the list we found one that was wrong: a check that split a sequence over two lines, where the property concerned two records.
+### 3.6 Little behaviour was proved
 
-### 3.6 BioBlood: a case study in checking a port
+With the list, one of 120 claims was labelled a proof for all inputs, made with CrossHair for a function with 16 possible inputs. Without it, agents made 192 claims and labelled 15 as proofs. Twelve said only that the types were consistent, two were CrossHair
+proofs about small functions, and one compared two tables. CrossHair confirmed one function with a loop, but only for barcodes of up to four letters; most loops over text or lists defeated it. Blood proves only ranges of numbers, which no agent managed to apply
+here. Most of the work was done by trying every small input, trying random larger ones, and comparing with a second version.
 
-The same approach was used to build BioBlood, which has modules for sequences, FASTA and FASTQ, sequence and protein measurements,
-melting temperature and pairwise alignment. The original library supplied the expected answers. For alignment, about 27,000 random cases agreed with the original in
-score, in the number of best alignments and in the order of the first 12. A further 23,777 alignments of sequences derived from real proteins agreed,
-and 4.7 million search scores agreed with parasail.
+### 3.7 BioBlood
 
-Checking against an original has limits: it reproduces the original's behaviour, right or wrong. We list deliberate differences with the software.
-
-Speed was mixed. On one core, alignment ranged from 2.0 times slower to 1.8 times faster than Biopython's hand-written C. Database search was 27 to 56 times faster
-than calling that C aligner in a loop, and 1.2 to 2 times slower than parasail, a specialist library.
+BioBlood was checked in a similar way, with the original library as the reference. In a logged run, 23,675 alignments of sequences derived from real proteins agreed with biop-ai in score and printed layout, and 4.7 million search scores agreed with
+parasail. Agreement with an original reproduces its behaviour, right or wrong. Timings are given with the software.
 
 ## 4. Discussion
 
-We began with two expectations, and the results supported neither. A strict new language did not clearly prevent silent errors that Python with a mature type checker let through. A
-list of properties, written by an author who knew the programs well, made the agents' checks weaker.
+We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. What we found instead is less glamorous. One good worked example, with a right answer that someone had
+established, caught three quarters of the planted silent errors. An agent's checks, written from a full specification, caught most of the rest.
 
-The first result fits how these mistakes work. A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge belongs to the
-problem, and must come from a description of it.
+A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge belongs to the problem, and must come from an example or a description. Both of ours came from the same specification, and that is the limit
+of the approach. Our enzyme task shows it plainly: two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program: shared
+failures often traced to the specification \[12\].
 
-The second result surprised us. The task sheets were already a good description, with numbered requirements, formulas and tables. Against that background, six properties said little that
-was new, and may have told the agents when to stop. We do not conclude that properties are useless. We conclude that a partial list can take the place of a whole specification in an agent's
-attention, and that this costs something.
+Four practical points follow, for small utilities like these.
 
-What worked was a second version, written by a different agent from the same specification, and compared with the first on many inputs. Comparing independent versions is an old idea, and
-it was once expensive. Here it cost about 85,000 tokens for each program. It is also how we checked BioBlood, with the original library as the second version.
-
-Four practical points follow.
-
-- **Write a complete specification, including what must be refused.** It served both to write the programs and to check them.
-- **Ask another agent for a second version, and compare.** Ask it to establish that the program is correct, not only that certain things are true of it.
-- **If you give a list, say that it is not complete.** We have not tested whether this is enough.
-- **Do not take "all tests pass" as proof.** Our own hidden tests missed a silent error.
+- **Start with one worked example whose answer you trust.** It is cheap, and it caught most of what the language let through.
+- **Then ask an agent for checks, including of bad input.** Checks of bad input were the clearest difference between our two sets of agents.
+- **Have someone who knows the science read the specification.** Nothing downstream can do this for you.
+- **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
 ### Limitations
 
-- **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page. A list of properties may help when the task is vague. That is the next
-  experiment to do.
-- **We did not test the second version on its own.** Every agent without the list wrote one, so it is the likely reason for their success, but other things may have
-  contributed.
-- **A second version shares misunderstandings.** If the specification is wrong, or both agents read it the same way, both versions will be wrong together. Our planted mistakes cannot show this.
-- **One author.** The same AI model wrote the programs, tests, properties and analysis, with an interest in Blood's success. The properties were written after
-  seeing the overall results of experiment A and some examples. No human expert has yet reviewed the tasks or properties.
-- **Planted mistakes are not real ones.** They are small and random. The agents knew that mistakes would be planted.
-- **Small scale.** There were ten short programs, and one agent for each program, language and set of instructions. All agents used one model. The two sets ran at different times.
-- **One young language.** Blood 0.0.25 is weeks old in public. The result says nothing about languages with stronger provers, such as Dafny or Lean, where models already
-  satisfy many formal specifications \[10\].
+- **Agents guarded correct programs.** They were told that the program was right. Whether they would find an error in a program that may be wrong is a different question, and the more useful one.
+- **The worked examples were written by us**, and chosen to show the main features. A careless example would catch less.
+- **We counted only mistakes our hidden tests could see.** Mistakes that none of them noticed (4%) were not given to the agents.
+- **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page.
+- **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors
+  arise in those.
+- **Few programs, one run in each cell, one model.** Only large effects could be seen, and one agent's choices could move an average. The two sets of agents ran at different times.
+- **One author with an interest.** The same AI model wrote the programs, tests, properties, analysis and BioBlood. The reviewers were the same model again. No human expert has yet reviewed the materials.
+- **Planted mistakes are not real ones**, and the programs did not use Blood's distinctive features.
 
 ## 5. Conclusion
 
-For ten small bioinformatics programs, changing the language made little difference to how many mistakes passed silently, and a list of properties to check made matters worse. A second agent, given
-a complete specification and asked to establish that the program was correct, exposed 99% of them. Before asking which language an AI should write in, it is worth writing down fully what
-the program should do, and having it checked twice.
+For ten small sequence utilities we found no clear difference between two languages in how many mistakes passed silently, and no evidence that a list of properties helped agents to check them. One worked example exposed
+three quarters of the silent mistakes, and agents' checks against a full specification more than nine tenths. None of these exposed an error in the specification itself. That took someone reading it who asked whether the science was right.
 
 ## Availability
 
@@ -270,27 +258,26 @@ the program should do, and having it checked twice.
 ## Use of AI
 
 Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial and wrote the checks in
-experiment B. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the direction at each stage, and approved
-each experiment.
+experiment B. Three more Claude Opus 5.6 agents reviewed the first version. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
+direction at each stage, and approved each experiment.
 
 ## References
 
 1. Barr ET, Harman M, McMinn P, Shahbaz M, Yoo S. The oracle problem in software testing: a survey. *IEEE Transactions on Software Engineering* 2015; 41(5): 507–525. [doi:10.1109/TSE.2014.2372785](https://doi.org/10.1109/TSE.2014.2372785)
 2. Chen TY, Ho JWK, Liu H, Xie X. An innovative approach for testing bioinformatics programs using metamorphic testing. *BMC Bioinformatics* 2009; 10: 24. [doi:10.1186/1471-2105-10-24](https://doi.org/10.1186/1471-2105-10-24)
-3. Gao Z, Bird C, Barr ET. To type or not to type: quantifying detectable bugs in JavaScript. *ICSE* 2017: 758–769. [doi:10.1109/ICSE.2017.75](https://doi.org/10.1109/ICSE.2017.75)
-4. Ray B, Posnett D, Filkov V, Devanbu P. A large scale study of programming languages and code quality in GitHub. *FSE* 2014: 155–165. [doi:10.1145/2635868.2635922](https://doi.org/10.1145/2635868.2635922)
-5. Berger ED, Hollenbeck C, Maj P, Vitek O, Vitek J. On the impact of programming languages on code quality: a reproduction study. *ACM Transactions on Programming Languages and Systems* 2019; 41(4): 1–24. [doi:10.1145/3340571](https://doi.org/10.1145/3340571). The original authors' reply is [arXiv:1911.07393](https://arxiv.org/abs/1911.07393).
-6. Claessen K, Hughes J. QuickCheck: a lightweight tool for random testing of Haskell programs. *ACM SIGPLAN Notices* 2000; 35(9): 268–279. [doi:10.1145/357766.351266](https://doi.org/10.1145/357766.351266)
-7. MacIver DR, Hatfield-Dodds Z, et al. Hypothesis: a new approach to property-based testing. *Journal of Open Source Software* 2019; 4(43): 1891. [doi:10.21105/joss.01891](https://doi.org/10.21105/joss.01891)
-8. Vikram V, Lemieux C, Sunshine J, Padhye R. Can large language models write good property-based tests? [arXiv:2307.04346](https://arxiv.org/abs/2307.04346), 2023.
-9. Jing L, Wang X, Zhang L, Du SS. PBT-Bench: benchmarking AI agents on property-based testing. [arXiv:2605.15229](https://arxiv.org/abs/2605.15229), 2026.
-10. Bursuc S, Ehrenborg T, Lin S, et al. A benchmark for vericoding: formally verified program synthesis. [arXiv:2509.22908](https://arxiv.org/abs/2509.22908), 2025.
-11. Vempaty A, Sompalle H, Tayal M, et al. Verified but vacuous: three failure surfaces of LLM-driven verified code generation. [arXiv:2611.05590](https://arxiv.org/abs/2611.05590), 2026.
-12. Wang W, Chen S, Sun Z, Feng S. Are LLM-generated formal specifications faithful to their requirements? A study on bimodal formal specification generation. [arXiv:2610.32053](https://arxiv.org/abs/2610.32053), 2026.
+3. Giannoulatou E, Park SH, Humphreys DT, Ho JWK. Verification and validation of bioinformatics software without a gold standard: a case study of BWA and Bowtie. *BMC Bioinformatics* 2014; 15(Suppl 16): S15. [doi:10.1186/1471-2105-15-S16-S15](https://doi.org/10.1186/1471-2105-15-S16-S15)
+4. Gao Z, Bird C, Barr ET. To type or not to type: quantifying detectable bugs in JavaScript. *ICSE* 2017: 758–769. [doi:10.1109/ICSE.2017.75](https://doi.org/10.1109/ICSE.2017.75)
+5. Ray B, Posnett D, Filkov V, Devanbu P. A large scale study of programming languages and code quality in GitHub. *FSE* 2014: 155–165. [doi:10.1145/2635868.2635922](https://doi.org/10.1145/2635868.2635922)
+6. Berger ED, Hollenbeck C, Maj P, Vitek O, Vitek J. On the impact of programming languages on code quality: a reproduction study. *ACM Transactions on Programming Languages and Systems* 2019; 41(4): 1–24. [doi:10.1145/3340571](https://doi.org/10.1145/3340571). The original authors' reply is [arXiv:1911.07393](https://arxiv.org/abs/1911.07393).
+7. Claessen K, Hughes J. QuickCheck: a lightweight tool for random testing of Haskell programs. *ACM SIGPLAN Notices* 2000; 35(9): 268–279. [doi:10.1145/357766.351266](https://doi.org/10.1145/357766.351266)
+8. MacIver DR, Hatfield-Dodds Z, et al. Hypothesis: a new approach to property-based testing. *Journal of Open Source Software* 2019; 4(43): 1891. [doi:10.21105/joss.01891](https://doi.org/10.21105/joss.01891)
+9. Vikram V, Lemieux C, Sunshine J, Padhye R. Can large language models write good property-based tests? [arXiv:2307.04346](https://arxiv.org/abs/2307.04346), 2023.
+10. Jing L, Wang X, Zhang L, Du SS. PBT-Bench: benchmarking AI agents on property-based testing. [arXiv:2605.15229](https://arxiv.org/abs/2605.15229), 2026.
+11. Knight JC, Leveson NG. An experimental evaluation of the assumption of independence in multiversion programming. *IEEE Transactions on Software Engineering* 1986; SE-12(1): 96–109. [doi:10.1109/TSE.1986.6312924](https://doi.org/10.1109/TSE.1986.6312924)
+12. Ron J, Baudry B, Monperrus M. N-version programming with coding agents. [arXiv:2606.20158](https://arxiv.org/abs/2606.20158), 2026.
 13. Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics* 2009; 25(11): 1422–1423. [doi:10.1093/bioinformatics/btp163](https://doi.org/10.1093/bioinformatics/btp163)
 14. Anomaly. The Blood programming language, version 0.0.25. 2026. <https://github.com/anomalyco/blood>
 15. Schanely P. CrossHair: an analysis tool for Python. <https://github.com/pschanely/CrossHair>
 16. Daily J. Parasail: SIMD C library for global, semi-global, and local pairwise sequence alignments. *BMC Bioinformatics* 2016; 17: 81. [doi:10.1186/s12859-016-0930-z](https://doi.org/10.1186/s12859-016-0930-z)
 17. Jia Y, Harman M. An analysis and survey of the development of mutation testing. *IEEE Transactions on Software Engineering* 2011; 37(5): 649–678. [doi:10.1109/TSE.2010.62](https://doi.org/10.1109/TSE.2010.62)
 18. Just R, Jalali D, Inozemtseva L, Ernst MD, Holmes R, Fraser G. Are mutants a valid substitute for real faults in software testing? *FSE* 2014: 654–665. [doi:10.1145/2635868.2635929](https://doi.org/10.1145/2635868.2635929)
-

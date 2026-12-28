@@ -6,6 +6,10 @@
 **Agents without the list caught more: 98.9% of the silent mistakes, against 92.0% with it. The difference is -6.9 points (95% interval
 -14.5 to -0.6). The protocol said that a result like this means the list does harm, and that the paper must say so.**
 
+> **Added after review.** We no longer rely on "the list does harm". Resampling gives intervals that are too narrow with ten programs. A *t* interval is
+> -15.3 to 1.5, and a sign-flip test gives p = 0.12 ([robust.md](../followup/robust.md)). Also, the worked example alone catches 76% of these mistakes
+> ([example_only.md](../followup/example_only.md)). At least 12 of the 20 agents with the list also wrote a reference version, so that does not explain the difference.
+
 **Without the list, 3 of 433 silent mistakes got through.** That is 2 of the 543 mistakes planted in Python, and 1 of 528 in Blood.
 
 ### Main measure
