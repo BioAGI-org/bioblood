@@ -15,6 +15,7 @@ NN_TABLES = {name: getattr(mt, name) for name in NN_NAMES}
 # No built-in table charges for a T at the 5' end, so make one that does.
 NN_TABLES["T_PENALTY"] = mt.make_table(mt.DNA_NN4, {"init_5T/A": (0.4, 0.1)})
 PAIR = str.maketrans("ACGT", "TGCA")
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 # Python has one error type, so its message tells us which Blood error to expect.
 ERRORS = {
@@ -102,7 +103,16 @@ def lower(values):
     return {k.lower(): v for k, v in values.items()}
 
 
+def letter_cases(function):
+    """Try every letter in front of an A, in both cases, with and without the checks."""
+    for letter in LETTERS + LETTERS.lower():
+        for check, strict in [(True, True), (False, True), (False, False)]:
+            wanted = answer(function, letter + "A", check=check, strict=strict)
+            yield f'"{letter}A", {options(check=check, strict=strict)}, {wanted}'
+
+
 def wallace_cases():
+    yield from letter_cases(mt.Tm_Wallace)
     sequences = ["", "WSWS", "JACFFE", "acg uuu 12-3 N", "MKWVTFISLLFLFSSAYS"]
     sequences += [sequence("ACGT") for _ in range(10)]
     sequences += [sequence("ACGTUacgtnBDHIKMNRSVWXY -5") for _ in range(20)]
@@ -113,6 +123,7 @@ def wallace_cases():
 
 
 def gc_cases():
+    yield from letter_cases(mt.Tm_GC)
     for n in range(300):
         letters = random.choice(["ACGT", "ACGTX", "ACGTUacgtnxBDHKMNRSVWXY ", "ACGTACGTACGTE"])
         chosen = {
@@ -230,6 +241,7 @@ def awkward_nn_cases():
     yield nn_case("ACGTACGT", "TGCANGCA", check=False, strict=False)
     yield nn_case("ACGSNacgu", check=False, strict=False)
     yield nn_case("ATTAs", nn="DNA_NN1", check=False, strict=False)
+    yield nn_case("ATTASATTA", nn="DNA_NN1", check=False, strict=False)
     for shift in (7, 8, 12, -7, -8, -9):
         yield nn_case("ACGTACGT", "TGCATGCA", shift, strict=False)
 

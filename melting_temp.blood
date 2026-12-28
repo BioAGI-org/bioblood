@@ -21,7 +21,7 @@ pub enum Error {
     NoThermodynamicData { neighbors: str }
     /// The salts add up to nothing, which has no logarithm.
     NoSalt
-    /// `dnac1` must be more than half of `dnac2`.
+    /// `dnac1` must be more than half of `dnac2`, or just more than 0 if `selfcomp` is set.
     NoStrands
     /// Salt corrections are numbered 1 to 7, and 0 means none.
     UnknownSaltCorrection { method: u64 }

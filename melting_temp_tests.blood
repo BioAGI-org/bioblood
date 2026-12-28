@@ -54,7 +54,8 @@ test "extreme input fails without trapping" {
     assert apart == .Err(.NoOverlap { shift: far })
     assert (try bio.melting_temp.tm_nn("", .{})) == .Err(.SequenceTooShort)
     assert (try bio.melting_temp.tm_gc("123", .{})) == .Err(.SequenceTooShort)
-    assert (try bio.melting_temp.tm_nn("ACGT", dnac1: 0.0)) == .Err(.NoStrands)
+    assert (try bio.melting_temp.tm_nn("ACGT", dnac1: 12.5, dnac2: 25.0)) == .Err(.NoStrands)
+    assert (try bio.melting_temp.tm_nn("ACGT", dnac1: 0.0, selfcomp: true)) == .Err(.NoStrands)
 }
 
 /// Equal to two decimal places, as in biop-ai's documentation.
