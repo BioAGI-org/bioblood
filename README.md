@@ -11,8 +11,8 @@ bio.seq.translate(gene, .{})?               // VAIVMGR*KGAR*
 bio.seq.translate(gene, to_stop: true)?     // VAIVMGR
 
 let reads = bio.fastq.parse(text, .Sanger)?
-bio.seq_utils.gc_fraction(gene, .Remove)    // 0.564...
-bio.melting_temp.tm_nn(gene, .{})?          // degrees C
+bio.seq_utils.gc_fraction(gene, .Remove)    // 0.5897...
+bio.melting_temp.tm_nn(gene, .{})?          // 70.80 degrees C
 ```
 
 > **Early days.** Blood is pre-alpha and changes often, so this project is pinned to Blood
