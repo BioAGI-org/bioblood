@@ -6,7 +6,7 @@ from Bio.SeqUtils.CheckSum import crc32, crc64, gcg, seguid
 
 random.seed(494)
 LETTERS = "ACDEFGHIKLMNPQRSTVWYacdefghiklmnpqrstvwy-*. "
-sequences = ["", "A", "caf\u00e9"]
+sequences = ["", "A", "caf\u00e9", "A\u0101\U0001f600"]
 # Lengths on both sides of 57, where gcg starts counting again, and of 64, a SHA-1 block.
 for length in [2, 3, 31, 32, 33, 55, 56, 57, 58, 63, 64, 65, 113, 114, 115, 400]:
     sequences.append("".join(random.choices(LETTERS, k=length)))

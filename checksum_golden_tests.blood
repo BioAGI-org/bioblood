@@ -2,10 +2,11 @@
 namespace bio.checksum.golden
 
 /// Sequence, crc32, crc64, gcg, seguid.
-pub const CHECKSUMS: [(str, u32, str, u64, str); 19] = [
+pub const CHECKSUMS: [(str, u32, str, u64, str); 20] = [
     ("", 0, "CRC-0000000000000000", 0, "2jmj7l5rSw0yVb/vlWAYkK/YBwk"),
     ("A", 3554254475, "CRC-6DB0000000000000", 65, "bc1M4j2I4u6VaLpUbAB8Y9kTHBs"),
     ("café", 2561491637, "CRC-8E6FFBE8D0000000", 1211, "iDEN5w59/R8h8aAPBoyyZfizOmI"),
+    ("Aā😀", 1575358059, "CRC-0001DDB000000000", 6113, "CT4wqS4krvSwrctO6fMzwptqjE4"),
     ("im", 3336953844, "CRC-50A6300000000000", 227, "Od9DBVcU0FfnDZRFc7USfFGWRfU"),
     ("kwA", 3664143332, "CRC-6DF5455000000000", 444, "DPqByjrswa7a7etHwPCk+caq4Ak"),
     (" kPPVvKVVeaVaTTHi.*rn*HRTsaNfkY", 3022445021, "CRC-FB343C1D8BEE1AD4", 6474, "sfrMD8TRcEpn97nTWjEmdf7KZio"),

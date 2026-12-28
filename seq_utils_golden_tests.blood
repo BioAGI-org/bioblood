@@ -2,7 +2,7 @@
 namespace bio.seq_utils.golden
 
 /// Sequence, then gc_fraction (remove, ignore, weighted) and the four numbers of gc123.
-pub const GC: [(str, [f64; 7]); 157] = [
+pub const GC: [(str, [f64; 7]); 159] = [
     ("", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
     (" ", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
     ("!", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
@@ -160,16 +160,12 @@ pub const GC: [(str, [f64; 7]); 157] = [
     ("kcghwyNVsycYRUbTvKXtyhDNDnHaUTBMyDSKNYbdwXgyrXxKDArRVDwsMaa", [0.3684210526315789, 0.11864406779661017, 0.4491525423728814, 36.36363636363637, 25.0, 40.0, 50.0]),
     ("TCCTgTcNGcaCccCGcGgagATATGNtGgtcaCCgGGtgTGCAGGNCcNAGcCaNGTNTgTAACNcGcGggcCtAATGTgAGCNGTCGTTcNGNgCgAGNtCNNCGTcNagACccaGAcCgCCcGACgTgggNcNcgagcNCNAAtCgNTTCaaAGActAtgaCTNCacNtTCGCNNCGCagGaTcatTaTNGANcacGAaAcGtCNgCtTtGcTtGAaTggcCactGaTANNgNtggNtCNtAaTNtTCaGTCAaTgcAccGtNCACtAaTtNtNGgTaNTGGaGGAgtttNTCcacTTgANtTGTcATAcAGACACCCccTGTaTtgaGNatNAANgGcgAgCGCCaaaagTacgcTCgNCCANACgcAtGCcNAtNNattGGTTccaNtgtAtTacAagCgAaTgTTGgcAcaGgaNNgTtNAaNNGTAAGcattGAATNCAAtcAGaNCtcNCtAcaAagCNtaCggtggCgtNTNgCTacgCCcTaGAAGaaANtgAttgACcCggattATtGcAcgNaCGtgatGtcNTtTAttGtaaaTcNtNTgtTacgNTCtgcGNCNTAAaCttTggGCcttgcaNgcGcaGAagNCCgTaCTCCggNTCaTTATGgTAGCGANNatgGtatCtAccgATCggGgcgggtaACAtNcCaCGAGaaAtNGTgctTAtTtctCGtgttGTGgAaCctAaNNAaaGNGttNTNtNGaaNcAaAgcggCATaGAACtTTtCATCTagAGTTCtGacAaNNCGaTAACTCggAtAtCCggtgGCtgactGtGAacgaNGTccGtAtGACNccTNcaCcAatcGcataaNggtcGgTaTAtCGgCCCaCGTgggtANaNcCNNGtcNcNGaGcTtatNTAtgTggcNtcCACNtATgtgtacGcacgGCcaGtNAAtcANGCTcCGtGCcgCGAAagTNAATGGTgNNGTTTTcGNAAtcGgtaTTctNGaNCNATGCtatGATtAtaaGcaTNTtaAATCagCc", [0.49385474860335193, 0.442, 0.4945, 49.385474860335194, 49.675324675324674, 51.83946488294314, 46.52777777777778]),
     (">Q-<@SN6s6wDqY7Kg#'qluTjm[OGXmv&y4z[opj56G.e@-fma3b8>m_ZLIu$$sY5-,h$$ns.33Le[t<]LcYQB+W]kW3p'~UXzV)qhdW=yT+le*i1Cv{4x'Cm';GDsysW#68Y1N[ofr2\\@$$;c\\Fi~R0wgp^@)0k2jSZXiPr.n[z,dw]-/,dV(9&*/5,{/%y/J#@Up$$n4Ib*7zh'R7`9ZSJ3Ul]uu/\\U}y#Kzy,gV,X+&L.e;34_dbhIPJRrQQCvYrfRg8e~/0XK@CbT[vc11e_C0B=(i;2QVIM9;<j!5Rt[Md`guTJ.xds,#=~{Td7?{}sh*@,89vE(T!xRN,<HJ%(b\\PW6zKWzS2%Kt/yGG!|%E<S339hYe\\ZMt/uW%s=o--e&o\"DhP,6sH^c%PQ4eUx2y5MtxPrM9lm_8*jte%^=&*bwu2U$$#u^l(R&/l@NT8*L^.TyhPrk>\"Uy\"g=Rf%K 66Q.|^[dWi]7IxQuZbN:(*M=GG]63N$$TMi[H}f@) j6ph4|]6s4}kg/>lxXUH&a/7'a?D}I_5@2d?V'2ZbsZ3ZWH?Ovn&37QIi/M9r\\q@J74PDrF]l.#B_60dQswaM{*38`/4P3q6'?2k,ME::4xC+WmYp~A7O>(u ]#N0q@_XN@,pU3@}B`yQJ!:bYT^e|4eAUY/XCxu^d(|+!5:YYZq>oE7%6D9O-Nd$$4Y@'vy^J<oW_?/xUXeK7]IWkQ2oo5(X%M jA8HvjOZ%_GkTkuE+UZKwl]We`DC9<hjzt*<(3_}7\\WMeVOHuw' n$$y _Qa1[8%FIY?8HG0<chsl^ePQh:|F.DacsCL@+Xs1pyJ,5Q'6?MaUr;.%ge,ul,;X \"nMhiK\\`~H51Tp0H.{~p^%v@RhsFjh(}b7'6kTJ=nNS'A|7y'pMYNdE$$#o`XO~;9f~5.;@}PP4#R^PXbjr(+V\\Z|d b,Z7]~u0a1!3Fblkwr;4YfdD?<>)~`)G1:h=FKKsZ:Z`}|Evh|?<w1sALnL!(=J", [0.40425531914893614, 0.057, 0.16516666666666666, 50.0, 45.45454545454545, 44.0, 63.1578947368421]),
+    ("é", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+    ("GéC😀GTc", [0.8, 0.5714285714285714, 0.5714285714285714, 80.0, 100.0, 100.0, 50.0]),
 ]
 
 /// Sequence, window, gc_skew.
 pub const SKEWS: [(str, u64, Vec<f64>); 73] = [
-    ("hKRATUtGgYDxcakGNDxNDtGsNXwSkWuSyGbRk", 1, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]),
-    ("hKRATUtGgYDxcakGNDxNDtGsNXwSkWuSyGbRk", 7, [0.0, 0.3333333333333333, 1.0, 1.0, 1.0, 0.0]),
-    ("hKRATUtGgYDxcakGNDxNDtGsNXwSkWuSyGbRk", 100, [0.6666666666666666]),
-    ("rxXSdrYwWygBGuvYKCUmuxkTTUTKNBmTxvXHMW", 1, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
-    ("rxXSdrYwWygBGuvYKCUmuxkTTUTKNBmTxvXHMW", 7, [0.0, 1.0, -1.0, 0.0, 0.0, 0.0]),
-    ("rxXSdrYwWygBGuvYKCUmuxkTTUTKNBmTxvXHMW", 100, [0.3333333333333333]),
     ("YvrSgAvkBsysNXsVMUVTYDbYdgWVgTnGtanNDVC", 1, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0]),
     ("YvrSgAvkBsysNXsVMUVTYDbYdgWVgTnGtanNDVC", 7, [1.0, 0.0, 0.0, 1.0, 1.0, -1.0]),
     ("YvrSgAvkBsysNXsVMUVTYDbYdgWVgTnGtanNDVC", 100, [0.6]),
@@ -237,10 +233,16 @@ pub const SKEWS: [(str, u64, Vec<f64>); 73] = [
     ("TCCTgTcNGcaCccCGcGgagATATGNtGgtcaCCgGGtgTGCAGGNCcNAGcCaNGTNTgTAACNcGcGggcCtAATGTgAGCNGTCGTTcNGNgCgAGNtCNNCGTcNagACccaGAcCgCCcGACgTgggNcNcgagcNCNAAtCgNTTCaaAGActAtgaCTNCacNtTCGCNNCGCagGaTcatTaTNGANcacGAaAcGtCNgCtTtGcTtGAaTggcCactGaTANNgNtggNtCNtAaTNtTCaGTCAaTgcAccGtNCACtAaTtNtNGgTaNTGGaGGAgtttNTCcacTTgANtTGTcATAcAGACACCCccTGTaTtgaGNatNAANgGcgAgCGCCaaaagTacgcTCgNCCANACgcAtGCcNAtNNattGGTTccaNtgtAtTacAagCgAaTgTTGgcAcaGgaNNgTtNAaNNGTAAGcattGAATNCAAtcAGaNCtcNCtAcaAagCNtaCggtggCgtNTNgCTacgCCcTaGAAGaaANtgAttgACcCggattATtGcAcgNaCGtgatGtcNTtTAttGtaaaTcNtNTgtTacgNTCtgcGNCNTAAaCttTggGCcttgcaNgcGcaGAagNCCgTaCTCCggNTCaTTATGgTAGCGANNatgGtatCtAccgATCggGgcgggtaACAtNcCaCGAGaaAtNGTgctTAtTtctCGtgttGTGgAaCctAaNNAaaGNGttNTNtNGaaNcAaAgcggCATaGAACtTTtCATCTagAGTTCtGacAaNNCGaTAACTCggAtAtCCggtgGCtgactGtGAacgaNGTccGtAtGACNccTNcaCcAatcGcataaNggtcGgTaTAtCGgCCCaCGTgggtANaNcCNNGtcNcNGaGcTtatNTAtgTggcNtcCACNtATgtgtacGcacgGCcaGtNAAtcANGCTcCGtGCcgCGAAagTNAATGGTgNNGTTTTcGNAAtcGgtaTTctNGaNCNATGCtatGATtAtaaGcaTNTtaAATCagCc", 100, [0.10344827586206896, -0.1836734693877551, 0.05263157894736842, -0.11627906976744186, 0.1, 0.06976744186046512, 0.13636363636363635, 0.12195121951219512, -0.08695652173913043, 0.05]),
     (">Q-<@SN6s6wDqY7Kg#'qluTjm[OGXmv&y4z[opj56G.e@-fma3b8>m_ZLIu$$sY5-,h$$ns.33Le[t<]LcYQB+W]kW3p'~UXzV)qhdW=yT+le*i1Cv{4x'Cm';GDsysW#68Y1N[ofr2\\@$$;c\\Fi~R0wgp^@)0k2jSZXiPr.n[z,dw]-/,dV(9&*/5,{/%y/J#@Up$$n4Ib*7zh'R7`9ZSJ3Ul]uu/\\U}y#Kzy,gV,X+&L.e;34_dbhIPJRrQQCvYrfRg8e~/0XK@CbT[vc11e_C0B=(i;2QVIM9;<j!5Rt[Md`guTJ.xds,#=~{Td7?{}sh*@,89vE(T!xRN,<HJ%(b\\PW6zKWzS2%Kt/yGG!|%E<S339hYe\\ZMt/uW%s=o--e&o\"DhP,6sH^c%PQ4eUx2y5MtxPrM9lm_8*jte%^=&*bwu2U$$#u^l(R&/l@NT8*L^.TyhPrk>\"Uy\"g=Rf%K 66Q.|^[dWi]7IxQuZbN:(*M=GG]63N$$TMi[H}f@) j6ph4|]6s4}kg/>lxXUH&a/7'a?D}I_5@2d?V'2ZbsZ3ZWH?Ovn&37QIi/M9r\\q@J74PDrF]l.#B_60dQswaM{*38`/4P3q6'?2k,ME::4xC+WmYp~A7O>(u ]#N0q@_XN@,pU3@}B`yQJ!:bYT^e|4eAUY/XCxu^d(|+!5:YYZq>oE7%6D9O-Nd$$4Y@'vy^J<oW_?/xUXeK7]IWkQ2oo5(X%M jA8HvjOZ%_GkTkuE+UZKwl]We`DC9<hjzt*<(3_}7\\WMeVOHuw' n$$y _Qa1[8%FIY?8HG0<chsl^ePQh:|F.DacsCL@+Xs1pyJ,5Q'6?MaUr;.%ge,ul,;X \"nMhiK\\`~H51Tp0H.{~p^%v@RhsFjh(}b7'6kTJ=nNS'A|7y'pMYNdE$$#o`XO~;9f~5.;@}PP4#R^PXbjr(+V\\Z|d b,Z7]~u0a1!3Fblkwr;4YfdD?<>)~`)G1:h=FKKsZ:Z`}|Evh|?<w1sALnL!(=J", 7, [0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, -1.0, -1.0, 1.0, 0.0, 0.0, -1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.0, 1.0, -1.0, -1.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]),
     (">Q-<@SN6s6wDqY7Kg#'qluTjm[OGXmv&y4z[opj56G.e@-fma3b8>m_ZLIu$$sY5-,h$$ns.33Le[t<]LcYQB+W]kW3p'~UXzV)qhdW=yT+le*i1Cv{4x'Cm';GDsysW#68Y1N[ofr2\\@$$;c\\Fi~R0wgp^@)0k2jSZXiPr.n[z,dw]-/,dV(9&*/5,{/%y/J#@Up$$n4Ib*7zh'R7`9ZSJ3Ul]uu/\\U}y#Kzy,gV,X+&L.e;34_dbhIPJRrQQCvYrfRg8e~/0XK@CbT[vc11e_C0B=(i;2QVIM9;<j!5Rt[Md`guTJ.xds,#=~{Td7?{}sh*@,89vE(T!xRN,<HJ%(b\\PW6zKWzS2%Kt/yGG!|%E<S339hYe\\ZMt/uW%s=o--e&o\"DhP,6sH^c%PQ4eUx2y5MtxPrM9lm_8*jte%^=&*bwu2U$$#u^l(R&/l@NT8*L^.TyhPrk>\"Uy\"g=Rf%K 66Q.|^[dWi]7IxQuZbN:(*M=GG]63N$$TMi[H}f@) j6ph4|]6s4}kg/>lxXUH&a/7'a?D}I_5@2d?V'2ZbsZ3ZWH?Ovn&37QIi/M9r\\q@J74PDrF]l.#B_60dQswaM{*38`/4P3q6'?2k,ME::4xC+WmYp~A7O>(u ]#N0q@_XN@,pU3@}B`yQJ!:bYT^e|4eAUY/XCxu^d(|+!5:YYZq>oE7%6D9O-Nd$$4Y@'vy^J<oW_?/xUXeK7]IWkQ2oo5(X%M jA8HvjOZ%_GkTkuE+UZKwl]We`DC9<hjzt*<(3_}7\\WMeVOHuw' n$$y _Qa1[8%FIY?8HG0<chsl^ePQh:|F.DacsCL@+Xs1pyJ,5Q'6?MaUr;.%ge,ul,;X \"nMhiK\\`~H51Tp0H.{~p^%v@RhsFjh(}b7'6kTJ=nNS'A|7y'pMYNdE$$#o`XO~;9f~5.;@}PP4#R^PXbjr(+V\\Z|d b,Z7]~u0a1!3Fblkwr;4YfdD?<>)~`)G1:h=FKKsZ:Z`}|Evh|?<w1sALnL!(=J", 100, [0.5, -0.2, -0.14285714285714285, 0.3333333333333333, 1.0, 1.0, -1.0, 0.0, -0.3333333333333333, 1.0]),
+    ("é", 1, [0.0]),
+    ("é", 7, [0.0]),
+    ("é", 100, [0.0]),
+    ("GéC😀GTc", 1, [1.0, 0.0, -1.0, 0.0, 1.0, 0.0, -1.0]),
+    ("GéC😀GTc", 7, [0.0]),
+    ("GéC😀GTc", 100, [0.0]),
 ]
 
 /// Sequence, pattern, nt_search.
-pub const SEARCHES: [(str, str, Vec<u64>); 80] = [
+pub const SEARCHES: [(str, str, Vec<u64>); 81] = [
     ("", "B", []),
     ("AC", "AX", [0]),
     ("TGtC", "BDM", []),
@@ -321,6 +323,7 @@ pub const SEARCHES: [(str, str, Vec<u64>); 80] = [
     ("TGCTGTCATACACTTGATGCGGCTACGGTTGGCGGTTCGAACTGTTCCCGTTTCGACCGCCCAAACCAGAAGTCCCTGCGTACATTTCATAGGCATCCATGCGACTTCCTTCCTTATGTTCGACAGCTGTTGAAGCCAGTAAAACAAAAGAGAT", "VKS", [2, 4, 16, 19, 20, 25, 30, 32, 41, 57, 71, 75, 90, 91, 94, 98, 115, 124, 126, 133]),
     ("acCANTtAaUTAAcGCTTNUGcTNGCNUGtGRATARGGtcgRCgcCtTtGCAGACCaUNRTRTaCRccTTUcGTCAgTRaAGgNUGTRRRAtRGACGaTgTaGTgTRcNgNTAAcUUUCUcGARaRgRNCNGUGAgaagggUCNCCaCTAcAaTgC", "MKWX", [51]),
     ("GTTCACAGTAAGGGATCGCCTTAGCAAACTAATAGCACCAAGATAAACACAGAGGGGGAAATGCAGTGGGGCTTCGTCTGGCCCCGTAATTGTATGCGCCGACAGGGGTGGCAACGCGATTCACGGAGCTATTGCAGCTCAGCCCGCTAAGACACAGT", "TSYVA", []),
+    ("GéC😀GT", "GT", [4]),
 ]
 
 /// Every letter allowed in a pattern, and where it is found in ACGTUNacgt.
@@ -344,7 +347,7 @@ pub const PATTERN_LETTERS: [(str, Vec<u64>); 16] = [
 ]
 
 /// Sequence, seq3, seq3 with a custom map, seq1, seq1 with a custom map.
-pub const PROTEIN_CODES: [[str; 5]; 45] = [
+pub const PROTEIN_CODES: [[str; 5]; 46] = [
     [" !\"#$$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", "XaaXaaXaaXaaXaaXaaXaaXaaXaaXaaTerXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaAlaAsxCysAspGluPheGlyHisIleXleLysLeuMetAsnPylProGlnArgSerThrSecValTrpXaaTyrGlxXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaaXaa", "?????????????gap???????????????????FooAsxCysAspGluPheGlyHisIleXleLysLeuMetAsnPylProGlnArgSerThrSecValTrpXaaTyrGlx????????????????????????????????????", "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "???????????????????????????????"],
     ["", "", "", "", ""],
     ["#", "Xaa", "?", "", ""],
@@ -390,13 +393,15 @@ pub const PROTEIN_CODES: [[str; 5]; 45] = [
     ["MetAlaT", "MetXaaXaaAlaXaaXaaThr", "Met??Foo??Thr", "MA", "Mfoo"],
     ["MetAlaTe", "MetXaaXaaAlaXaaXaaThrXaa", "Met??Foo??Thr?", "MA", "Mfoo"],
     ["caféMet", "XaaXaaXaaXaaMetXaaXaa", "????Met??", "XX", "??"],
+    ["ſer", "XaaXaaXaa", "???", "S", "S"],
 ]
 
 /// Sequence, type, then molecular_weight for each of the 8 ways to set double_stranded,
 /// circular and monoisotopic (the last changes fastest). -1 means an error.
-pub const WEIGHTS: [(str, bio.seq_utils.SeqType, [f64; 8]); 312] = [
+pub const WEIGHTS: [(str, bio.seq_utils.SeqType, [f64; 8]); 315] = [
     ("", .Dna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     (" \t\n", .Dna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
+    ("acg\r\n\tGCA\r\n", .Dna, [1881.2037, 1880.3235550000002, 1863.1884, 1862.3129900000001, 3744.3808, 3742.623974, 3708.3502, 3706.602844]),
     (" ", .Dna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("!", .Dna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("\"", .Dna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
@@ -501,6 +506,7 @@ pub const WEIGHTS: [(str, bio.seq_utils.SeqType, [f64; 8]); 312] = [
     ("TAa TgCAgTTCaaTtAaAtCctaTcT gacATGt G  Ta aaGtc GcCCaacTTGaCgT  aTAAAAgCTA t cctTgGGgtgac  ACgG AaAAAt Acgt tactaCACCGCgGT    gC CtgaC Gt gTTAtgA TCTcTtTCa tAcacACTtGGtCt  AGgaGgCtgCAG gT aagTAgCAAAAaGgATCgAgACCgGgGG A TtagGCTctgcGcagTAaG acGtgTgtCcGaggaTGgaTTTg CCCTCCgaCTGATAga tg TAgG   aagct  c tcgattCTccAttgttCAcAgG aCcCcCT TA  tAATGtAt AC GcTg tGgtAtATAaaACCg acaTAgtc GtCatcGgCgtatatagCaActgATgTGCTCCA TaaaGggCc gtaCtgGCT gatTcGcgGCAtCc aCT gc  tTTTAGgTta C CGT AAg GggAtActcagTcGccT gcaTAca aa cgA aCCgggA  caAct CtTtcc aAccTg gTccgGGttctCCTcAaGtTTacgGTgtTt aCAtGTAACCTccctCaCTcCCcGa AaaCGTtgaAGAcGgAtCA Att ATgcagaAgAgGcTcgAG  g a CA ac gcacCCagaA CGGC tCgCCgGat cccGGcTctTAGgtctGctaT ag TGcCGaagttcAtTgAcatgtcgTAgccACCTCA GGgGATTgctgGaACG CgtTtcATgtAAc atCGAAGgTAACttccTCgAttCAT TAaC aC AGt g GGCTacGATata A TgGC T TTAcct cTccGagA tGgCcTtGgGtACGcagaA taCc GCaa cccGgCgTGgcgGCTgtAaaTctTttTccCgGtTAAacaGCGTc aaACcAgcCAATAtcaATG tGatA GGtcttCCgcCaaGTAataaAgAttCaTttgtg AaGTCCt t aCaA TTaTGtcG", .Dna, [275175.4493, 275045.16030399996, 275157.43399999995, 275027.14973899996, 550564.0033, 550303.3227919999, 550527.9726999999, 550267.301662]),
     ("", .Rna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     (" \t\n", .Rna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
+    ("acg\r\n\tGCA\r\n", .Rna, [1977.2001000000002, 1976.293043, 1959.1848000000002, 1958.2824779999999, 3908.3204000000005, 3906.5316519999997, 3872.2898000000005, 3870.510522]),
     (" ", .Rna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("!", .Rna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("\"", .Rna, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
@@ -605,6 +611,7 @@ pub const WEIGHTS: [(str, bio.seq_utils.SeqType, [f64; 8]); 312] = [
     ("cuUgG cGCC AG CgGa uaGUuACuAGGUaGAACAc cCUAauACaUacaaugucuAAuaggcGcc UUgCUGaCccAc cucGcgCuAGC agAcuuAUucucUCUgAcGcUCGUgauAagUCCa UgGgUAguCUCACcaG  CG ggcuGu aCgUcCcuGUG  UUcG  GGcGg gCCUuCCg aUCgUCc cUCuucGcGCU GGuuGCCaAaGUUuU acu  ucuCGc  gGguucCCguAuc GUgA aCaGUgaCGACgU u caAgcAau   ACgaccuuAg cGUCcgagU ugcuACaCcUgGAcc aACCgcgUaGAaUCcA ucgAcgcgcagagggC UAcCaag Cguu Auc AAgGUCaCGuGa CacUgcgCu GggcuGACccU AAc  CuCGCuAcC aAUca GcAcucCGagCauggAgUCC CAcC uAc cuu GuGcCaGAaggUg CUUccuCCGgcGGAuGCAauaG aaaAG  GGuUucaUcGgUU CuaGUauGcGaaUg CUAUcau CCUcUcGGaGCC G AcAuuUGGcuCUCcgUa aau UCaAu A cuuUa GgaA uuuCCgcgguagaGGAagccUACAUAAa GGcUGGgGUUUU AU  UCUUuUUccA gac AAAUuaagA GAaAAgGgUUuuC GUCAAgCaAUcacUUc GgAcACGUguAcag AaAgaCAgaGCcaAcgGgUCCCccGgcAccG g  AcUG   UGAgCcuC UugUCG CaUU ucUaCcCUUCugagCuUUUcAagAuuUGcaGCACcAu gU cUG Uauug CA c uAuAUcU UCaGg  CcCuuAguAUCcCAGgUGuUaAaU c CUAUaacaC gACGC gCaaAGGugaUGCcGc CACAAAUcCUccU  CUCCA cUGu   guCUcCGguA aaCCGa UGUCccCAAGaAacUU A CauAcCGgAgAuA CCC G GA ", .Rna, [283850.3325, 283719.697502, 283832.3172, 283701.686937, 569852.2208, 569589.9622780001, 569816.1902, 569553.941148]),
     ("", .Protein, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     (" \t\n", .Protein, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
+    ("acg\r\n\tGCA\r\n", .Protein, [480.55949999999996, 480.1460850000001, 462.54419999999993, 462.1355200000001, -1.0, -1.0, -1.0, -1.0]),
     (" ", .Protein, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("!", .Protein, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),
     ("\"", .Protein, [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]),

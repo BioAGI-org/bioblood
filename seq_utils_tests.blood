@@ -40,6 +40,9 @@ test "molecular weight" {
     assert close(bio.seq_utils.molecular_weight("AGC", seq_type: .Protein)?, 249.2874)
     assert (try bio.seq_utils.molecular_weight(" ", .{})) == .Err(.EmptySequence)
     assert (try bio.seq_utils.molecular_weight("ACN", .{})) == .Err(.InvalidLetter { letter: "N" })
+    // An old long s is not a serine. Python upper-cases it to S.
+    let long_s = try bio.seq_utils.molecular_weight("ſ", seq_type: .Protein)
+    assert long_s == .Err(.InvalidLetter { letter: "ſ" })
     let twin = try bio.seq_utils.molecular_weight("MA", seq_type: .Protein, double_stranded: true)
     assert twin == .Err(.DoubleStrandedProtein)
 }

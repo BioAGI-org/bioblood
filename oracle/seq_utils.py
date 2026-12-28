@@ -12,7 +12,7 @@ IUPAC = "ACGTUMRWSYKVHDBNX"
 
 def quote(text):
     """A Blood string literal."""
-    escapes = {"\\": "\\\\", '"': '\\"', "$": "$$", "\t": "\\t", "\n": "\\n"}
+    escapes = {"\\": "\\\\", '"': '\\"', "$": "$$", "\t": "\\t", "\n": "\\n", "\r": "\\r"}
     return '"' + "".join(escapes.get(c, c) for c in text) + '"'
 
 
@@ -36,6 +36,8 @@ print("namespace bio.seq_utils.golden")
 sequences = [""] + list(PRINTABLE)
 sequences += [random_text(IUPAC + IUPAC.lower(), n) for n in range(1, 60)]
 sequences += [random_text("ACGTacgtN", 1000), random_text(PRINTABLE, 1000)]
+# Positions count letters, not bytes.
+sequences += ["\u00e9", "G\u00e9C\U0001f600GTc"]
 
 rows = []
 for s in sequences:
@@ -61,6 +63,8 @@ for n in range(80):
     s = random_text("ACGT" if n % 2 else "ACGTACGTNRacgtU", n * 2)
     pattern = random_text(IUPAC.replace("U", ""), 1 + n % 5)
     rows.append(f"({quote(s)}, {quote(pattern)}, {SeqUtils.nt_search(s, pattern)[1:]})")
+s = "G\u00e9C\U0001f600GT"
+rows.append(f"({quote(s)}, {quote('GT')}, {SeqUtils.nt_search(s, 'GT')[1:]})")
 table("Sequence, pattern, nt_search.", "SEARCHES", "(str, str, Vec<u64>)", rows)
 
 rows = []
@@ -81,6 +85,7 @@ codes = [SeqUtils.seq3(letter) for letter in "ACDEFGHIKLMNPQRSTVWYBXZJUO*"]
 proteins = [PRINTABLE] + [random_text(PRINTABLE, n) for n in range(20)]
 proteins += ["".join(random.choices(codes, k=n)) for n in range(1, 20)]
 proteins += ["".join(codes).upper(), "".join(codes).lower(), "MetAlaT", "MetAlaTe", "caf\u00e9Met"]
+proteins += ["\u017fer"]  # a long s, whose upper case is S
 rows = []
 for s in proteins:
     answers = [
@@ -112,7 +117,7 @@ def weights(sequence, seq_type):
 TYPES = {"DNA": "ACGT", "RNA": "ACGU", "protein": "ACDEFGHIKLMNOPQRSTUVWY"}
 rows = []
 for seq_type, letters in TYPES.items():
-    texts = ["", " \t\n", *PRINTABLE]
+    texts = ["", " \t\n", "acg\r\n\tGCA\r\n", *PRINTABLE]
     letters += letters.lower() + " "
     texts += [random_text(letters, n) for n in (2, 3, 10, 50, 131, 133, 1000)]
     for s in texts:
