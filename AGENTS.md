@@ -29,8 +29,8 @@ BIOP_AI=/path/to/biop-ai oracle/regenerate.sh   # after changing a script in ora
    - `foo_tests.blood`: a few hand-written examples that show how it is used.
    - `foo_golden_tests.blood`: biop-ai's own answers, written by `oracle/foo.py`. Never edit it
      by hand, and never change an expected answer to make a test pass.
-2. **Differences are written down.** If we do not copy the Python, say so in the README under
-   "Differences", with the reason.
+2. **Differences are written down.** If we do not copy the Python, say so in
+   [DIFFERENCES.md](DIFFERENCES.md), with the reason.
 3. **Plain names.** Follow the Python's names in `snake_case`. Spell words out.
 4. **Functions over `str`.** A sequence is an ordinary `str`. Add a type only when it holds
    something a `str` cannot.

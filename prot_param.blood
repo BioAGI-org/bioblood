@@ -160,20 +160,6 @@ pub fn molar_extinction_coefficient(sequence: str) -> ExtinctionCoefficient {
     ExtinctionCoefficient { reduced, cystines: reduced + count_any(sequence, "C") / 2 * 125 }
 }
 
-/// The mass in daltons, ignoring white space. Selenocysteine (U) and pyrrolysine (O) are allowed.
-///
-/// `monoisotopic` weighs the commonest isotope of each element instead of the natural mixture.
-priv fn molecular_weight(sequence: str, monoisotopic: bool) -> f64 fails { Error } {
-    let residues = [letter for letter in upper_letters(sequence) if !std.text.is_whitespace(letter)]
-    if residues.is_empty() { fail .EmptySequence }
-    let weights = if monoisotopic { MONOISOTOPIC_WEIGHTS } else { AVERAGE_WEIGHTS }
-    let water = if monoisotopic { 18.010565 } else { 18.0153 }
-    let total = 0.0
-    for letter in residues { total += weights[position(letter, WEIGHED_LETTERS)?] }
-    // Each bond between two amino acids releases one water.
-    total - (residues.len() - 1).to_f64() * water
-}
-
 priv fn upper_letters(sequence: str) -> Vec<std.text.Char> {
     [std.text.upper_char(letter) for letter in sequence.chars()]
 }

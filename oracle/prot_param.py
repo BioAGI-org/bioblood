@@ -204,21 +204,3 @@ test "every built-in scale matches biop-ai" {
         assert same_profile(bio.prot_param.protein_scale(letters, scale, window: 1)?, expected)?
     }
 }''')
-
-print("\n// `molecular_weight` is private, so its test has to be in the module's own namespace.")
-print("namespace bio.prot_param")
-print_results("GOLDEN_WEIGHTS", lambda p: ProteinAnalysis(p).molecular_weight(), "Average mass.")
-print_results(
-    "GOLDEN_MONOISOTOPIC_WEIGHTS",
-    lambda p: ProteinAnalysis(p, monoisotopic=True).molecular_weight(),
-    "Monoisotopic mass.",
-)
-print('''
-test "molecular weights match biop-ai, and so do the errors" {
-    for i in 0..bio.prot_param.golden.PROTEINS.len() {
-        let protein = bio.prot_param.golden.PROTEINS[i]
-        assert bio.prot_param.golden.same(try molecular_weight(protein, false), GOLDEN_WEIGHTS[i])
-        let monoisotopic = try molecular_weight(protein, true)
-        assert bio.prot_param.golden.same(monoisotopic, GOLDEN_MONOISOTOPIC_WEIGHTS[i])
-    }
-}''')

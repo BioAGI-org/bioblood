@@ -9,7 +9,7 @@ from Bio.Data import CodonTable
 
 warnings.simplefilter("ignore", BiopythonWarning)
 random.seed(494)
-LETTERS = "ACGTMRWSYKVHDBN"  # not X: see "Differences" in README.md
+LETTERS = "ACGTMRWSYKVHDBN"  # not X: see DIFFERENCES.md
 CODONS = "".join(map("".join, product(LETTERS, repeat=3)))
 
 
