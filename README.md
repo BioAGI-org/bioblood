@@ -60,6 +60,11 @@ the IUPAC letters, in every genetic code, and alignments must come out in the sa
 
 Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so and why.
 
+## Does Blood make fewer mistakes?
+
+We tested it, and found no clear advantage over Python with a type checker. The folder [study](study/README.md) has the experiments, the
+data and a [draft paper](study/paper/PAPER.md).
+
 ## Use it
 
 Needs [Blood](https://github.com/anomalyco/blood#get-started) 0.0.25 and Clang 16 or newer.

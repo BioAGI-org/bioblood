@@ -45,3 +45,6 @@ BIOP_AI=/path/to/biop-ai oracle/regenerate.sh   # after changing a script in ora
 
 Contributions are offered under both licences in [LICENSE.rst](LICENSE.rst). Keep existing
 copyright notices.
+
+The folder [study](study/README.md) is a separate experiment, not part of the library. Write down the method in its `PROTOCOL.md`, and commit
+it, before running anything there.

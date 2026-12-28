@@ -1,6 +1,7 @@
 # Does Blood stop wrong answers slipping through?
 
-A comparison of Blood and Python for bioinformatics, planned in the open: each part's criteria are committed before it runs.
+A comparison of Blood and Python for bioinformatics. Each part's criteria were committed before it ran. The history of this folder came with it, so the commits show the
+order: `git log -- study` starts at the merge, and `git log e94d264..8116050` lists the original ones.
 
 - [PROTOCOL.md](PROTOCOL.md): the questions, method and criteria.
 - [results/planted/RESULTS.md](results/planted/RESULTS.md): experiment A, planted mistakes. Done.

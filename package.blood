@@ -4,5 +4,7 @@ Package {
     // The library uses the processor cores its caller lends it, for `bio.search`, and nothing else
     // of the computer. If it asked for more, programs that use it would have to agree.
     caps: [.Scheduler]
+    // The study compares programs in two languages. It is not part of the library.
+    unloaded: ["study"]
     test_deps: [Dep { name: "verify", source: .Blood }]
 }
