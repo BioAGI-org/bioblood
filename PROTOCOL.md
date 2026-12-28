@@ -1,6 +1,6 @@
 # Does Blood stop wrong answers slipping through?
 
-Version 2. Version 1 was committed before any agent ran, and version 2 before any mistake was planted.
+Version 3. Each version was committed before the experiment it describes.
 Changes and their reasons are at the end.
 
 The study has three experiments. **A** plants mistakes, **B** tests formal verification, and **C** has agents
@@ -52,12 +52,45 @@ one file are alike.
 the same as the mistakes people or agents make. The mistakes do not touch code inside text such as `f"{x + 1}"` in either
 language. A mistake refused before running might have been harmless.
 
-## Experiment B: formal verification (not started)
+## Experiment B: writing down what must be true
 
-Agents get a correct program and a list of properties in plain words, such as "the trimmed read is never longer than the
-read", and are asked to establish each one with the strongest tool their language has. For each property we record whether
-the claim covers all inputs (a proof), all inputs up to a size, or samples only; and whether it is true, by planting
-mistakes that break it. The properties will be fixed and committed first.
+**Question.** Experiment A left about 40% of mistakes silent in both languages. If someone writes down what must be true of a
+program, and checks it with the strongest tools of the language, how many of those mistakes are noticed? Does the language matter?
+
+**What the tools can do.** We tested this before writing the rules below, because it decides what may be called a proof.
+
+| | Blood 0.0.25 | Python 3.12 |
+|---|---|---|
+| Proof for every input | ranges of numbers, `type .. where` | CrossHair, when it says `Confirmed over all paths` |
+| Every input up to a size | `verify` `explore`, which calls it `Proved`; loops | loops |
+| Random samples | `verify.property` | `hypothesis` |
+| Rules checked while running | `requires`, `ensures` | `icontract`, `deal` |
+
+Blood's compiler accepted an `ensures` rule that was false, and stopped the program when it ran. CrossHair found the same mistake in
+the Python by itself. So neither language proves a whole program correct, and we do not call the result formal verification
+unless a property reaches the first row.
+
+**Runs.** Twenty: the ten matched programs of experiment A in each language, one Claude Haiku agent each. Each gets the correct
+program, its task sheet, six properties in plain words (`verification/properties`, the same for both languages) and a page on
+its tools with a tested example of each. It writes `./verify` and claims a level for each property. The agents know that their
+checks will be judged by planted mistakes, but not which. All instructions are in `verification/`.
+
+**Mistakes.** Every mistake from experiment A in these ten programs that ended `silent` in its language, with `mypy` for Python.
+`verification/score.py` puts each one, alone, into the agent's folder and runs `./verify`. It is caught if `./verify` exits
+with anything but 0 or takes over 300 seconds. Mistakes in the shared file are not used, because agents were told not to touch it.
+
+**Main measure.** The share of these mistakes that are caught. Each program counts equally. We give Blood minus Python, with a 95%
+interval from resampling the ten programs in pairs. An interval that includes zero means no clear difference.
+
+**Also given.** The share of all mistakes still silent after both experiments; the level claimed for each property; claims
+that are wrong, from reading them all; tokens, tool calls and time.
+
+**Fairness.** `./verify` also runs three times on the correct program. If any of those fails, it is a false alarm, and that run
+counts as catching nothing. If an agent changed a line that a mistake needs, that mistake is left out and counted.
+
+**Limits.** One agent for each program and language. The two languages have different sets of silent mistakes. The properties were
+written by the author of the programs, who had seen the overall results of experiment A and about 20 examples, but not
+the full list of mistakes. The Python agents know their tools from training, and the Blood agents do not.
 
 ## Experiment C: pipelines written by agents
 
@@ -155,3 +188,7 @@ missing any facts.
 **Version 2, 28 December 2026, after the trial and before any mistake was planted.** All eight trial programs passed every
 hidden test, so experiment C as designed could not tell the arms apart. Planted mistakes became the main experiment,
 formal verification became an experiment of its own, and C is on hold until it is harder.
+
+**Version 3, 28 December 2026, after experiment A and before any verification agent ran.** Experiment B is now fully described.
+The first sketch said each property would be broken by its own planted mistake. We use the silent mistakes of experiment A instead, because they
+were chosen by a machine and are the ones that matter.
