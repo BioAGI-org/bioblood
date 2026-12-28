@@ -1,0 +1,233 @@
+/// Simple measurements of a protein. Port of `Bio.SeqUtils.ProtParam`.
+///
+/// A protein is an ordinary `str` of one-letter codes, in upper or lower case. A scale is 20
+/// numbers, one for each letter of [[AMINO_ACIDS]] in that order.
+namespace bio.prot_param
+
+/// Why a protein could not be measured.
+@derive(Eq, Show)
+pub enum Error {
+    /// An average over no residues has no meaning.
+    EmptySequence
+    /// This letter has no value in the table the calculation needs.
+    UnknownAminoAcid { letter: str }
+    /// A window must hold at least one residue.
+    EmptyWindow
+    /// This window and edge give every residue a weight of zero, or weights that cancel out.
+    ZeroWeights { window: u64, edge: f64 }
+}
+
+pub struct GravyOptions {
+    /// Which hydrophobicity scale to average, such as [[KYTE_DOOLITTLE]] or [[EISENBERG]].
+    pub scale: [f64; 20] = KYTE_DOOLITTLE
+}
+
+@derive(Copy)
+pub struct WindowOptions {
+    /// How many neighbouring residues to average.
+    pub window: u64
+    /// The weight of the residues at the two ends of the window. Weights rise in a straight line
+    /// to 1 at the middle: an edge of 0.4 and a window of 5 give 0.4, 0.7, 1.0, 0.7, 0.4.
+    pub edge: f64 = 1.0
+}
+
+/// The fraction of residues, from 0 to 1, that tend to be found in each structure.
+@derive(Copy, Eq, Show)
+pub struct SecondaryStructure {
+    /// E, M, A, L and K.
+    pub helix: f64
+    /// N, P, G, S and D.
+    pub turn: f64
+    /// V, I, Y, F, W, L and T. Leucine counts as both helix and sheet.
+    pub sheet: f64
+}
+
+/// How strongly a protein absorbs light at 280 nm, per molar per centimetre.
+@derive(Copy, Eq, Show)
+pub struct ExtinctionCoefficient {
+    /// If every cysteine is free.
+    pub reduced: u64
+    /// If the cysteines are paired in disulfide bridges (cystines).
+    pub cystines: u64
+}
+
+/// How many times each standard amino acid occurs. Other letters are ignored.
+pub fn count_amino_acids(sequence: str) -> Map<u8, u64> {
+    let counts: Map<u8, u64> = Map.new()
+    for letter in std.bytes.of_str(AMINO_ACIDS) {
+        counts.insert(letter, count_any(sequence, std.text.from_scalar(letter.to_u32())))
+    }
+    counts
+}
+
+/// Like [[count_amino_acids]], as a percentage of the whole sequence, other letters included.
+pub fn amino_acids_percent(sequence: str) -> Map<u8, f64> fails { Error } {
+    let length = length_of(sequence)?
+    let percentages: Map<u8, f64> = Map.new()
+    for (letter, count) in count_amino_acids(sequence).entries() {
+        percentages.insert(letter, count.to_f64() * 100.0 / length)
+    }
+    percentages
+}
+
+/// The fraction of residues that are aromatic: F, W or Y (Lobry, 1994).
+pub fn aromaticity(sequence: str) -> f64 fails { Error } { fraction(sequence, "FWY")? }
+
+/// How unstable the protein is likely to be in a test tube. Above 40 is unstable.
+///
+/// Guruprasad et al., Protein Engineering 4:155-161 (1990).
+pub fn instability_index(sequence: str) -> f64 fails { Error } {
+    let length = length_of(sequence)?
+    let residues = upper_letters(sequence)
+    let total = 0.0
+    for i in 1..residues.len() {
+        let first = position(residues[i - 1], AMINO_ACIDS)?
+        let second = position(residues[i], AMINO_ACIDS)?
+        total += INSTABILITY[first][second]
+    }
+    10.0 / length * total
+}
+
+/// How flexible the chain is around each residue, from the fifth to the fifth from last.
+///
+/// Uses the averaged B-values of Vihinen et al., 1994, over a window of nine.
+pub fn flexibility(sequence: str) -> Vec<f64> fails { Error } {
+    let residues = upper_letters(sequence)
+    if residues.len() < 9 { return [] }
+    for letter in residues { position(letter, AMINO_ACIDS)? }
+    protein_scale(sequence, FLEXIBILITY, window: 9, edge: 0.25)?
+}
+
+/// GRAVY, the grand average of hydropathy: the mean of a hydrophobicity scale over the protein.
+///
+/// `gravy(protein, .{})` uses Kyte and Doolittle's scale; `gravy(protein, scale: GUY)` another.
+pub fn gravy(sequence: str, options: GravyOptions) -> f64 fails { Error } {
+    let length = length_of(sequence)?
+    let total = 0.0
+    for letter in upper_letters(sequence) {
+        total += options.scale[position(letter, AMINO_ACIDS)?]
+    }
+    total / length
+}
+
+/// The weighted average of a scale in every window along the protein, ready to plot.
+///
+/// A letter that is not a standard amino acid adds nothing to the score, and neither does its
+/// mirror image on the other side of the window.
+pub fn protein_scale(sequence: str, scale: [f64; 20], options: WindowOptions) -> Vec<f64>
+    fails { Error }
+{
+    let window = options.window
+    if window == 0 { fail .EmptyWindow }
+    let weights = half_window_weights(options)
+    let total_weight = sum(weights) * 2.0 + (window % 2).to_f64()
+    if total_weight == 0.0 { fail .ZeroWeights { window, edge: options.edge } }
+
+    let values = [value_of(letter, scale) for letter in upper_letters(sequence)]
+    let scores: Vec<f64> = []
+    for end in window..values.len() + 1 {
+        scores.push(window_score(values.view_of()[end - window..end], weights) / total_weight)
+    }
+    scores
+}
+
+/// The pH at which the protein has no net charge. See [[bio.isoelectric_point.pi]].
+pub fn isoelectric_point(sequence: str) -> f64 fails { bio.isoelectric_point.Error } {
+    bio.isoelectric_point.pi(sequence)?
+}
+
+/// The net charge of the protein at the given pH. See [[bio.isoelectric_point.charge_at_ph]].
+pub fn charge_at_ph(sequence: str, ph: f64) -> f64 fails { bio.isoelectric_point.Error } {
+    bio.isoelectric_point.charge_at_ph(sequence, ph)?
+}
+
+/// The fractions of residues that favour helix, turn and sheet.
+///
+/// Haimov and Srebnik, 2016; Hutchinson and Thornton, 1994; Kim and Berg, 1993.
+pub fn secondary_structure_fraction(sequence: str) -> SecondaryStructure fails { Error } {
+    SecondaryStructure {
+        helix: fraction(sequence, "EMALK")?
+        turn: fraction(sequence, "NPGSD")?
+        sheet: fraction(sequence, "VIYFWLT")?
+    }
+}
+
+/// The molar extinction coefficient, from the tryptophans, tyrosines and cystines.
+pub fn molar_extinction_coefficient(sequence: str) -> ExtinctionCoefficient {
+    let reduced = count_any(sequence, "W") * 5500 + count_any(sequence, "Y") * 1490
+    ExtinctionCoefficient { reduced, cystines: reduced + count_any(sequence, "C") / 2 * 125 }
+}
+
+/// The mass in daltons, ignoring white space. Selenocysteine (U) and pyrrolysine (O) are allowed.
+///
+/// `monoisotopic` weighs the commonest isotope of each element instead of the natural mixture.
+priv fn molecular_weight(sequence: str, monoisotopic: bool) -> f64 fails { Error } {
+    let residues = upper_letters(std.text.join(std.text.split_whitespace(sequence), ""))
+    if residues.is_empty() { fail .EmptySequence }
+    let weights = if monoisotopic { MONOISOTOPIC_WEIGHTS } else { AVERAGE_WEIGHTS }
+    let water = if monoisotopic { 18.010565 } else { 18.0153 }
+    let total = 0.0
+    for letter in residues { total += weights[position(letter, WEIGHED_LETTERS)?] }
+    // Each bond between two amino acids releases one water.
+    total - (residues.len() - 1).to_f64() * water
+}
+
+priv fn upper_letters(sequence: str) -> Vec<std.text.Char> {
+    [std.text.upper_char(letter) for letter in sequence.chars()]
+}
+
+/// The number of letters, as a number to divide by.
+priv fn length_of(sequence: str) -> f64 fails { Error } {
+    if sequence.is_empty() { fail .EmptySequence }
+    std.text.char_count(sequence).to_f64()
+}
+
+/// Where `letter` comes in `letters`.
+priv fn position(letter: std.text.Char, letters: str) -> u64 fails { Error } {
+    let text = std.text.from_scalar(letter)
+    letters.find(text) catch { NotFound => fail .UnknownAminoAcid { letter: text } }
+}
+
+priv fn value_of(letter: std.text.Char, scale: [f64; 20]) -> Option<f64> {
+    if (try position(letter, AMINO_ACIDS)) is .Ok(i) { .Some(scale[i]) } else { .None }
+}
+
+/// How many letters of the sequence are one of `wanted`.
+priv fn count_any(sequence: str, wanted: str) -> u64 {
+    let total: u64 = 0
+    for letter in upper_letters(sequence) {
+        if wanted.contains(std.text.from_scalar(letter)) { total += 1 }
+    }
+    total
+}
+
+priv fn fraction(sequence: str, wanted: str) -> f64 fails { Error } {
+    let length = length_of(sequence)?
+    count_any(sequence, wanted).to_f64() / length
+}
+
+/// The weights from the edge of the window inwards, stopping before any middle residue.
+priv fn half_window_weights(options: WindowOptions) -> Vec<f64> {
+    if options.window == 1 { return [] }
+    let step = 2.0 * (1.0 - options.edge) / (options.window - 1).to_f64()
+    [options.edge + step * i.to_f64() for i in 0..options.window / 2]
+}
+
+/// The weighted sum over one window, working inwards from both ends.
+priv fn window_score(values: [Option<f64>], weights: [f64]) -> f64 {
+    let score = 0.0
+    for i in 0..weights.len() {
+        match (values[i], values[values.len() - 1 - i]) {
+            (.Some(front), .Some(back)) => score += weights[i] * (front + back)
+            _ => {}
+        }
+    }
+    if values.len() % 2 == 1 { score += values[values.len() / 2] ?? 0.0 }
+    score
+}
+
+priv fn sum(values: [f64]) -> f64 {
+    let total = 0.0
+    for value in values { total += value }
+    total
+}

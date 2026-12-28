@@ -1,0 +1,103 @@
+/// The charge of a protein, and the pH where it has none. Port of `Bio.SeqUtils.IsoelectricPoint`.
+///
+/// Method and pK values: Bjellqvist et al., Electrophoresis 14:1023-1031 (1993) and
+/// 15:529-539 (1994).
+namespace bio.isoelectric_point
+
+/// Why a charge could not be calculated.
+@derive(Copy, Eq, Show)
+pub enum Error {
+    /// A protein with no residues has no charge to speak of.
+    EmptySequence
+}
+
+/// A kind of group that can gain or lose a proton, and how many of them the protein has.
+@derive(Copy)
+priv struct Group {
+    count: f64
+    /// The pH at which half of these groups are charged.
+    pk: f64
+}
+
+priv struct ChargedGroups {
+    positive: Vec<Group>
+    negative: Vec<Group>
+}
+
+/// The net charge of a protein at the given pH.
+pub fn charge_at_ph(sequence: str, ph: f64) -> f64 fails { Error } {
+    net_charge(charged_groups(sequence)?, ph)
+}
+
+/// The isoelectric point: the pH at which the protein has no net charge, to within 0.0001.
+///
+/// Always from 0 to 14, even if a protein is so acidic or basic that it is still charged there.
+pub fn pi(sequence: str) -> f64 fails { Error } {
+    let groups = charged_groups(sequence)?
+    let low: f64 = 4.05
+    let high: f64 = 12.0
+    while low > 0.0 && net_charge(groups, low) < 0.0 { low = std.f64.max(0.0, low - 1.0) }
+    while high < 14.0 && net_charge(groups, high) > 0.0 { high = std.f64.min(14.0, high + 1.0) }
+
+    // The charge only falls as the pH rises, so keep halving the range that holds zero.
+    let ph = 7.775
+    while high - low > 0.0001 {
+        if net_charge(groups, ph) > 0.0 { low = ph } else { high = ph }
+        ph = (low + high) / 2.0
+    }
+    ph
+}
+
+priv fn charged_groups(sequence: str) -> ChargedGroups fails { Error } {
+    let residues = std.bytes.of_str(std.text.ascii_upper_str(sequence))
+    if residues.is_empty() { fail .EmptySequence }
+    let first = residues[0]
+    let last = residues[residues.len() - 1]
+    ChargedGroups {
+        positive: [
+            Group { count: 1.0, pk: n_terminal_pk(first) }
+            Group { count: count(residues, 'K'), pk: 10.0 }
+            Group { count: count(residues, 'R'), pk: 12.0 }
+            Group { count: count(residues, 'H'), pk: 5.98 }
+        ]
+        negative: [
+            Group { count: 1.0, pk: c_terminal_pk(last) }
+            Group { count: count(residues, 'D'), pk: 4.05 }
+            Group { count: count(residues, 'E'), pk: 4.45 }
+            Group { count: count(residues, 'C'), pk: 9.0 }
+            Group { count: count(residues, 'Y'), pk: 10.0 }
+        ]
+    }
+}
+
+/// The pK of the free amino group, which depends on the first residue.
+priv fn n_terminal_pk(residue: u8) -> f64 {
+    match residue {
+        'A' => 7.59, 'M' => 7.0, 'S' => 6.93, 'P' => 8.36, 'T' => 6.82, 'V' => 7.44, 'E' => 7.7
+        _ => 7.5
+    }
+}
+
+/// The pK of the free carboxyl group, which depends on the last residue.
+priv fn c_terminal_pk(residue: u8) -> f64 {
+    match residue { 'D' => 4.55, 'E' => 4.75, _ => 3.55 }
+}
+
+priv fn count(residues: [u8], wanted: u8) -> f64 {
+    let total = 0.0
+    for residue in residues {
+        if residue == wanted { total += 1.0 }
+    }
+    total
+}
+
+priv fn net_charge(groups: ChargedGroups, ph: f64) -> f64 {
+    let charge = 0.0
+    for group in groups.positive { charge += group.count * charged_fraction(ph - group.pk) }
+    for group in groups.negative { charge -= group.count * charged_fraction(group.pk - ph) }
+    charge
+}
+
+/// The Henderson-Hasselbalch equation: how much of a group is charged, given how far the pH is
+/// past its pK, in the direction that takes the charge away.
+priv fn charged_fraction(distance: f64) -> f64 { 1.0 / (1.0 + std.f64.pow(10.0, distance)) }
