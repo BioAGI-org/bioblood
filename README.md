@@ -7,6 +7,7 @@ A comparison of Blood and Python for bioinformatics, planned in the open: each p
 - [results/verification/RESULTS.md](results/verification/RESULTS.md): experiment B, writing down what must be true. Done.
 - [results/trial/RESULTS.md](results/trial/RESULTS.md): the trial for experiment C, pipelines written by agents. The
   full experiment is on hold until its tasks are harder.
+- [paper/PAPER.md](paper/PAPER.md): first draft of the paper.
 
 ## So far
 
