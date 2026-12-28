@@ -1,0 +1,30 @@
+namespace bio.substitution_matrix.tests
+
+test "looking up a score" {
+    let blosum62 = bio.substitution_matrix.load(.Blosum62)
+    assert blosum62.score('W', 'W') == .Some(11.0)
+    assert blosum62.score('A', 'R') == .Some(-1.0)
+    assert blosum62.score('A', 'a') == .None
+}
+
+test "every matrix is square" {
+    for name in bio.substitution_matrix.NAMES {
+        let matrix = bio.substitution_matrix.load(name)
+        let last = matrix.letters.byte(matrix.letters.len() - 1)
+        assert matrix.score(last, last).is_some()
+    }
+}
+
+test "reading a matrix in NCBI's format" {
+    let matrix = bio.substitution_matrix.parse("# mine\n   A  B\nA  4 -1.5\nB -2  5\n")?
+    assert matrix.letters == "AB"
+    assert matrix.score('A', 'B') == .Some(-1.5)
+    assert matrix.score('B', 'A') == .Some(-2.0)
+}
+
+test "text that is not a matrix" {
+    assert (try bio.substitution_matrix.parse("# nothing\n")) == .Err(.NoColumns)
+    assert (try bio.substitution_matrix.parse("A A\n")) == .Err(.BadColumn { heading: "A" })
+    assert (try bio.substitution_matrix.parse("A B\nA 1 2\n")) == .Err(.BadRow { line: "" })
+    assert (try bio.substitution_matrix.parse("A B\nA 1 2\nB 1 x\n")) == .Err(.BadRow { line: "B 1 x" })
+}

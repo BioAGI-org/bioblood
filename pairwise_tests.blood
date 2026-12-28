@@ -1,0 +1,124 @@
+namespace bio.pairwise.tests
+
+test "a global alignment, printed" {
+    let alignments = bio.pairwise.align("TACCG", "ACG", .{})?
+    assert alignments.score == 3.0 - 2.0
+    assert alignments.count()? == 2
+    let .Some(first) = alignments.next() else { return assert false }
+    assert first.format() == "target            0 TACCG 5\n                  0 -||-| 5\nquery             0 -AC-G 3\n"
+    assert first.counts() == .{ identities: 3, mismatches: 0, gaps: 2, open_gaps: 2 }
+}
+
+test "a loop over all the best alignments" {
+    let middles = [found.rows().pattern.clone() for found in bio.pairwise.align("GAACT", "GAT", .{})?]
+    assert middles == ["||--|", "|-|-|"]
+}
+
+test "a local alignment finds the shared part" {
+    let options = bio.pairwise.Options { mode: .Local, substitution: .Letters { mismatch_score: -1.0 } }
+    let alignments = bio.pairwise.align("TTTTGATTACATTTT", "CCGATTACACC", options)?
+    assert alignments.score == 7.0
+    let .Some(found) = alignments.next() else { return assert false }
+    assert found.coordinates() == [(4, 2), (11, 9)]
+}
+
+test "proteins, with BLOSUM62 and gaps that cost more to open than to extend" {
+    let gaps = bio.pairwise.GapPlaces.everywhere(.{ open: -11.0, extend: -1.0 })
+    let options = bio.pairwise.Options {
+        substitution: .Matrix(bio.substitution_matrix.load(.Blosum62))
+        insertion: gaps
+        deletion: gaps
+    }
+    assert bio.pairwise.score("KEVLAWW", "KEVWW", options)? == 5.0 + 5.0 + 4.0 + 22.0 - 12.0
+}
+
+test "a read that hangs over the end of a contig" {
+    let gaps = bio.pairwise.GapPlaces.free_ends(.{ open: -5.0, extend: -2.0 })
+    let options = bio.pairwise.Options { insertion: gaps, deletion: gaps }
+    let alignments = bio.pairwise.align("AAAAAGATTACA", "GATTACATTT", options)?
+    let .Some(overlap) = alignments.next() else { return assert false }
+    assert overlap.rows().pattern == "-----|||||||---"
+}
+
+test "input that cannot be aligned" {
+    assert (try bio.pairwise.score("", "ACGT", .{})) == .Err(.EmptySequence)
+    assert (try bio.pairwise.score("ACGT", "AC\u{e9}", .{})) == .Err(.NotAscii)
+    let options = bio.pairwise.Options { substitution: .Matrix(bio.substitution_matrix.load(.Hoxd70)) }
+    assert (try bio.pairwise.score("ACGT", "ACN", options)) == .Err(.LetterNotInMatrix { letter: "N" })
+    let options = bio.pairwise.Options { substitution: .Letters { match_score: std.f64.INFINITY } }
+    assert (try bio.pairwise.score("A", "A", options)) == .Err(.ScoreNotFinite)
+    match try bio.pairwise.align("ACGT", "ACGT", max_cells: 24) {
+        .Err(e) => { assert e == .TooManyCells { cells: 25 } }
+        .Ok(_) => { assert false }
+    }
+}
+
+// ---- True of every alignment, whatever the input ----
+
+const LETTERS: [str; 4] = ["A", "C", "G", "T"]
+
+test "every alignment is made of the input and adds up to its score" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let target = sequence(mut t)
+        let query = sequence(mut t)
+        let options = random_options(mut t)
+        let ok = true
+        let shown: u64 = 0
+        for found in bio.pairwise.align(target, query, options) ?? { return false } {
+            let rows = found.rows()
+            let (end_i, end_j) = found.coordinates()[found.coordinates().len() - 1]
+            ok = ok
+                && rows.target.replace("-", "") == target[found.target_start..end_i]
+                && rows.query.replace("-", "") == query[found.query_start..end_j]
+                && std.f64.abs(add_up(found, options) - found.score) < 0.00001
+            shown += 1
+            if shown == 20 { break }
+        }
+        ok
+    }
+}
+
+test "swapping the sequences does not change the score" {
+    verify.property(seed: 495, trials: 300) { mut t =>
+        let a = sequence(mut t)
+        let b = sequence(mut t)
+        let options = random_options(mut t)
+        let forward = bio.pairwise.score(a, b, options) ?? { return false }
+        let swapped = bio.pairwise.Options { insertion: options.deletion, deletion: options.insertion, ..options }
+        std.f64.abs(forward - (bio.pairwise.score(b, a, swapped) ?? { return false })) < 0.00001
+    }
+}
+
+fn sequence(mut t: std.Tape) -> str {
+    let text = ""
+    for _ in 0..1 + t.pick(12) { text.push(LETTERS[t.pick(4)]) }
+    text
+}
+
+fn random_options(mut t: std.Tape) -> bio.pairwise.Options {
+    let gap = bio.pairwise.Gap { open: -t.pick(6).to_f64(), extend: -t.pick(3).to_f64() }
+    let places = bio.pairwise.GapPlaces.everywhere(gap)
+    bio.pairwise.Options {
+        mode: if t.pick(2) == 0 { .Global } else { .Local }
+        substitution: .Letters { match_score: 2.0, mismatch_score: -1.0 }
+        insertion: places
+        deletion: if t.pick(2) == 0 { places } else { .{} }
+    }
+}
+
+/// The score of an alignment, worked out from its columns alone.
+fn add_up(found: bio.alignment.Alignment, options: bio.pairwise.Options) -> f64 {
+    let total = 0.0
+    let rows = found.rows()
+    for i in 0..found.moves.len() {
+        let gap = if found.moves[i] == .Insert { options.insertion.internal } else { options.deletion.internal }
+        total += if found.moves[i] == .Align {
+            if rows.pattern.byte(i) == '|' { 2.0f64 } else { -1.0f64 }
+        } else if i > 0 && found.moves[i - 1] == found.moves[i] {
+            gap.extend
+        } else {
+            gap.open
+        }
+    }
+    total
+}

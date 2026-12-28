@@ -1,0 +1,546 @@
+/// The best ways to line up two sequences. Port of `Bio.Align.PairwiseAligner`.
+///
+/// This is Gotoh's algorithm: a table with a row for each target letter and a column for each
+/// query letter. Each cell keeps three scores, one for each move that can end there.
+namespace bio.pairwise
+
+/// Why two sequences could not be aligned.
+@derive(Eq, Show)
+pub enum Error {
+    EmptySequence
+    /// Sequences are compared letter by letter, and every letter must be ASCII.
+    NotAscii
+    /// The substitution matrix has no scores for this letter.
+    LetterNotInMatrix { letter: str }
+    /// A score is infinite or not a number.
+    ScoreNotFinite
+    /// The table would have more cells than `Options.max_cells`.
+    TooManyCells { cells: u64 }
+}
+
+@derive(Copy, Eq, Show)
+pub enum Mode {
+    /// Line up the whole of both sequences.
+    Global
+    /// Find the parts that line up best.
+    Local
+}
+
+/// How to score one letter beside another.
+@derive(Eq, Show)
+pub enum Substitution {
+    /// One score for identical letters and one for different letters. A column with the
+    /// `wildcard` in it scores 0.
+    Letters { match_score: f64 = 1.0, mismatch_score: f64 = 0.0, wildcard: Option<u8> = .None }
+    /// Look each pair up in a table, such as BLOSUM62.
+    Matrix(bio.substitution_matrix.SubstitutionMatrix)
+}
+
+/// The score of a gap: `open` for its first letter, `extend` for each one after.
+@derive(Copy, Eq, Show)
+pub struct Gap {
+    pub open: f64 = -1.0
+    pub extend: f64 = -1.0
+}
+
+/// Gap scores by where the gap is. Local alignments only have `internal` gaps.
+@derive(Copy, Eq, Show)
+pub struct GapPlaces {
+    pub left: Gap = .{}
+    pub internal: Gap = .{}
+    pub right: Gap = .{}
+}
+
+/// The same score for a gap anywhere.
+pub fn GapPlaces.everywhere(gap: Gap) -> GapPlaces { .{ left: gap, internal: gap, right: gap } }
+
+/// No charge for letters that hang over either end.
+pub fn GapPlaces.free_ends(gap: Gap) -> GapPlaces {
+    let free = Gap { open: 0.0, extend: 0.0 }
+    .{ left: free, internal: gap, right: free }
+}
+
+pub struct Options {
+    pub mode: Mode = .Global
+    pub substitution: Substitution = .Letters {}
+    /// Gaps in the target, beside extra letters of the query.
+    pub insertion: GapPlaces = .{}
+    /// Gaps in the query, beside extra letters of the target.
+    pub deletion: GapPlaces = .{}
+    /// The most cells `align` may use, at two bytes each. `score` keeps one row, so has no limit.
+    pub max_cells: u64 = 2_000_000_000
+}
+
+/// Scores closer than this count as equal.
+priv const EPSILON: f64 = 0.000001
+
+/// The score of the best alignment.
+pub fn score(target: str, query: str, options: Options) -> f64 fails { Error } {
+    let scorer = Scorer.new(target, query, options)?
+    let table = NoTable {}
+    scorer.fill(mut table).score
+}
+
+/// Every alignment that has the best score, one at a time:
+///
+/// ```
+/// let alignments = bio.pairwise.align("TACCG", "ACG", .{})?
+/// for alignment in alignments { ... }
+/// ```
+pub fn align(target: str, query: str, options: Options) -> Alignments fails { Error } {
+    let scorer = Scorer.new(target, query, options)?
+    let cells = (target.len() + 1) * (query.len() + 1)
+    if cells > options.max_cells { fail .TooManyCells { cells } }
+
+    let table = new_table(query.len() + 1, cells)
+    let best = scorer.fill(mut table)
+    if options.mode == .Local { table.keep_ends(best.score) } else { table.end_at_last_cell() }
+    let order: [bio.alignment.Move; 3] = if options.has_simple_gaps() {
+        [.Insert, .Delete, .Align]
+    } else {
+        [.Align, .Delete, .Insert]
+    }
+    Alignments {
+        target: target.clone(), query: query.clone(), score: best.score
+        table, last_moves: best.moves, order, next_end: 0, path: []
+    }
+}
+
+/// Whether every gap costs the same for each letter. It only changes the order in which
+/// alignments with equal scores come out, to match Python.
+priv fn Options.has_simple_gaps(options: Options) -> bool {
+    for places in [options.insertion, options.deletion] {
+        for gap in [places.left, places.internal, places.right] {
+            if gap.open != gap.extend { return false }
+        }
+    }
+    true
+}
+
+// ---- Filling the table ----
+
+/// The best scores of the paths that reach a cell, by their last move.
+@derive(Copy)
+priv struct Cell { align: f64, delete: f64, insert: f64 }
+
+/// No path gets here.
+priv const NOWHERE: f64 = std.f64.NEG_INFINITY
+
+priv fn Cell.best(cell: Cell) -> f64 { larger(larger(cell.align, cell.delete), cell.insert) }
+
+@inline priv fn larger(a: f64, b: f64) -> f64 { if b > a { b } else { a } }
+
+/// The moves of `cell` that score as well as `best`.
+@inline priv fn Cell.moves_scoring(cell: Cell, best: f64) -> Moves {
+    let least = best - EPSILON
+    Moves.of(cell.align > least, cell.delete > least, cell.insert > least)
+}
+
+/// A set of moves, one bit for each. `Moves {}` is empty.
+@derive(Copy, Eq)
+priv struct Moves { bits: u8 = 0 }
+
+@inline priv fn Moves.of(align: bool, delete: bool, insert: bool) -> Moves {
+    .{ bits: (if align { 1 } else { 0 }) | (if delete { 2 } else { 0 }) | (if insert { 4 } else { 0 }) }
+}
+
+priv fn Moves.only(move_: bio.alignment.Move) -> Moves {
+    Moves.of(move_ == .Align, move_ == .Delete, move_ == .Insert)
+}
+
+priv fn Moves.has(moves: Moves, move_: bio.alignment.Move) -> bool { moves.both(Moves.only(move_)) != Moves {} }
+
+priv fn Moves.both(a: Moves, b: Moves) -> Moves { .{ bits: a.bits & b.bits } }
+
+priv fn Moves.is_empty(moves: Moves) -> bool { moves.bits == 0 }
+
+/// For each move that ends at a cell, the moves that could have come just before it. If there are
+/// none before `align`, the cell is not an aligned pair but a start: a path begins after it.
+@derive(Copy)
+priv struct Before { align: Moves = .{}, delete: Moves = .{}, insert: Moves = .{} }
+
+/// What to do with each cell as it is filled. `score` keeps nothing and `align` keeps the moves.
+/// The compiler makes a separate copy of the loop for each, so `score` pays for neither.
+priv trait Keeper {
+    fn keep(mut keeper: Self, before: Before)
+    /// `score` is the best that a local alignment ending at the cell just kept can do.
+    fn maybe_end(mut keeper: Self, score: f64)
+}
+
+@derive(Copy)
+priv struct NoTable {}
+
+impl Keeper for NoTable {
+    fn keep(mut keeper: NoTable, before: Before) {}
+    fn maybe_end(mut keeper: NoTable, score: f64) {}
+}
+
+/// Everything needed to fill the table.
+priv struct Scorer {
+    mode: Mode
+    rows: u64
+    columns: u64
+    insertion: GapPlaces
+    deletion: GapPlaces
+    /// For each target letter, where its scores start in `profile`.
+    profile_at: Vec<u64>
+    /// The score of a target letter beside each query letter in turn.
+    profile: Vec<f64>
+}
+
+priv fn Scorer.new(target: str, query: str, options: Options) -> Scorer fails { Error } {
+    if target.is_empty() || query.is_empty() { fail .EmptySequence }
+    if !target.is_ascii() || !query.is_ascii() { fail .NotAscii }
+    for places in [options.insertion, options.deletion] {
+        for gap in [places.left, places.internal, places.right] {
+            if !std.f64.is_finite(gap.open + gap.extend) { fail .ScoreNotFinite }
+        }
+    }
+
+    let start_of: Vec<Option<u64>> = Vec.filled(128, .None)
+    let profile_at: Vec<u64> = Vec.with_capacity(target.len())
+    let profile: Vec<f64> = []
+    for i in 0..target.len() {
+        let letter = target.byte(i)
+        if start_of[letter.to_u64()].is_none() {
+            start_of[letter.to_u64()] = .Some(profile.len())
+            for j in 0..query.len() {
+                let score = options.substitution.score(letter, query.byte(j))?
+                if !std.f64.is_finite(score) { fail .ScoreNotFinite }
+                profile.push(score)
+            }
+        }
+        profile_at.push(start_of[letter.to_u64()] ?? 0)
+    }
+    Scorer {
+        mode: options.mode
+        rows: target.len()
+        columns: query.len()
+        insertion: options.insertion
+        deletion: options.deletion
+        profile_at
+        profile
+    }
+}
+
+/// The score of `a` beside `b`.
+pub fn Substitution.score(substitution: Substitution, a: u8, b: u8) -> f64 fails { Error } {
+    match substitution {
+        .Letters { match_score, mismatch_score, wildcard } => {
+            if wildcard is .Some(any) && (a == any || b == any) { return 0.0 }
+            if a == b { match_score } else { mismatch_score }
+        }
+        .Matrix(matrix) => {
+            if matrix.score(a, b) is .Some(score) { return score }
+            let unknown = if matrix.score(a, a).is_none() { a } else { b }
+            fail .LetterNotInMatrix { letter: std.text.from_utf8_lossy([unknown]) }
+        }
+    }
+}
+
+/// The best score, and the last moves of the alignments that have it.
+@derive(Copy)
+priv struct Best { score: f64, moves: Moves }
+
+/// Fill the table row by row. Only one row of scores is kept: when a
+/// cell is filled, `row[j]` is the cell above it, `diagonal` the one above and to the left, and
+/// `left` the one before it.
+priv fn Scorer.fill<K: Keeper>(scorer: Scorer, mut keeper: K) -> Best {
+    let local = scorer.mode == .Local
+    let columns = scorer.columns
+    let highest = 0.0
+
+    // The top row: every query letter so far is beside a gap.
+    let row: Vec<Cell> = Vec.with_capacity(columns + 1)
+    row.push(Cell { align: 0.0, delete: NOWHERE, insert: NOWHERE })
+    keeper.keep(Before {})
+    for j in 1..=columns {
+        if local {
+            row.push(row[0])
+            keeper.keep(Before {})
+        } else {
+            let insert = gap_score(scorer.insertion.left, j)
+            row.push(Cell { align: NOWHERE, delete: NOWHERE, insert })
+            keeper.keep(.{ insert: Moves.only(if j > 1 { .Insert } else { .Align }) })
+        }
+    }
+
+    for i in 1..=scorer.rows {
+        let start = scorer.profile_at[i - 1]
+        let scores = scorer.profile.view_of()[start..start + columns]
+        let insertion = if i == scorer.rows && !local { scorer.insertion.right } else { scorer.insertion.internal }
+
+        // The first column: every target letter so far is beside a gap.
+        let diagonal = row[0]
+        let left = if local {
+            row[0]
+        } else {
+            Cell { align: NOWHERE, delete: gap_score(scorer.deletion.left, i), insert: NOWHERE }
+        }
+        row[0] = left
+        if local {
+            keeper.keep(Before {})
+        } else {
+            keeper.keep(.{ delete: Moves.only(if i > 1 { .Delete } else { .Align }) })
+        }
+
+        for j in 1..=columns {
+            let deletion = if j == columns && !local { scorer.deletion.right } else { scorer.deletion.internal }
+            let above = row[j]
+
+            // Three ways to arrive, each from the best of the three ways to reach the cell before.
+            let align = diagonal.best() + scores[j - 1]
+            let before_align = diagonal.moves_scoring(diagonal.best())
+            let from_above = Cell {
+                align: above.align + deletion.open
+                delete: above.delete + deletion.extend
+                insert: above.insert + deletion.open
+            }
+            let from_left = Cell {
+                align: left.align + insertion.open
+                delete: left.delete + insertion.open
+                insert: left.insert + insertion.extend
+            }
+            let cell = Cell { align, delete: from_above.best(), insert: from_left.best() }
+            let before = Before {
+                align: before_align
+                delete: from_above.moves_scoring(cell.delete)
+                insert: from_left.moves_scoring(cell.insert)
+            }
+
+            if local {
+                // A path that is not worth keeping is dropped, and a new one may start here.
+                if cell.align < EPSILON { cell.align = 0.0; before.align = Moves {} }
+                if cell.delete < EPSILON { cell.delete = NOWHERE; before.delete = Moves {} }
+                if cell.insert < EPSILON { cell.insert = NOWHERE; before.insert = Moves {} }
+                highest = larger(highest, cell.align)
+            }
+            keeper.keep(before)
+            if local { keeper.maybe_end(cell.align) }
+            row[j] = cell
+            left = cell
+            diagonal = above
+        }
+    }
+    // A local alignment never ends with a gap.
+    if local { return .{ score: highest, moves: Moves.only(.Align) } }
+    let score = row[columns].best()
+    .{ score, moves: row[columns].moves_scoring(score) }
+}
+
+priv fn gap_score(gap: Gap, length: u64) -> f64 { gap.open + gap.extend * (length - 1).to_f64() }
+
+// ---- Following the table back to the alignments ----
+
+/// The moves that lead to every cell, three bits for each kind of move that can end there.
+priv struct Table {
+    columns: u64
+    cells: Vec<u16>
+    /// Where alignments with the best score end. There may be several if they are local.
+    ends: Vec<End>
+    highest: f64 = 0.0
+}
+
+@derive(Copy)
+priv struct End { cell: u64, score: f64 }
+
+priv fn new_table(columns: u64, cells: u64) -> Table {
+    Table { columns, cells: Vec.with_capacity(cells), ends: [] }
+}
+
+impl Keeper for Table {
+    fn keep(mut keeper: Table, before: Before) {
+        keeper.cells.push(pack(before))
+    }
+
+    fn maybe_end(mut keeper: Table, score: f64) {
+        if score < EPSILON || score <= keeper.highest - EPSILON { return }
+        if score > keeper.highest + EPSILON { keeper.ends.clear() }
+        keeper.ends.push(.{ cell: keeper.cells.len() - 1, score })
+        keeper.highest = larger(keeper.highest, score)
+    }
+}
+
+@inline priv fn pack(before: Before) -> u16 {
+    before.align.bits.to_u16() | before.delete.bits.to_u16() << 3 | before.insert.bits.to_u16() << 6
+}
+
+@inline priv fn unpack(cell: u16) -> Before {
+    .{
+        align: .{ bits: (cell & 7).to_u8() }
+        delete: .{ bits: (cell >> 3 & 7).to_u8() }
+        insert: .{ bits: (cell >> 6 & 7).to_u8() }
+    }
+}
+
+/// A global alignment ends in the last cell.
+priv fn Table.end_at_last_cell(mut table: Table) {
+    table.ends = [.{ cell: table.cells.len() - 1, score: 0.0 }]
+}
+
+/// Keep only the ends that have the best score, then rub out the moves that no alignment should
+/// follow. A local alignment stops as soon as it reaches the best score, so nothing may carry on
+/// from an end, and some later cells can then no longer be reached.
+priv fn Table.keep_ends(mut table: Table, best: f64) {
+    table.ends.retain { end => end.score > best - EPSILON }
+
+    let reached: Vec<Moves> = Vec.filled(table.cells.len(), Moves.only(.Align))
+    let ends: Vec<End> = []
+    let next: u64 = 0
+    for at in table.columns..table.cells.len() {
+        if at % table.columns == 0 { continue }
+        let before = unpack(table.cells[at])
+        let starts_here = before.align.is_empty()
+        before.align = before.align.both(reached[at - table.columns - 1])
+        before.delete = before.delete.both(reached[at - table.columns])
+        before.insert = before.insert.both(reached[at - 1])
+        table.cells[at] = pack(before)
+
+        let align = starts_here || !before.align.is_empty()
+        if next < table.ends.len() && table.ends[next].cell == at {
+            if align { ends.push(table.ends[next]) }
+            next += 1
+            align = false
+        }
+        reached[at] = Moves.of(align, !before.delete.is_empty(), !before.insert.is_empty())
+    }
+    table.ends = ends
+}
+
+/// The alignments that share the best score. Each is worked out only when asked for, because
+/// there can be a huge number of them.
+pub struct Alignments {
+    pub target: str
+    pub query: str
+    pub score: f64
+    priv table: Table
+    /// The moves that a best alignment can end with.
+    priv last_moves: Moves
+    /// Which move to try first when there is a choice.
+    priv order: [bio.alignment.Move; 3]
+    /// The place in `table.ends` to go to when `path` runs out of alternatives.
+    priv next_end: u64
+    /// The current alignment, from its end back to its start.
+    priv path: Vec<Step>
+}
+
+/// One move of a path, and the cell it leads back to.
+@derive(Copy)
+priv struct Step {
+    move_: bio.alignment.Move
+    /// Every move that was possible here, `move_` among them.
+    choices: Moves
+    /// The cell that the move ends at.
+    cell: u64
+}
+
+impl std.Iter<bio.alignment.Alignment> for Alignments {
+    /// Go back to the last step with an untried choice, take that choice, then follow the first
+    /// choice from there to the start.
+    fn next(mut alignments: Alignments) -> Option<bio.alignment.Alignment> {
+        if !alignments.take_next_choice() {
+            if alignments.next_end == alignments.table.ends.len() { return .None }
+            let end = alignments.table.ends[alignments.next_end]
+            alignments.next_end += 1
+            alignments.push_first_choice(alignments.last_moves, end.cell)
+        }
+        while true {
+            let step = alignments.path[alignments.path.len() - 1]
+            let choices = alignments.table.before(step)
+            let cell = alignments.table.cell_before(step)
+            if choices == Moves.only(.Align) && alignments.table.is_start(cell) { break }
+            alignments.push_first_choice(choices, cell)
+        }
+        .Some(alignments.current())
+    }
+}
+
+/// Drop steps from the path until one can be swapped for its next choice. False if none can.
+priv fn Alignments.take_next_choice(mut alignments: Alignments) -> bool {
+    while !alignments.path.is_empty() {
+        let step = alignments.path[alignments.path.len() - 1]
+        alignments.path.truncate(alignments.path.len() - 1)
+        let tried = false
+        for move_ in alignments.order {
+            if tried && step.choices.has(move_) {
+                alignments.path.push(.{ move_, ..step })
+                return true
+            }
+            if move_ == step.move_ { tried = true }
+        }
+    }
+    false
+}
+
+priv fn Alignments.push_first_choice(mut alignments: Alignments, choices: Moves, cell: u64) {
+    for move_ in alignments.order {
+        if choices.has(move_) {
+            alignments.path.push(.{ move_, choices, cell })
+            return
+        }
+    }
+}
+
+/// The moves that could have come just before `step`.
+priv fn Table.before(table: Table, step: Step) -> Moves {
+    let before = unpack(table.cells[step.cell])
+    match step.move_ {
+        .Align => before.align
+        .Delete => before.delete
+        .Insert => before.insert
+    }
+}
+
+priv fn Table.is_start(table: Table, cell: u64) -> bool { unpack(table.cells[cell]).align.is_empty() }
+
+priv fn Table.cell_before(table: Table, step: Step) -> u64 {
+    match step.move_ {
+        .Align => step.cell - table.columns - 1
+        .Delete => step.cell - table.columns
+        .Insert => step.cell - 1
+    }
+}
+
+priv fn Alignments.current(alignments: Alignments) -> bio.alignment.Alignment {
+    let first = alignments.table.cell_before(alignments.path[alignments.path.len() - 1])
+    let moves = [step.move_ for step in alignments.path]
+    moves.reverse()
+    bio.alignment.Alignment {
+        target: alignments.target.clone()
+        query: alignments.query.clone()
+        score: alignments.score
+        target_start: first / alignments.table.columns
+        query_start: first % alignments.table.columns
+        moves
+    }
+}
+
+/// How many alignments there are in all, without making them. Two sequences of 60 letters can
+/// already have more than a `u64` can count, which fails with `Overflow`.
+pub fn Alignments.count(alignments: Alignments) -> u64 fails { std.Overflow } {
+    let table = alignments.table
+    // For each cell, the number of paths that end there with each move.
+    let ways: Vec<[u64; 3]> = Vec.with_capacity(table.cells.len())
+    let total: u64 = 0
+    let next: u64 = 0
+    for at in 0..table.cells.len() {
+        let before = unpack(table.cells[at])
+        let align = if table.is_start(at) { 1 } else { sum_ways(ways[at - table.columns - 1], before.align)? }
+        let delete = if before.delete.is_empty() { 0 } else { sum_ways(ways[at - table.columns], before.delete)? }
+        let insert = if before.insert.is_empty() { 0 } else { sum_ways(ways[at - 1], before.insert)? }
+        ways.push([align, delete, insert])
+        if next < table.ends.len() && table.ends[next].cell == at {
+            total = total.checked_add(sum_ways(ways[at], alignments.last_moves)?)?
+            next += 1
+        }
+    }
+    total
+}
+
+/// Add up the counts for the moves in `moves`.
+priv fn sum_ways(ways: [u64; 3], moves: Moves) -> u64 fails { std.Overflow } {
+    let align = if moves.has(.Align) { ways[0] } else { 0 }
+    let delete = if moves.has(.Delete) { ways[1] } else { 0 }
+    let insert = if moves.has(.Insert) { ways[2] } else { 0 }
+    align.checked_add(delete)?.checked_add(insert)?
+}

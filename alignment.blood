@@ -1,0 +1,170 @@
+/// Two sequences lined up with each other. Port of the pairwise parts of `Bio.Align.Alignment`.
+namespace bio.alignment
+
+/// One column of an alignment.
+@derive(Copy, Eq, Show)
+pub enum Move {
+    /// A letter of the target beside a letter of the query.
+    Align
+    /// A letter of the target beside a gap.
+    Delete
+    /// A letter of the query beside a gap.
+    Insert
+}
+
+/// Part of the target lined up with part of the query. Both sequences are ASCII.
+@derive(Eq, Show)
+pub struct Alignment {
+    pub target: str
+    pub query: str
+    pub score: f64
+    /// Letters before the alignment starts. Both are 0 in a global alignment.
+    pub target_start: u64 = 0
+    pub query_start: u64 = 0
+    /// The columns, from left to right.
+    pub moves: Vec<Move>
+}
+
+@derive(Copy, Eq, Show)
+pub struct Counts {
+    pub identities: u64 = 0
+    pub mismatches: u64 = 0
+    /// Letters beside a gap.
+    pub gaps: u64 = 0
+    /// Runs of letters beside a gap.
+    pub open_gaps: u64 = 0
+}
+
+/// The alignment as rows of equal length, with `-` for gaps.
+@derive(Eq, Show)
+pub struct Rows {
+    pub target: str
+    /// `|` for identical letters, `.` for different ones and `-` for a gap.
+    pub pattern: str
+    pub query: str
+}
+
+/// How many columns match, differ or hold a gap.
+pub fn Alignment.counts(alignment: Alignment) -> Counts {
+    let counts = Counts {}
+    let rows = alignment.rows()
+    for i in 0..alignment.moves.len() {
+        match rows.pattern.byte(i) {
+            '|' => { counts.identities += 1 }
+            '.' => { counts.mismatches += 1 }
+            _ => {
+                counts.gaps += 1
+                if i == 0 || alignment.moves[i - 1] != alignment.moves[i] { counts.open_gaps += 1 }
+            }
+        }
+    }
+    counts
+}
+
+/// Both sequences with their gaps, and the pattern that goes between them.
+pub fn Alignment.rows(alignment: Alignment) -> Rows {
+    let rows = Rows { target: "", pattern: "", query: "" }
+    let (i, j) = (alignment.target_start, alignment.query_start)
+    for move_ in alignment.moves {
+        match move_ {
+            .Align => {
+                let same = alignment.target.byte(i) == alignment.query.byte(j)
+                rows.target.push(alignment.target[i..i + 1])
+                rows.pattern.push(if same { "|" } else { "." })
+                rows.query.push(alignment.query[j..j + 1])
+                i += 1
+                j += 1
+            }
+            .Delete => {
+                rows.target.push(alignment.target[i..i + 1])
+                rows.pattern.push("-")
+                rows.query.push("-")
+                i += 1
+            }
+            .Insert => {
+                rows.target.push("-")
+                rows.pattern.push("-")
+                rows.query.push(alignment.query[j..j + 1])
+                j += 1
+            }
+        }
+    }
+    rows
+}
+
+/// Where each run of the same move starts and ends, as (target, query) positions. These are
+/// Python's `coordinates`, turned on their side.
+pub fn Alignment.coordinates(alignment: Alignment) -> Vec<(u64, u64)> {
+    let (i, j) = (alignment.target_start, alignment.query_start)
+    let corners: Vec<(u64, u64)> = [(i, j)]
+    for at in 0..alignment.moves.len() {
+        let step = alignment.moves[at]
+        if at > 0 && alignment.moves[at - 1] != step { corners.push((i, j)) }
+        if step != .Insert { i += 1 }
+        if step != .Delete { j += 1 }
+    }
+    corners.push((i, j))
+    corners
+}
+
+/// The alignment laid out for reading, 60 columns to a block, exactly as Python prints it.
+pub fn Alignment.format(alignment: Alignment) -> str {
+    let width: u64 = 60
+    let rows = alignment.rows()
+    let (i, j) = (alignment.target_start, alignment.query_start)
+    let text = ""
+    let start: u64 = 0
+    while true {
+        let end = std.num.min(start + width, rows.pattern.len())
+        let next_i = i + letters_in(rows.target[start..end])
+        let next_j = j + letters_in(rows.query[start..end])
+        if start > 0 { text.push("\n") }
+
+        // The last block says where it ends: beside the letters if there is room, or else below.
+        let last = end - start < width
+        let digits = "${std.num.max(std.num.max(next_i, next_j), end)}".len()
+        let beside = last && end > start && end - start + digits <= width
+        let end_width = if beside { digits + 1 } else { 0 }
+        push_row(mut text, "target", i, rows.target[start..end], next_i, end_width)
+        push_row(mut text, "", start, rows.pattern[start..end], end, end_width)
+        push_row(mut text, "query", j, rows.query[start..end], next_j, end_width)
+        if last {
+            if end - start + digits > width {
+                text.push("\n${label("target", next_i)}\n${label("", end)}\n${label("query", next_j)}\n")
+            }
+            return text
+        }
+        i = next_i
+        j = next_j
+        start = end
+    }
+    text
+}
+
+/// One row of a block. `end` goes after the letters, unless `end_width` is 0.
+priv fn push_row(mut text: str, name: str, start: u64, letters: str, end: u64, end_width: u64) {
+    text.push("${label(name, start)} $letters")
+    if end_width > 0 { text.push(align_right(end, end_width)) }
+    text.push("\n")
+}
+
+/// `name`, then `position` lined up on the right.
+priv fn label(name: str, position: u64) -> str {
+    "$name${align_right(position, 19 - name.len())}"
+}
+
+priv fn align_right(number: u64, width: u64) -> str {
+    let digits = "$number"
+    let text = ""
+    while text.len() + digits.len() < width { text.push(" ") }
+    text.push(digits)
+    text
+}
+
+priv fn letters_in(row: str) -> u64 {
+    let count: u64 = 0
+    for i in 0..row.len() {
+        if row.byte(i) != '-' { count += 1 }
+    }
+    count
+}

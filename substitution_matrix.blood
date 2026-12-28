@@ -1,0 +1,76 @@
+/// Scores for lining up one letter with another, such as BLOSUM62. Port of
+/// `Bio.Align.substitution_matrices`, for matrices of single letters.
+namespace bio.substitution_matrix
+
+/// Why the text of a matrix could not be read.
+@derive(Eq, Show)
+pub enum Error {
+    /// The text has no line of column letters.
+    NoColumns
+    /// A column heading must be one ASCII letter, and must not appear twice.
+    BadColumn { heading: str }
+    /// Rows must have the same letters as the columns, in the same order, with a number for each.
+    BadRow { line: str }
+}
+
+/// A square table of scores. Build one with `load` or `parse`.
+@derive(Eq, Show)
+pub struct SubstitutionMatrix {
+    /// The letters it has scores for, in the order of its rows and columns.
+    pub letters: str
+    /// Row after row.
+    priv scores: Vec<f64>
+}
+
+/// The score for lining up `a` with `b`, or `.None` if either letter is not in the matrix.
+pub fn SubstitutionMatrix.score(matrix: SubstitutionMatrix, a: u8, b: u8) -> Option<f64> {
+    let .Some(row) = matrix.position(a) else { return .None }
+    let .Some(column) = matrix.position(b) else { return .None }
+    .Some(matrix.scores[row * matrix.letters.len() + column])
+}
+
+/// Where `letter` is in `matrix.letters`. Upper and lower case are different letters.
+priv fn SubstitutionMatrix.position(matrix: SubstitutionMatrix, letter: u8) -> Option<u64> {
+    for i in 0..matrix.letters.len() {
+        if matrix.letters.byte(i) == letter { return .Some(i) }
+    }
+    .None
+}
+
+/// Read a matrix in the format NCBI uses: `#` comments, a line of letters, then a row of scores
+/// for each letter.
+pub fn parse(text: str) -> SubstitutionMatrix fails { Error } {
+    let rows: Vec<Vec<str>> = []
+    for line in text.lines() {
+        let words = [word.clone() for word in line.replace("\t", " ").split(" ") if !word.is_empty()]
+        if !words.is_empty() && !line.starts_with("#") { rows.push(words) }
+    }
+    if rows.is_empty() { fail .NoColumns }
+
+    let letters = ""
+    for heading in rows[0] {
+        if heading.len() != 1 || letters.contains(heading) {
+            fail .BadColumn { heading: heading.clone() }
+        }
+        letters.push(heading)
+    }
+
+    let scores: Vec<f64> = []
+    let size = letters.len()
+    for i in 0..size {
+        if i + 1 >= rows.len() { fail .BadRow { line: "" } }
+        let row = rows[i + 1]
+        if row.len() != size + 1 || row[0] != letters[i..i + 1] {
+            fail .BadRow { line: std.text.join(row, " ") }
+        }
+        for number in row[1..row.len()] {
+            scores.push(std.num.parse_f64(number) ?? { fail .BadRow { line: std.text.join(row, " ") } })
+        }
+    }
+    if rows.len() > size + 1 { fail .BadRow { line: std.text.join(rows[size + 1], " ") } }
+    SubstitutionMatrix { letters, scores }
+}
+
+priv fn from_rows(letters: str, scores: [f64]) -> SubstitutionMatrix {
+    SubstitutionMatrix { letters: letters.clone(), scores: scores.to_vec() }
+}
