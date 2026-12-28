@@ -2,7 +2,7 @@
 namespace bio.prot_param.golden
 
 /// The proteins that are measured below.
-const PROTEINS: [str; 95] = [
+const PROTEINS: [str; 98] = [
     "",
     "A",
     "X",
@@ -21,6 +21,9 @@ const PROTEINS: [str; 95] = [
     "ACDEFGHIKLMNPQRSTVWY",
     "C",
     "CCC",
+    "MK\r\nV\r\n",
+    "MK V",
+    "ſMKı",
     "PQ",
     "PVA",
     "YPGG",
@@ -101,7 +104,7 @@ const PROTEINS: [str; 95] = [
 ]
 
 /// How many of each of AMINO_ACIDS.
-const COUNTS: [[u64; 20]; 95] = [
+const COUNTS: [[u64; 20]; 98] = [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -120,6 +123,9 @@ const COUNTS: [[u64; 20]; 95] = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
     [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
@@ -200,7 +206,7 @@ const COUNTS: [[u64; 20]; 95] = [
 ]
 
 /// Percent of each, for all but the empty protein.
-const PERCENTAGES: [[f64; 20]; 94] = [
+const PERCENTAGES: [[f64; 20]; 97] = [
     [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 100.0, 0.0],
@@ -218,6 +224,9 @@ const PERCENTAGES: [[f64; 20]; 94] = [
     [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
     [0.0, 100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     [0.0, 100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 14.285714285714286, 0.0, 14.285714285714286, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 14.285714285714286, 0.0, 0.0],
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, 25.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, 0.0],
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 25.0, 25.0, 0.0, 25.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, 0.0, 0.0, 0.0],
     [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0, 50.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     [33.333333333333336, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 33.333333333333336, 0.0, 0.0, 0.0, 0.0, 33.333333333333336, 0.0, 0.0],
     [0.0, 0.0, 0.0, 0.0, 0.0, 50.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 25.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 25.0],
@@ -298,7 +307,7 @@ const PERCENTAGES: [[f64; 20]; 94] = [
 ]
 
 /// Molar extinction: reduced, then cystines.
-const EXTINCTION: [(u64, u64); 95] = [
+const EXTINCTION: [(u64, u64); 98] = [
     (0, 0),
     (0, 0),
     (0, 0),
@@ -317,6 +326,9 @@ const EXTINCTION: [(u64, u64); 95] = [
     (6990, 6990),
     (0, 0),
     (0, 125),
+    (0, 0),
+    (0, 0),
+    (0, 0),
     (0, 0),
     (0, 0),
     (1490, 1490),
@@ -397,7 +409,7 @@ const EXTINCTION: [(u64, u64); 95] = [
 ]
 
 /// Aromaticity.
-const AROMATICITY: [Result<f64, bio.prot_param.Error>; 95] = [
+const AROMATICITY: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(0.0),
     .Ok(0.0),
@@ -414,6 +426,9 @@ const AROMATICITY: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(0.0),
     .Ok(0.08333333333333334),
     .Ok(0.15000000000000002),
+    .Ok(0.0),
+    .Ok(0.0),
+    .Ok(0.0),
     .Ok(0.0),
     .Ok(0.0),
     .Ok(0.0),
@@ -496,7 +511,7 @@ const AROMATICITY: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Instability index.
-const INSTABILITY: [Result<f64, bio.prot_param.Error>; 95] = [
+const INSTABILITY: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(0.0),
     .Ok(0.0),
@@ -508,14 +523,16 @@ const INSTABILITY: [Result<f64, bio.prot_param.Error>; 95] = [
     .Err(.UnknownAminoAcid { letter: "X" }),
     .Err(.UnknownAminoAcid { letter: "*" }),
     .Err(.UnknownAminoAcid { letter: " " }),
-    .Err(.UnknownAminoAcid { letter: "
-" }),
+    .Err(.UnknownAminoAcid { letter: "\n" }),
     .Ok(0.0),
     .Err(.UnknownAminoAcid { letter: "U" }),
     .Err(.UnknownAminoAcid { letter: "O" }),
     .Ok(84.74000000000001),
     .Ok(0.0),
     .Ok(6.666666666666667),
+    .Err(.UnknownAminoAcid { letter: "\r" }),
+    .Err(.UnknownAminoAcid { letter: " " }),
+    .Ok(-13.725000000000001),
     .Ok(101.30000000000001),
     .Ok(70.86666666666667),
     .Ok(69.2),
@@ -596,7 +613,7 @@ const INSTABILITY: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Kyte and Doolittle's GRAVY.
-const GRAVY: [Result<f64, bio.prot_param.Error>; 95] = [
+const GRAVY: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(1.8),
     .Err(.UnknownAminoAcid { letter: "X" }),
@@ -608,14 +625,16 @@ const GRAVY: [Result<f64, bio.prot_param.Error>; 95] = [
     .Err(.UnknownAminoAcid { letter: "X" }),
     .Err(.UnknownAminoAcid { letter: "*" }),
     .Err(.UnknownAminoAcid { letter: " " }),
-    .Err(.UnknownAminoAcid { letter: "
-" }),
+    .Err(.UnknownAminoAcid { letter: "\n" }),
     .Err(.UnknownAminoAcid { letter: " " }),
     .Err(.UnknownAminoAcid { letter: "U" }),
     .Err(.UnknownAminoAcid { letter: "O" }),
     .Ok(-0.49000000000000005),
     .Ok(2.5),
     .Ok(2.5),
+    .Err(.UnknownAminoAcid { letter: "\r" }),
+    .Err(.UnknownAminoAcid { letter: " " }),
+    .Ok(0.425),
     .Ok(-2.55),
     .Ok(1.4666666666666668),
     .Ok(-0.925),
@@ -696,7 +715,7 @@ const GRAVY: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Fraction that favours helix.
-const HELIX: [Result<f64, bio.prot_param.Error>; 95] = [
+const HELIX: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(1.0),
     .Ok(0.0),
@@ -715,6 +734,9 @@ const HELIX: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(0.25),
     .Ok(0.0),
     .Ok(0.0),
+    .Ok(0.28571428571428575),
+    .Ok(0.5),
+    .Ok(0.5),
     .Ok(0.0),
     .Ok(0.33333333333333337),
     .Ok(0.0),
@@ -795,7 +817,7 @@ const HELIX: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Fraction that favours turn.
-const TURN: [Result<f64, bio.prot_param.Error>; 95] = [
+const TURN: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(0.0),
     .Ok(0.0),
@@ -814,6 +836,9 @@ const TURN: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(0.25),
     .Ok(0.0),
     .Ok(0.0),
+    .Ok(0.0),
+    .Ok(0.0),
+    .Ok(0.25),
     .Ok(0.5),
     .Ok(0.33333333333333337),
     .Ok(0.75),
@@ -894,7 +919,7 @@ const TURN: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Fraction that favours sheet.
-const SHEET: [Result<f64, bio.prot_param.Error>; 95] = [
+const SHEET: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(0.0),
     .Ok(0.0),
@@ -913,6 +938,9 @@ const SHEET: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(0.35000000000000003),
     .Ok(0.0),
     .Ok(0.0),
+    .Ok(0.14285714285714288),
+    .Ok(0.25),
+    .Ok(0.25),
     .Ok(0.0),
     .Ok(0.33333333333333337),
     .Ok(0.25),
@@ -993,7 +1021,7 @@ const SHEET: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Flexibility, or `unknown` if a letter is not in the scale.
-const FLEXIBILITY: [str; 95] = [
+const FLEXIBILITY: [str; 98] = [
     "",
     "",
     "",
@@ -1010,6 +1038,9 @@ const FLEXIBILITY: [str; 95] = [
     "",
     "unknown",
     "0.9954761904761905 0.9941071428571429 0.9893690476190478 0.9857738095238096 0.9912738095238096 0.9961547619047622 1.001202380952381 1.0138452380952383 1.020857142857143 1.0164285714285715 1.0112380952380953 1.0007142857142857",
+    "",
+    "",
+    "",
     "",
     "",
     "",
@@ -1092,7 +1123,7 @@ const FLEXIBILITY: [str; 95] = [
 ]
 
 /// Window, edge and Kyte-Doolittle profile: several rows for each protein in turn.
-const PROFILES: [(u64, f64, str); 855] = [
+const PROFILES: [(u64, f64, str); 882] = [
     (1, 1.0, ""),
     (2, 0.4, ""),
     (3, 0.0, ""),
@@ -1250,6 +1281,33 @@ const PROFILES: [(u64, f64, str); 855] = [
     (2, 0.4, "2.5 2.5"),
     (3, 0.0, "2.5"),
     (4, 0.4, ""),
+    (5, 1.0, ""),
+    (6, 0.25, ""),
+    (9, 0.4, ""),
+    (10, 1.7, ""),
+    (21, 0.1, ""),
+    (1, 1.0, "1.9 -3.9 0.0 0.0 4.2 0.0 0.0"),
+    (2, 0.4, "-1.0 0.0 0.0 0.0 0.0 0.0"),
+    (3, 0.0, "-3.9 0.0 0.0 4.2 0.0"),
+    (4, 0.4, "0.0 0.05000000000000004 0.0 0.0"),
+    (5, 1.0, "1.22 0.0 0.8400000000000001"),
+    (6, 0.25, "0.05000000000000015 0.0"),
+    (9, 0.4, ""),
+    (10, 1.7, ""),
+    (21, 0.1, ""),
+    (1, 1.0, "1.9 -3.9 0.0 4.2"),
+    (2, 0.4, "-1.0 0.0 0.0"),
+    (3, 0.0, "-3.9 0.0"),
+    (4, 0.4, "1.0166666666666666"),
+    (5, 1.0, ""),
+    (6, 0.25, ""),
+    (9, 0.4, ""),
+    (10, 1.7, ""),
+    (21, 0.1, ""),
+    (1, 1.0, "-0.8 1.9 -3.9 4.5"),
+    (2, 0.4, "0.5499999999999999 -1.0 0.3"),
+    (3, 0.0, "1.9 -3.9"),
+    (4, 0.4, "-0.05000000000000004"),
     (5, 1.0, ""),
     (6, 0.25, ""),
     (9, 0.4, ""),
@@ -2080,7 +2138,7 @@ test "every built-in scale matches biop-ai" {
 namespace bio.prot_param
 
 /// Average mass.
-const GOLDEN_WEIGHTS: [Result<f64, bio.prot_param.Error>; 95] = [
+const GOLDEN_WEIGHTS: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(89.0932),
     .Err(.UnknownAminoAcid { letter: "X" }),
@@ -2099,6 +2157,9 @@ const GOLDEN_WEIGHTS: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(2395.7134),
     .Ok(121.1582),
     .Ok(327.444),
+    .Ok(376.51460000000003),
+    .Ok(376.51460000000003),
+    .Ok(477.6185),
     .Ok(243.25969999999998),
     .Ok(285.3394),
     .Ok(392.4063),
@@ -2179,7 +2240,7 @@ const GOLDEN_WEIGHTS: [Result<f64, bio.prot_param.Error>; 95] = [
 ]
 
 /// Monoisotopic mass.
-const GOLDEN_MONOISOTOPIC_WEIGHTS: [Result<f64, bio.prot_param.Error>; 95] = [
+const GOLDEN_MONOISOTOPIC_WEIGHTS: [Result<f64, bio.prot_param.Error>; 98] = [
     .Err(.EmptySequence),
     .Ok(89.047678),
     .Err(.UnknownAminoAcid { letter: "X" }),
@@ -2198,6 +2259,9 @@ const GOLDEN_MONOISOTOPIC_WEIGHTS: [Result<f64, bio.prot_param.Error>; 95] = [
     .Ok(2394.124902),
     .Ok(121.019749),
     .Ok(327.03811700000006),
+    .Ok(376.214426),
+    .Ok(376.214426),
+    .Ok(477.262104),
     .Ok(243.12190600000002),
     .Ok(285.168856),
     .Ok(392.169583),

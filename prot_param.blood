@@ -113,17 +113,19 @@ pub fn gravy(sequence: str, options: GravyOptions) -> f64 fails { Error } {
 /// The weighted average of a scale in every window along the protein, ready to plot.
 ///
 /// A letter that is not a standard amino acid adds nothing to the score, and neither does its
-/// mirror image on the other side of the window.
+/// mirror image on the other side of the window. A window longer than the protein gives no scores.
 pub fn protein_scale(sequence: str, scale: [f64; 20], options: WindowOptions) -> Vec<f64>
     fails { Error }
 {
     let window = options.window
     if window == 0 { fail .EmptyWindow }
+    let values = [value_of(letter, scale) for letter in upper_letters(sequence)]
+    if window > values.len() { return [] }
+
     let weights = half_window_weights(options)
     let total_weight = sum(weights) * 2.0 + (window % 2).to_f64()
     if total_weight == 0.0 { fail .ZeroWeights { window, edge: options.edge } }
 
-    let values = [value_of(letter, scale) for letter in upper_letters(sequence)]
     let scores: Vec<f64> = []
     for end in window..values.len() + 1 {
         scores.push(window_score(values.view_of()[end - window..end], weights) / total_weight)
@@ -162,7 +164,7 @@ pub fn molar_extinction_coefficient(sequence: str) -> ExtinctionCoefficient {
 ///
 /// `monoisotopic` weighs the commonest isotope of each element instead of the natural mixture.
 priv fn molecular_weight(sequence: str, monoisotopic: bool) -> f64 fails { Error } {
-    let residues = upper_letters(std.text.join(std.text.split_whitespace(sequence), ""))
+    let residues = [letter for letter in upper_letters(sequence) if !std.text.is_whitespace(letter)]
     if residues.is_empty() { fail .EmptySequence }
     let weights = if monoisotopic { MONOISOTOPIC_WEIGHTS } else { AVERAGE_WEIGHTS }
     let water = if monoisotopic { 18.010565 } else { 18.0153 }

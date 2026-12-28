@@ -49,7 +49,7 @@ pub fn pi(sequence: str) -> f64 fails { Error } {
 }
 
 priv fn charged_groups(sequence: str) -> ChargedGroups fails { Error } {
-    let residues = std.bytes.of_str(std.text.ascii_upper_str(sequence))
+    let residues = std.bytes.of_str(std.text.upper(sequence))
     if residues.is_empty() { fail .EmptySequence }
     let first = residues[0]
     let last = residues[residues.len() - 1]

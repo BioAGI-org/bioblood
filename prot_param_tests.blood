@@ -35,6 +35,7 @@ test "a profile has one score for each full window" {
     assert bio.prot_param.protein_scale("RAD", scale, window: 2)? == [1.25, 1.25]
     assert bio.prot_param.protein_scale("RAD", scale, window: 3, edge: 0.0)? == [-0.5]
     assert bio.prot_param.protein_scale("RAD", scale, window: 9)?.is_empty()
+    assert bio.prot_param.protein_scale("RAD", scale, window: std.u64.MAX)?.is_empty()
     assert bio.prot_param.flexibility(PROTEIN)?.len() == PROTEIN.len() - 8
 }
 

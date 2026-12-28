@@ -20,6 +20,7 @@ def random_protein(letters, length):
 
 proteins = ["", "A", "X", "w", "é", "MÉK", "ACDEFGHI", "ACDEFGHIK", "ACDEFGHIX", "*ACDEFGHI"]
 proteins += ["MKV LAT", "MKV\nLAT\n", " ", "ACUO", "ACDEFGHIKLOU", AMINO_ACIDS, "C", "CCC"]
+proteins += ["MK\r\nV\r\n", "MK\u00a0V", "ſMKı"]
 proteins += [random_protein(AMINO_ACIDS, n) for n in range(2, 40)]
 proteins += [random_protein(AMINO_ACIDS + AMINO_ACIDS.lower(), n) for n in (100, 150, 400)]
 proteins += [random_protein(AMINO_ACIDS + "x", n) for n in range(5, 40)]
@@ -28,7 +29,7 @@ proteins += ["".join(a + b for a in AMINO_ACIDS for b in AMINO_ACIDS)]
 
 
 def quote(text):
-    return '"' + text.replace("\n", "\\n") + '"'
+    return '"' + text.replace("\r", "\\r").replace("\n", "\\n") + '"'
 
 
 def result(calculate):
@@ -43,7 +44,7 @@ def result(calculate):
         if "non-empty" in str(error):
             return ".Err(.EmptySequence)"
         letter = re.match(r"'+(.)'+ is not a valid", str(error)).group(1)
-    return f'.Err(.UnknownAminoAcid {{ letter: "{letter}" }})'
+    return f'.Err(.UnknownAminoAcid {{ letter: {quote(letter)} }})'
 
 
 def profile(calculate):
