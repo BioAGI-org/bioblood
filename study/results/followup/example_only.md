@@ -14,3 +14,5 @@
 | All together | 178 of 227 | 152 of 206 |
 
 Both languages: 76.2%, 95% interval (70.51030763182466, 81.65403992829346)
+
+Of the 330 that the example catches, 33 crash, hang or refuse it (exit code not 0). The other 297 print a wrong answer.

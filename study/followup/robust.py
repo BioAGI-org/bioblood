@@ -3,6 +3,7 @@
 import itertools
 import math
 import pathlib
+import random
 import statistics
 import sys
 
@@ -42,3 +43,15 @@ gaps = {p: mean(w, [p]) - mean(o, [p]) for p in PROGRAMS}
 summary("B2: caught, with list minus without", list(gaps.values()))
 for p in PROGRAMS:
     summary(f"... leaving out {p}", [g for q, g in gaps.items() if q != p])
+
+
+def resampled(programs, rounds=10_000):
+    rng = random.Random(494)
+    means = sorted(statistics.mean(gaps[p] for p in rng.choices(programs, k=len(programs))) for _ in range(rounds))
+    return f"{means[int(0.025 * rounds)]:.1f} to {means[int(0.975 * rounds) - 1]:.1f}"
+
+
+print("\nThe same difference by resampling, the planned method:\n\n| Programs | 95% interval |\n| --- | --- |")
+print(f"| all ten | {resampled(PROGRAMS)} |")
+for p in PROGRAMS:
+    print(f"| without {p} | {resampled([q for q in PROGRAMS if q != p])} |")

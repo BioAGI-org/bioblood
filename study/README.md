@@ -10,15 +10,15 @@ order: `git log -- study` starts at the merge, and `git log e94d264^..ba67129` l
   list. Done.
 - [results/trial/RESULTS.md](results/trial/RESULTS.md): the trial for experiment C, pipelines written by agents. The
   full experiment is on hold until its tasks are harder.
-- [paper/PAPER.md](paper/PAPER.md): draft paper, revised after [three reviews](REVIEW_RESPONSE.md).
+- [paper/PAPER.md](paper/PAPER.md): draft paper, revised after [four reviews](REVIEW_RESPONSE.md).
 - [ERRATA.md](ERRATA.md): known faults in our own materials.
 - [vague/PLAN.md](vague/PLAN.md): the next experiment. A plan only.
 
 ## So far
 
 - On its own, Blood lets about as many mistakes through silently as Python with a type checker (40% and 43%). There is no clear difference.
-- One worked example, with no agent at all, catches 76% of those silent mistakes.
-- Agents' checks from a full specification catch 92 to 99%. We have no evidence that giving them a list of properties helps.
+- One worked example, with no agent at all, catches 76% of those silent mistakes: nearly all the obvious ones, and few of the subtle ones (6 of 53).
+- Agents' checks from a full specification catch 92 to 99%, and the subtle ones too (52 of 53 without a list). We have no evidence that giving them a list of properties helps.
 - None of this found an error in the science of one task. A reviewer did.
 
 The tasks, programs, tests, checks and reviews were all made by AI models. No human expert has reviewed them yet.

@@ -15,3 +15,19 @@
 | ... leaving out P08 | -7.4 | -16.9 to 2.0 | 0.12 | -2.6 |
 | ... leaving out P09 | -8.6 | -17.1 to -0.1 | 0.02 | -2.6 |
 | ... leaving out P10 | -6.0 | -15.3 to 3.3 | 0.23 | -2.5 |
+
+The same difference by resampling, the planned method:
+
+| Programs | 95% interval |
+| --- | --- |
+| all ten | -14.5 to -0.6 |
+| without P01 | -15.4 to -0.3 |
+| without P02 | -15.5 to -0.7 |
+| without P03 | -9.9 to 0.6 |
+| without P04 | -15.4 to -0.2 |
+| without P05 | -15.5 to -0.3 |
+| without P06 | -15.7 to -0.7 |
+| without P07 | -13.1 to 0.6 |
+| without P08 | -15.4 to -0.5 |
+| without P09 | -15.9 to -2.5 |
+| without P10 | -14.0 to 0.5 |

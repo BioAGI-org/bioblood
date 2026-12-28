@@ -1,11 +1,11 @@
 # Known faults in the study's own materials
 
-Found by the agents and reviewers. The files are left as they were, because the experiments used them. None of the hidden tests covers these cases, so
-no reported result changes. Any new experiment must use corrected copies.
+Found by the agents and reviewers. The files are left as they were, because the experiments used them. Items 4 and 7 are built into the task sheets, and so into
+the hidden tests; the others are not tested. Our results say whether programs and checks agree with the sheets as written. Any new experiment must use corrected copies.
 
 1. **P10 has the biology wrong.** It looks for the enzyme's site on the forward strand only. That is right for sites that read the same on both strands, such as `GAATTC`. For others,
-   such as BsaI (`GGTCTC`), an enzyme also cuts where the site is on the opposite strand. We confirmed with Biopython's `Restriction` that our reference misses these for BsaI, BbvCI
-   and AciI. Our cross-check used only enzymes with symmetrical sites, so it could not show this.
+   such as BbvCI (`CCTCAGC`), an enzyme also cuts where the site is on the opposite strand. We confirmed with Biopython's `Restriction` that our reference misses these for BbvCI
+   and AciI ([enzyme_strands.md](results/followup/enzyme_strands.md)). It also cannot describe enzymes that cut outside their site, such as BsaI, because the offset may not be larger than the site. Our cross-check used only enzymes with symmetrical sites, so it could not show this.
 2. **`ß` is read as `SS` in Python.** `upper()` does this. The shared Python reader and `hidden/reference.py` both have the fault, so it affects any Python program whose allowed letters include S. The dotless
    `ı` becomes `I` in the same way.
 3. **Whole numbers of 19 digits or more are refused**, though the sheets set no limit.

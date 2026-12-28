@@ -17,7 +17,7 @@ found.loader.exec_module(analyse)
 
 INK, SOFT = "#191919", "#666666"
 SERIES = [("python", "Python with mypy", "#257de0"), ("blood", "Blood", "#f47230")]
-STAGES = ["The language's\nown checks", "Plus one worked\nexample", "Plus agents' checks,\ngiven six properties", "Plus agents' checks,\ngiven only the task"]
+STAGES = ["The language's\nown checks", "With one worked\nexample", "With agents' checks,\ngiven six properties", "With agents' checks,\ngiven only the task"]
 
 shares = {}
 for language, _, _ in SERIES:

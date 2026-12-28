@@ -1,6 +1,6 @@
 # What exposes silent errors in AI-written sequence utilities: a worked example, a second look, and the limits of both
 
-*Draft 2, 28 December 2026. Not peer reviewed. Revised after three internal reviews by AI agents; see `REVIEW_RESPONSE.md`. No human expert has yet reviewed the tasks,
+*Draft 3, 28 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. No human expert has yet reviewed the tasks,
 tests or properties.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
@@ -17,11 +17,11 @@ also given six properties to check. We ran the checks on the 433 mistakes in the
 decision rules were committed before each experiment. Several analyses, marked as such, were added after review.
 
 **Results.** We found no clear difference between the languages: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference 3
-points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). The agents' checks caught
-92% with the list of properties and 99% without. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
+points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). It caught the obvious ones: 292 of the 313 that broke most ordinary inputs, but 6 of the 53 that broke only rare cases or bad
+input. The agents' checks caught 92% overall with the list of properties and 99% without, and those without caught 52 of the 53. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
 the agents noticed that one task sheet was scientifically wrong. A reviewer did.
 
-**Conclusions.** For small, fully specified utilities, one good worked example exposed most planted silent errors, and an agent's checks exposed most of the rest, in either language. We found no evidence that a
+**Conclusions.** For small, fully specified utilities, one trusted worked example exposed most of the obvious planted errors, and an agent's checks were needed for the subtle ones, in either language. We found no evidence that a
 list of properties helped. No check written from a specification can find an error in the specification.
 
 ## 1. Introduction
@@ -81,7 +81,8 @@ the program normally, and proved a true rule for all inputs.
 We defined ten command-line tasks: trimming and summarising reads, finding open reading frames, checking primers, searching proteins
 by local alignment, describing mutations, describing proteins, counting reads by barcode, counting codon usage, removing
 duplicate sequences, and cutting DNA with a restriction enzyme. Each has a task sheet of numbered requirements, which includes the
-input that must be refused, and one worked example with its input, command and right output. We chose the examples to be small and to show the main features of each task.
+input that must be refused, and one worked example with its input, command and right output. We wrote the examples to be small and to show the main features of each task. Their answers come from the same reference
+solution as the answers to the hidden tests.
 
 We wrote a reference solution from the task sheets, without either library, and 274 hidden tests, at least one for every numbered task requirement. Of these, 169 are input to be refused. For eight tasks
 we compared the reference with Biopython's fork, BioBlood or the alignment library parasail \[16\], and found no disagreement. That comparison missed an error (Section 3.5).
@@ -127,7 +128,7 @@ The question, main measures and decision rules of each experiment were committed
 computer, and the history was made public only when the work was finished, so no outside party can vouch for them. Experiment A was started, stopped before we looked at any result, and restarted, because a slow script risked false
 timeouts.
 
-After review we added three analyses: the worked example alone; intervals from Student's *t* and exact sign-flip tests, which suit ten programs better than resampling; and leaving out one program at a time.
+After review we added four analyses: the worked example alone; how much each mistake breaks; intervals from Student's *t* and exact sign-flip tests, which suit ten programs better than resampling; and leaving out one program at a time.
 
 ## 3. Results
 
@@ -161,18 +162,30 @@ on.
 ### 3.3 One worked example caught three quarters of the silent mistakes
 
 A reviewer asked how many silent mistakes the worked example would catch by itself. We ran each altered program on its example and compared the output, with no agent involved. This caught 178 of 227 in Python and 152 of 206 in Blood, or 76%
-with each program weighted equally (71 to 82%). It takes one command.
+with each program weighted equally (71 to 82%). Once a trusted answer exists, it takes one command. In 33 of the 330 cases the altered program crashed, hung or refused the example, so the mistake was not silent there.
 
-This changes how the agents' results should be read. Their contribution is the step from 76% to more than 90%, not from nothing.
+The example caught obvious mistakes and missed subtle ones (Table 3). Of the mistakes that broke more than half of our tests on good input, it caught 292 of 313. Of those that broke a quarter of them or fewer, or that only affected bad input, it caught 6 of 53. The subtle
+ones are the harder problem in practice, because a scientist is likely to notice when nearly every answer is wrong.
+
+**Table 3. Silent mistakes caught, by how much each mistake breaks.** *Added after review. Both languages together.*
+
+| The mistake breaks | Mistakes | One worked example | Agents with the list | Agents without the list |
+|---|---|---|---|---|
+| over half of the tests on good input | 313 | 292 | 289 | 313 |
+| a quarter to a half | 67 | 32 | 66 | 65 |
+| a quarter or fewer | 25 | 6 | 23 | 25 |
+| none, only bad input is affected | 28 | 0 | 13 | 27 |
+
+So the agents' contribution is the step from 76% to more than 90%, and it lies mostly in the subtle mistakes.
 
 ### 3.4 Agents' checks caught most of the rest, and a list of properties did not clearly help
 
 ![Silent errors remaining after each kind of check](figure1.png)
 
 **Figure 1.** Share of planted mistakes still giving a silent wrong answer in the ten programs: with the language's own checks; after comparing with one worked example; and after agents' checks, written
-with and without a list of properties. Each bar after the first is a separate alternative, not a further step. Unweighted; mistakes in the shared files are left out.
+with and without a list of properties. The last three are alternatives, not steps. The agents also had the example, and 19 of the 20 without the list used it. Unweighted; mistakes in the shared files are left out.
 
-**Table 3. Silent mistakes caught.** Percentages weight each program equally.
+**Table 4. Silent mistakes caught.** Percentages weight each program equally.
 
 | | Python | Blood | Both |
 |---|---|---|---|
@@ -182,16 +195,16 @@ with and without a list of properties. Each bar after the first is a separate al
 
 There were no false alarms in 120 runs on correct programs.
 
-**Did the list matter?** Agents with it caught 6.9 points fewer. Resampling, our planned method, gave −14.5 to −0.6, which by our own rule would mean that the list did harm. We do not rely on that. Resampling is known to give intervals that are too narrow with so few programs. A *t* interval is −15.3 to 1.5, and a sign-flip test gives p = 0.12. One program (P03, Python) supplied much of the difference, and
-leaving out any one of three programs brings the interval over zero. Our planned second measure, which added the worked example to every run, also included zero (−3.2 points, −7.9 to 0.7). We conclude that there is no evidence that the
+**Did the list matter?** Agents with it caught 6.9 points fewer. Resampling, our planned method, gave −14.5 to −0.6, which by our own rule would mean that the list did harm. We do not rely on that. Resampling is known to give intervals that are too narrow with so few programs. A *t* interval is −15.3 to 1.5, and a sign-flip test gives p = 0.12. One program (P03, Python) supplied much of the difference. By resampling, leaving
+out P03, P07 or P10 brings the interval over zero. By the *t* interval only leaving out P09, the one program where the list seemed to help, excludes zero (−17.1 to −0.1). Our planned second measure, which added the worked example to every run, also included zero (−3.2 points, −7.9 to 0.7). We conclude that there is no evidence that the
 list helped, and that it may have hurt.
 
 **Did the language matter?** With the list, Blood did better by 8.5 points on the planned measure (0.7 to 20.3). The same stricter tests do not support that either (−3.7 to 20.7, p = 0.06), and without the list the difference was 1.1 points (−1.8 to
 5.0).
 
-**What the agents did.** Many wrote their own version of the program, or of part of it, and compared the two. All 20 agents without the list did so, and at least 12 of the 20 with it, so this does not explain the difference between the sets. A clearer
-difference is in bad input. Of the 47 silent mistakes that only affect input which should be refused, agents without the list caught 46 and agents with it caught 30. Few properties mentioned bad input. For
-mistakes that affect valid input, the figures were 384 and 361 of 386.
+**What the agents did.** Many wrote their own version of the program, or of part of it, and compared the two. All 20 agents without the list did so, and at least 12 of the 20 with it, so this does not explain the difference between
+the sets. A clearer difference is in bad input. Of the 28 silent mistakes that affect only input which should be refused, agents without the list caught 27 and agents with it caught 13. Few properties mentioned bad input. For the 405
+that affect good input, the figures were 403 and 378.
 
 ### 3.5 Errors in our own materials
 
@@ -200,11 +213,12 @@ We had treated our programs as correct, because they passed 274 hidden tests. Th
 **A silent error in the code.** Python's `upper()` turns the letter `ß` into `SS`. Our shared Python reader therefore accepts a protein file containing `ß`, and reports two serines that are not there. Our reference solution has the same fault. The
 Blood programs refuse the file. Two agents found this. Both had been told that the program was correct, so they recorded it as a known gap, and their checks still pass on the faulty program.
 
-**An error in the science.** Our restriction enzyme task searches for the enzyme's site on the forward strand only. That is right for sites that read the same on both strands. For others, such as BsaI (`GGTCTC`), the enzyme also cuts where the
+**An error in the science.** Our restriction enzyme task searches for the enzyme's site on the forward strand only. That is right for sites that read the same on both strands. For others, such as BbvCI (`CCTCAGC`), the enzyme also cuts where the
 site is on the opposite strand, and our program silently reports no cut. The task sheet said so explicitly, so the reference, the Python program, the Blood program and the hidden tests all agreed with each other. Our comparison with Biopython used
 four enzymes that all have symmetrical sites. None of the four agents that checked these programs remarked on it. A reviewer, asked to judge the biology, found it.
 
-The other faults are listed in `ERRATA.md`. None is covered by the hidden tests, so the results above are unchanged.
+The other faults are listed in `ERRATA.md`. Two of them are built into the task sheets and so into the tests, as was this one in effect: our results say whether programs and checks agree with the task sheets, not
+whether the sheets are right.
 
 ### 3.6 Little behaviour was proved
 
@@ -219,8 +233,8 @@ parasail. Agreement with an original reproduces its behaviour, right or wrong. T
 
 ## 4. Discussion
 
-We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. What we found instead is less glamorous. One good worked example, with a right answer that someone had
-established, caught three quarters of the planted silent errors. An agent's checks, written from a full specification, caught most of the rest.
+We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. What we found instead is less glamorous. One worked example
+caught three quarters of the planted silent errors, nearly all of them the obvious kind. An agent's checks, written from a full specification, caught nearly all the rest, including the subtle ones.
 
 A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge belongs to the problem, and must come from an example or a description. Both of ours came from the same specification, and that is the limit
 of the approach. Our enzyme task shows it plainly: two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program: shared
@@ -228,15 +242,16 @@ failures often traced to the specification \[12\].
 
 Four practical points follow, for small utilities like these.
 
-- **Start with one worked example whose answer you trust.** It is cheap, and it caught most of what the language let through.
-- **Then ask an agent for checks, including of bad input.** Checks of bad input were the clearest difference between our two sets of agents.
+- **Start with one worked example whose answer you trust.** It is cheap, and it catches obvious breakage. Do not take a pass as proof: it missed 47 of our 53 subtle mistakes.
+- **Then ask an agent for checks of rare cases and bad input.** That is where they earned their cost.
 - **Have someone who knows the science read the specification.** Nothing downstream can do this for you.
 - **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
 ### Limitations
 
 - **Agents guarded correct programs.** They were told that the program was right. Whether they would find an error in a program that may be wrong is a different question, and the more useful one.
-- **The worked examples were written by us**, and chosen to show the main features. A careless example would catch less.
+- **The worked examples were written by us**, to show the main features, and their answers came from the same reference as the hidden tests. So they could not disagree with our measure of a wrong answer. In practice
+  someone has to establish the right answer first, and a careless example would catch less.
 - **We counted only mistakes our hidden tests could see.** Mistakes that none of them noticed (4%) were not given to the agents.
 - **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page.
 - **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors
@@ -248,7 +263,7 @@ Four practical points follow, for small utilities like these.
 ## 5. Conclusion
 
 For ten small sequence utilities we found no clear difference between two languages in how many mistakes passed silently, and no evidence that a list of properties helped agents to check them. One worked example exposed
-three quarters of the silent mistakes, and agents' checks against a full specification more than nine tenths. None of these exposed an error in the specification itself. That took someone reading it who asked whether the science was right.
+three quarters of the silent mistakes but few of the subtle ones. Agents' checks against a full specification exposed more than nine tenths, and the best of them nearly all. None of these exposed an error in the specification itself. That took someone reading it who asked whether the science was right.
 
 ## Availability
 
@@ -258,7 +273,7 @@ three quarters of the silent mistakes, and agents' checks against a full specifi
 ## Use of AI
 
 Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial and wrote the checks in
-experiment B. Three more Claude Opus 5.6 agents reviewed the first version. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
+experiment B. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
 direction at each stage, and approved each experiment.
 
 ## References

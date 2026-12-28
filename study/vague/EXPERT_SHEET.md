@@ -1,104 +1,121 @@
 # What should the program do?
 
-For a bioinformatician. About 15 minutes. There are no trick questions, and you don't need to look at our answers first.
+For a bioinformatician. About 20 minutes. Please don't look at our answers first (`../tasks`, `../hidden`).
 
-For each line write one letter, and a few words if you like:
+For each situation, say in a few words **what a good program should do**. For example: "refuse the file", "count it as a mismatch", "warn and carry on".
+If more than one thing would be fine, write **either**. If no scientist would care, write **skip**.
 
-- **R**: refuse the file, with a message
-- **C**: carry on, and say what the answer should be if it isn't obvious
-- **E**: either is fine
+Each task has the request a scientist might write, and one example.
 
 ## Any sequence file
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 1 | A FASTQ file stops half way through its last read | | |
-| 2 | A read has more bases than quality letters | | |
-| 3 | A read with no bases at all | | |
-| 4 | The FASTQ file is empty | | |
-| 5 | The FASTA file is empty | | |
-| 6 | Two FASTA records have the same name | | |
-| 7 | A FASTA record has a name but no sequence | | |
-| 8 | There is text before the first `>` | | |
-| 9 | Lower-case sequence | | |
-| 10 | Windows line endings | | |
-| 11 | A digit or a space inside a sequence | | |
-| 12 | A DNA file with a letter such as `R` or `Y` in it, where the task only needs A, C, G and T | | |
+| | Situation | What should happen? |
+|---|---|---|
+| 1 | A FASTQ file stops half way through its last read. | |
+| 2 | A read has more bases than quality letters. | |
+| 3 | A read has no bases at all. | |
+| 4 | The FASTQ file is empty. | |
+| 5 | The FASTA file is empty. | |
+| 6 | Two FASTA records have the same name. | |
+| 7 | A FASTA record has a name but no sequence. | |
+| 8 | There is text before the first `>`. | |
+| 9 | The sequence is in lower case. | |
+| 10 | The file has Windows line endings. | |
+| 11 | There is a digit or a space inside a sequence. | |
+| 12 | A DNA file has a letter other than A, C, G, T or N, such as `R`. | |
 
 ## Trimming reads
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 13 | N in a read: is it counted when you work out percent GC? | | |
-| 14 | Every read is thrown away. What should the mean quality say? | | |
-| 15 | A base exactly at the quality limit: keep or trim? | | |
+[The request](requests/P01.md) · [the example](../tasks/P01/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 13 | Some kept bases are N. How should they affect percent GC? | |
+| 14 | Every read is thrown away. What should the mean quality and percent GC say? | |
+| 15 | The last base has a quality exactly equal to the limit. | |
 
 ## Open reading frames
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 16 | Several ATGs before one stop: report the longest only? | | |
-| 17 | A frame that runs off the end with no stop codon: report it? | | |
-| 18 | A codon with an N in it, inside a frame | | |
-| 19 | Positions for the reverse strand: counted from which end? | | |
+[The request](requests/P02.md) · [the example](../tasks/P02/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 16 | Several ATGs lead to the same stop codon. Which should be reported? | |
+| 17 | A frame starts with ATG but the sequence ends before a stop codon. | |
+| 18 | A frame has a codon with an N in it. | |
 
 ## Primers
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 20 | A primer with an N | | |
-| 21 | A primer of 5 letters | | |
+[The request](requests/P03.md) · [the example](../tasks/P03/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 19 | A primer contains an N. | |
+| 20 | A primer has only 5 letters. | |
 
 ## Protein search
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 22 | A protein with U (selenocysteine), which BLOSUM62 does not have | | |
-| 23 | Two proteins with the same score: does their order matter? | | |
-| 24 | A protein that scores 0: list it? | | |
+[The request](requests/P04.md) · [the example](../tasks/P04/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 21 | A protein contains U (selenocysteine). BLOSUM62 has no score for it. | |
+| 22 | Two proteins have the same score. | |
+| 23 | A protein scores 0. | |
 
 ## Mutations in a gene
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 25 | The reference does not start with ATG | | |
-| 26 | The reference has a stop codon in the middle | | |
-| 27 | The patient's gene is a different length | | |
-| 28 | Changes that come after a new stop codon: report them? | | |
+[The request](requests/P05.md) · [the example](../tasks/P05/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 24 | The reference gene does not start with ATG. | |
+| 25 | The reference gene has a stop codon in the middle. | |
+| 26 | The patient's gene has a different length. | |
+| 27 | There are changes after a new stop codon. | |
 
 ## Protein properties
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 29 | `*` at the end of a protein | | |
-| 30 | X in a protein | | |
+[The request](requests/P06.md) · [the example](../tasks/P06/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 28 | A protein contains X. | |
 
 ## Barcodes
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 31 | A read is equally close to two barcodes | | |
-| 32 | N in the barcode part of a read | | |
+[The request](requests/P07.md) · [the example](../tasks/P07/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 29 | A read is equally close to two barcodes. | |
+| 30 | The barcode part of a read contains N. | |
 
 ## Codon usage
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 33 | A gene whose length does not divide by three | | |
-| 34 | The same, for a mitochondrial gene | | |
+[The request](requests/P08.md) · [the example](../tasks/P08/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 31 | The length of a gene does not divide by three. | |
+| 32 | A codon contains N. | |
 
 ## Duplicates
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 35 | Two sequences that differ only where one has an N | | |
+[The request](requests/P09.md) · [the example](../tasks/P09/example)
+
+| | Situation | What should happen? |
+|---|---|---|
+| 33 | Two sequences are the same except that one has an N where the other has an A. | |
 
 ## Restriction enzymes
 
-| | Situation | R, C or E | Note |
-|---|---|---|---|
-| 36 | The site is only on the opposite strand, for an enzyme such as BsaI (`GGTCTC`) | | |
-| 37 | On a plasmid, the site runs across the point where the sequence was opened | | |
-| 38 | A plasmid that is cut once: how many fragments? | | |
+[The request](requests/P10.md) · [the example](../tasks/P10/example)
 
-**Anything here that no real scientist would care about? Anything important that is missing?**
+| | Situation | What should happen? |
+|---|---|---|
+| 34 | The recognition site does not read the same on both strands. Which cuts should be reported? | |
+
+**What important situation have we missed?**
+
+**Is any of these requests something you would never ask for?**
