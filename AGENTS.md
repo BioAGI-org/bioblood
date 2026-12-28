@@ -1,6 +1,6 @@
 # AGENTS.md
 
-For anyone, or anything, working on By our Blood: a port of
+For anyone, or anything, working on BioBlood: a port of
 [biop-ai](https://github.com/BioAGI-org/biop-ai) to [Blood](https://github.com/anomalyco/blood).
 
 **The goal is code that is nice to read.** A biologist who knows some Python should be able to

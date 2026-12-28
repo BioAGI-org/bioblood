@@ -1,4 +1,4 @@
-# By our Blood
+# BioBlood
 
 [biop-ai](https://github.com/BioAGI-org/biop-ai), written again in
 [Blood](https://blood-lang.org). biop-ai is itself a fork of
@@ -46,7 +46,7 @@ Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so 
 Needs [Blood](https://github.com/anomalyco/blood#get-started) 0.0.25 and Clang 16 or newer.
 
 ```sh
-blood pkg add github:BioAGI-org/by-our-blood@v0.1.0 --name bio   # in your own project
+blood pkg add github:BioAGI-org/bioblood@v0.1.0 --name bio   # in your own project
 blood test                                                       # in this one
 ```
 

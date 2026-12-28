@@ -1,6 +1,6 @@
 # Differences from the Python
 
-By our Blood copies biop-ai's behaviour except where this page says otherwise.
+BioBlood copies biop-ai's behaviour except where this page says otherwise.
 
 ## `bio.seq` and `bio.codon_table`
 
