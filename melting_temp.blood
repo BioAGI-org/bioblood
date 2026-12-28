@@ -1,0 +1,531 @@
+/// Melting temperatures of short DNA and RNA duplexes. Port of `Bio.SeqUtils.MeltingTemp`.
+///
+/// There are three methods, from rough to careful: [[tm_wallace]] counts letters, [[tm_gc]] uses
+/// the GC content, and [[tm_nn]] adds up the energy of every pair of neighbouring bases.
+///
+/// Temperatures are in degrees Celsius, salts in millimolar and DNA strands in nanomolar.
+namespace bio.melting_temp
+
+/// Why a melting temperature could not be worked out.
+@derive(Eq, Show)
+pub enum Error {
+    /// These letters mean nothing to this method.
+    InvalidLetters { letters: str }
+    /// Letters such as `N` have no exact answer. Set `strict: false` to use averages.
+    AmbiguousLetters
+    /// The sequence is empty, or it is a single base and salt correction 7 needs two.
+    SequenceTooShort
+    /// No base of `c_seq` lies opposite a base of the sequence.
+    NoOverlap { shift: i64 }
+    /// The tables have no entry for this, such as `AC/TT`.
+    NoThermodynamicData { neighbors: str }
+    /// The salts add up to nothing, which has no logarithm.
+    NoSalt
+    /// `dnac1` must be more than half of `dnac2`.
+    NoStrands
+    /// Salt corrections are numbered 1 to 7, and 0 means none.
+    UnknownSaltCorrection { method: u64 }
+    /// Salt correction 5 changes an entropy, so only `tm_nn` can use it.
+    SaltCorrectionNeedsEntropy
+    /// Value sets are numbered 1 to 8.
+    UnknownValueSet { valueset: u64 }
+    /// Formamide method 2 needs a GC content that is not negative.
+    MissingGc
+    /// Formamide methods are numbered 1 and 2.
+    UnknownFormamideMethod { method: u64 }
+}
+
+/// The energy change when part of a duplex forms.
+@derive(Copy, Eq, Show)
+pub struct Energy {
+    /// In kcal/mol.
+    pub enthalpy: f64
+    /// In cal/(mol K).
+    pub entropy: f64
+}
+
+/// How to use the Wallace rule.
+@derive(Copy)
+pub struct WallaceOptions {
+    /// Tidy the sequence first: upper case, `U` to `T`, letters only. Fail on unknown letters.
+    pub check: bool = true
+    /// Fail on ambiguous letters. Otherwise they count as the average of what they stand for.
+    pub strict: bool = true
+}
+
+/// The numbers in `a + b * (percent GC) - c / length - d * (percent mismatch)`.
+@derive(Copy, Eq, Show)
+pub struct GcFormula { pub a: f64, pub b: f64, pub c: f64, pub d: f64 }
+
+/// How to estimate a melting temperature from the GC content.
+pub struct GcOptions {
+    /// As in [[WallaceOptions]].
+    pub check: bool = true
+    /// As in [[WallaceOptions]].
+    pub strict: bool = true
+    /// Which published formula to use, 1 to 8. Each one brings its own salt correction.
+    ///
+    /// 1. Marmur & Doty (1962), J Mol Biol 5: 109-118
+    /// 2. The QuikChange formula, for designing mutagenesis primers
+    /// 3. Marmur & Doty (1962), with the salt correction of Schildkraut & Lifson (1965)
+    /// 4. Wetmur (1991), Crit Rev Biochem Mol Biol 126: 227-259, for DNA
+    /// 5. Wetmur (1991), for RNA
+    /// 6. Wetmur (1991), for RNA/DNA hybrids
+    /// 7. Primer3Plus, for PCR products
+    /// 8. von Ahsen et al. (2001), Clin Chem 47: 1956-1961
+    pub valueset: u64 = 7
+    /// Your own formula, used instead of `valueset`.
+    pub userset: Option<GcFormula> = .None
+    /// Sodium, then potassium, Tris, magnesium and dNTPs, all in millimolar.
+    pub na: f64 = 50.0
+    pub k: f64 = 0.0
+    pub tris: f64 = 0.0
+    pub mg: f64 = 0.0
+    pub dntps: f64 = 0.0
+    /// The salt correction to use with `userset`; see [[SaltOptions]].
+    pub saltcorr: u64 = 0
+    /// Count every `X` in the sequence as a mismatch.
+    pub mismatch: bool = true
+}
+
+/// How to add up nearest neighbours.
+pub struct NnOptions {
+    /// As in [[WallaceOptions]], but only `A`, `C`, `G`, `T`, `U` and `I` (inosine) are known.
+    pub check: bool = true
+    /// Fail when a table has no entry for some neighbours. Otherwise they are left out, and the
+    /// answer will be wrong.
+    pub strict: bool = true
+    /// The other strand, written 3' to 5' so that it lines up with the sequence. Give it when
+    /// there are mismatches or dangling ends. Empty means the perfect complement.
+    pub c_seq: str = ""
+    /// How far the sequence starts to the right of `c_seq`. Negative means to the left.
+    pub shift: i64 = 0
+    /// Energies of matched neighbours, and of starting a duplex.
+    pub nn_table: Map<str, Energy> = dna_nn3()
+    /// Energies of mismatches at an end.
+    pub tmm_table: Map<str, Energy> = dna_tmm1()
+    /// Energies of mismatches in the middle.
+    pub imm_table: Map<str, Energy> = dna_imm1()
+    /// Energies of dangling ends.
+    pub de_table: Map<str, Energy> = dna_de1()
+    /// Concentration of the more plentiful strand, usually the primer.
+    pub dnac1: f64 = 25.0
+    /// Concentration of the other strand.
+    pub dnac2: f64 = 25.0
+    /// The sequence pairs with itself, so `dnac2` is ignored.
+    pub selfcomp: bool = false
+    /// Sodium, then potassium, Tris, magnesium and dNTPs, all in millimolar.
+    pub na: f64 = 50.0
+    pub k: f64 = 0.0
+    pub tris: f64 = 0.0
+    pub mg: f64 = 0.0
+    pub dntps: f64 = 0.0
+    /// Which salt correction to use; see [[SaltOptions]].
+    pub saltcorr: u64 = 5
+}
+
+/// The salts in the tube, and how to correct for them.
+pub struct SaltOptions {
+    /// Sodium, then potassium, Tris, magnesium and dNTPs, all in millimolar.
+    pub na: f64 = 0.0
+    pub k: f64 = 0.0
+    pub tris: f64 = 0.0
+    pub mg: f64 = 0.0
+    pub dntps: f64 = 0.0
+    /// Which correction to use. 0 means none.
+    ///
+    /// 1. Schildkraut & Lifson (1965), Biopolymers 3: 195-208
+    /// 2. Wetmur (1991), Crit Rev Biochem Mol Biol 126: 227-259
+    /// 3. SantaLucia et al. (1996), Biochemistry 35: 3555-3562
+    /// 4. SantaLucia (1998), Proc Natl Acad Sci USA 95: 1460-1465
+    /// 5. SantaLucia (1998), for the entropy
+    /// 6. Owczarzy et al. (2004), Biochemistry 43: 3537-3554
+    /// 7. Owczarzy et al. (2008), Biochemistry 47: 5336-5353
+    pub method: u64 = 1
+    /// The sequence, which methods 5, 6 and 7 need.
+    pub seq: str = ""
+}
+
+/// What else is in the tube.
+@derive(Copy)
+pub struct ChemOptions {
+    /// Percent DMSO.
+    pub dmso: f64 = 0.0
+    /// Formamide, in percent for `fmd_method` 1 and in molar for 2.
+    pub fmd: f64 = 0.0
+    /// Degrees lost for each percent of DMSO.
+    pub dmso_factor: f64 = 0.75
+    /// Degrees lost for each percent of formamide.
+    pub fmd_factor: f64 = 0.65
+    /// 1 uses `fmd_factor`. 2 uses the GC content, as in Blake & Delcourt (1996).
+    pub fmd_method: u64 = 1
+    /// Percent GC, which `fmd_method` 2 needs.
+    pub gc: Option<f64> = .None
+}
+
+/// Two bases opposite each other. `.` means that nothing is there.
+@derive(Copy)
+priv struct Pair { top: u8, bottom: u8 }
+
+priv const KELVIN: f64 = 273.15
+/// In cal/(mol K).
+priv const GAS_CONSTANT: f64 = 1.987
+
+/// The rule of thumb for primers of 14 to 20 bases: 2 degrees for each A or T, 4 for each G or C.
+///
+/// Thein & Wallace (1986), in Human genetic diseases: a practical approach, 33-50.
+pub fn tm_wallace(sequence: str, options: WallaceOptions) -> f64 fails { Error } {
+    let seq = prepare(sequence, "ABCDGHIKMNRSTVWXY", options.check)?
+    let ambiguous = 3.0 * count_letters(seq, "KMNRY")
+        + 10.0 / 3.0 * count_letters(seq, "BV")
+        + 8.0 / 3.0 * count_letters(seq, "DH")
+    if options.strict && ambiguous > 0.0 { fail .AmbiguousLetters }
+    2.0 * count_letters(seq, "ATW") + 4.0 * count_letters(seq, "CGS") + ambiguous
+}
+
+/// An estimate from the length and GC content. Write `X` for a mismatched base.
+pub fn tm_gc(sequence: str, options: GcOptions) -> f64 fails { Error } {
+    if options.saltcorr == 5 { fail .SaltCorrectionNeedsEntropy }
+    let seq = prepare(sequence, "ABCDGHIKMNRSTVWXY", options.check)?
+    if options.strict && count_letters(seq, "BDHKMNRVY") > 0.0 { fail .AmbiguousLetters }
+    if seq.is_empty() { fail .SequenceTooShort }
+
+    let (formula, method) = published_formula(options.valueset)?
+    if options.userset is .Some(own) {
+        formula = own
+        method = options.saltcorr
+    }
+    let length = seq.len().to_f64()
+    let percent_gc = 100.0 * average_gc(seq) / length
+    let percent_mismatch = 0.0
+    if options.mismatch {
+        percent_mismatch = 100.0 * count_letters(seq, "X") / length
+        // `average_gc` counted each X as half a G or C.
+        percent_gc -= percent_mismatch / 2.0
+    }
+    let salt = salt_correction(
+        na: options.na
+        k: options.k
+        tris: options.tris
+        mg: options.mg
+        dntps: options.dntps
+        method: method
+        seq: seq
+    )?
+    formula.a + formula.b * percent_gc - formula.c / length - formula.d * percent_mismatch + salt
+}
+
+/// The careful method: add up the energy of every two neighbouring base pairs.
+///
+/// For an RNA/DNA duplex, use the [[r_dna_nn1]] table and give the RNA strand as `sequence`.
+/// The tables are ordinary maps, so you can `insert` your own values in one.
+pub fn tm_nn(sequence: str, options: NnOptions) -> f64 fails { Error } {
+    let seq = prepare(sequence, "ACGIT", options.check)?
+    let c_seq = bio.seq.complement(seq)
+    if !options.c_seq.is_empty() { c_seq = prepare(options.c_seq, "ACGIT", options.check)? }
+
+    let duplex = align(seq, c_seq, options.shift)
+    let total = Energy { enthalpy: 0.0, entropy: 0.0 }
+    if options.shift != 0 || seq.len() != c_seq.len() {
+        if !duplex.any({ pair => pair.is_whole() }) { fail .NoOverlap { shift: options.shift } }
+        duplex = trim_long_ends(duplex)
+        total.add(take_dangling_ends(mut duplex, options.de_table, options.strict)?)
+    }
+    if duplex.is_empty() { fail .SequenceTooShort }
+    total.add(take_terminal_mismatches(mut duplex, options.tmm_table))
+    total.add(initiation(duplex, options.nn_table)?)
+    total.add(stacking(duplex, options)?)
+    if options.selfcomp { total.add(find(options.nn_table, "sym")?) }
+
+    let salt = salt_correction(
+        na: options.na
+        k: options.k
+        tris: options.tris
+        mg: options.mg
+        dntps: options.dntps
+        method: options.saltcorr
+        seq: seq
+    )?
+    if options.saltcorr == 5 { total.entropy += salt }
+
+    let strands = if options.selfcomp { options.dnac1 } else { options.dnac1 - options.dnac2 / 2.0 }
+    if strands <= 0.0 { fail .NoStrands }
+    let kelvin = 1000.0 * total.enthalpy
+        / (total.entropy + GAS_CONSTANT * std.f64.ln(strands * 1e-9))
+    match options.saltcorr {
+        1 | 2 | 3 | 4 => kelvin + salt - KELVIN
+        6 | 7 => 1.0 / (1.0 / kelvin + salt) - KELVIN
+        _ => kelvin - KELVIN
+    }
+}
+
+/// How much to correct for salt. What to do with the answer depends on the method:
+///
+/// - 1 to 4: add it to the melting temperature.
+/// - 5: add it to the entropy.
+/// - 6 and 7: add it to 1 / (the melting temperature in kelvin).
+pub fn salt_correction(options: SaltOptions) -> f64 fails { Error } {
+    let method = options.method
+    if method == 0 { return 0.0 }
+    if method > 7 { fail .UnknownSaltCorrection { method } }
+    if method >= 5 && options.seq.is_empty() { fail .SequenceTooShort }
+    if method == 7 { return owczarzy_2008(options)? }
+
+    let sodium = sodium_equivalent(options)
+    if sodium <= 0.0 { fail .NoSalt }
+    match method {
+        1 => 16.6 * std.f64.log10(sodium)
+        2 => 16.6 * std.f64.log10(sodium / (1.0 + 0.7 * sodium))
+        3 => 12.5 * std.f64.log10(sodium)
+        4 => 11.7 * std.f64.log10(sodium)
+        5 => 0.368 * (options.seq.len() - 1).to_f64() * std.f64.ln(sodium)
+        _ => owczarzy_2004(options.seq, sodium)
+    }
+}
+
+/// Correct a melting temperature for DMSO and formamide. This is only a rough guide.
+pub fn chem_correction(melting_temp: f64, options: ChemOptions) -> f64 fails { Error } {
+    let corrected = melting_temp - options.dmso_factor * options.dmso
+    if options.fmd == 0.0 { return corrected }
+    match options.fmd_method {
+        1 => corrected - options.fmd_factor * options.fmd
+        2 => {
+            let gc = options.gc ?? -1.0
+            if gc < 0.0 { fail .MissingGc }
+            corrected + (0.453 * gc / 100.0 - 2.88) * options.fmd
+        }
+        _ => fail .UnknownFormamideMethod { method: options.fmd_method }
+    }
+}
+
+/// Upper case, `U` as `T`, and only letters. Untouched if `check` is false.
+priv fn prepare(sequence: str, allowed: str, check: bool) -> str fails { Error } {
+    if !check { return sequence.clone() }
+    let seq = ""
+    for c in std.text.ascii_upper_str(sequence).chars() {
+        if c >= 'A' && c <= 'Z' { seq.push_scalar(if c == 'U' { 'T' } else { c }) }
+    }
+    let letters = ""
+    for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars() {
+        let letter = std.text.from_scalar(c)
+        if seq.contains(letter) && !allowed.contains(letter) { letters.push(letter) }
+    }
+    if !letters.is_empty() { fail .InvalidLetters { letters } }
+    seq
+}
+
+/// How many letters of `seq` are one of `wanted`.
+priv fn count_letters(seq: str, wanted: str) -> f64 {
+    let count: u64 = 0
+    for c in wanted.chars() { count += std.text.count(seq, std.text.from_scalar(c)) }
+    count.to_f64()
+}
+
+/// The number of G and C to expect: an `N` is half of one, a `B` (C, G or T) is two thirds.
+priv fn average_gc(seq: str) -> f64 {
+    count_letters(seq, "CGScgs")
+        + count_letters(seq, "KMNRXYkmnrxy") / 2.0
+        + count_letters(seq, "BVbv") * 2.0 / 3.0
+        + count_letters(seq, "DHdh") / 3.0
+}
+
+/// A numbered formula, and the salt correction that belongs with it.
+priv fn published_formula(valueset: u64) -> (GcFormula, u64) fails { Error } {
+    match valueset {
+        1 => (GcFormula { a: 69.3, b: 0.41, c: 650.0, d: 1.0 }, 0)
+        2 => (GcFormula { a: 81.5, b: 0.41, c: 675.0, d: 1.0 }, 0)
+        3 => (GcFormula { a: 81.5, b: 0.41, c: 675.0, d: 1.0 }, 1)
+        4 => (GcFormula { a: 81.5, b: 0.41, c: 500.0, d: 1.0 }, 2)
+        5 => (GcFormula { a: 78.0, b: 0.7, c: 500.0, d: 1.0 }, 2)
+        6 => (GcFormula { a: 67.0, b: 0.8, c: 500.0, d: 1.0 }, 2)
+        7 => (GcFormula { a: 81.5, b: 0.41, c: 600.0, d: 1.0 }, 1)
+        8 => (GcFormula { a: 77.1, b: 0.41, c: 528.0, d: 1.0 }, 4)
+        _ => fail .UnknownValueSet { valueset }
+    }
+}
+
+/// Molar sodium that would act like all the salts together: von Ahsen et al. (2001).
+priv fn sodium_equivalent(options: SaltOptions) -> f64 {
+    let sodium = options.na + options.k + options.tris / 2.0
+    // dNTPs hold on to magnesium, so only what is left over counts.
+    if options.mg > options.dntps { sodium += 120.0 * (options.mg - options.dntps).sqrt() }
+    sodium * 1e-3
+}
+
+priv fn owczarzy_2004(seq: str, sodium: f64) -> f64 {
+    let ln_sodium = std.f64.ln(sodium)
+    (4.29 * plain_gc(seq) - 3.95) * 1e-5 * ln_sodium + 9.40e-6 * ln_sodium * ln_sodium
+}
+
+/// The fraction of letters that are certainly G or C.
+priv fn plain_gc(seq: str) -> f64 { count_letters(seq, "CGScgs") / seq.len().to_f64() }
+
+/// Weighs magnesium against the other salts. The letters are those used in the paper.
+priv fn owczarzy_2008(options: SaltOptions) -> f64 fails { Error } {
+    let (a, d, g): (f64, f64, f64) = (3.92, 1.42, 8.31)
+    let magnesium = free_magnesium(options.mg * 1e-3, options.dntps * 1e-3)
+    let sodium = (options.na + options.k + options.tris / 2.0) * 1e-3
+    if sodium > 0.0 {
+        let ratio = magnesium.sqrt() / sodium
+        if ratio < 0.22 { return owczarzy_2004(options.seq, sodium) }
+        if ratio < 6.0 {
+            let ln = std.f64.ln(sodium)
+            a *= 0.843 - 0.352 * sodium.sqrt() * ln
+            d *= 1.279 - 4.03e-3 * ln - 8.03e-3 * ln * ln
+            g *= 0.486 - 0.258 * ln + 5.25e-3 * ln * ln * ln
+        }
+    }
+    if magnesium <= 0.0 { fail .NoSalt }
+    if options.seq.len() < 2 { fail .SequenceTooShort }
+
+    let ln = std.f64.ln(magnesium)
+    let steps = (options.seq.len() - 1).to_f64()
+    let by_gc = plain_gc(options.seq) * (6.26 + d * ln)
+    let by_length = (-48.2 + 52.5 * ln + g * ln * ln) / (2.0 * steps)
+    (a - 0.911 * ln + by_gc + by_length) * 1e-5
+}
+
+/// Magnesium that is not held by dNTPs. Everything is in molar.
+priv fn free_magnesium(magnesium: f64, dntps: f64) -> f64 {
+    if dntps <= 0.0 { return magnesium }
+    let binding = 3e4
+    let b = binding * (dntps - magnesium) + 1.0
+    ((b * b + 4.0 * binding * magnesium).sqrt() - b) / (2.0 * binding)
+}
+
+/// Put the strands opposite each other, with `.` wherever one of them has no base.
+priv fn align(top: str, bottom: str, shift: i64) -> Vec<Pair> {
+    // Beyond these limits the strands do not touch, however far apart they are.
+    let offset = std.num.clamp(shift, -top.len().to_i64(), bottom.len().to_i64())
+    let top_line = std.text.repeat(".", std.num.max(offset, 0).to_u64())
+    let bottom_line = std.text.repeat(".", std.num.max(-offset, 0).to_u64())
+    top_line.push(top)
+    bottom_line.push(bottom)
+    let length = std.num.max(top_line.len(), bottom_line.len())
+    [Pair { top: byte_or_dot(top_line, i), bottom: byte_or_dot(bottom_line, i) } for i in 0..length]
+}
+
+priv fn byte_or_dot(line: str, i: u64) -> u8 { if i < line.len() { line.byte(i) } else { '.' } }
+
+priv fn Pair.is_whole(pair: Pair) -> bool { pair.top != '.' && pair.bottom != '.' }
+
+/// The same pair seen from the other strand.
+priv fn Pair.flip(pair: Pair) -> Pair { Pair { top: pair.bottom, bottom: pair.top } }
+
+/// How the tables name two neighbouring pairs: `AC/TG` is 5'-AC-3' on top of 3'-TG-5'.
+priv fn table_key(left: Pair, right: Pair) -> str {
+    std.text.from_utf8_lossy([left.top, right.top, '/', left.bottom, right.bottom])
+}
+
+/// The name of the same two pairs read from the other strand: `GT/CA` for `AC/TG`.
+priv fn flipped_key(left: Pair, right: Pair) -> str { table_key(right.flip(), left.flip()) }
+
+/// Only the unpaired base next to the duplex matters, so drop any beyond it.
+priv fn trim_long_ends(duplex: Vec<Pair>) -> Vec<Pair> {
+    let start: u64 = 0
+    let end = duplex.len()
+    while same_strand_missing(duplex[start], duplex[start + 1]) { start += 1 }
+    while same_strand_missing(duplex[end - 1], duplex[end - 2]) { end -= 1 }
+    duplex.slice(start, end)
+}
+
+priv fn same_strand_missing(a: Pair, b: Pair) -> bool {
+    a.top == '.' && b.top == '.' || a.bottom == '.' && b.bottom == '.'
+}
+
+/// Remove an unpaired base from each end, and give the energy they add.
+priv fn take_dangling_ends(
+    mut duplex: Vec<Pair>,
+    de_table: Map<str, Energy>,
+    strict: bool,
+) -> Energy fails { Error } {
+    let total = Energy { enthalpy: 0.0, entropy: 0.0 }
+    if !duplex[0].is_whole() {
+        total.add(find_or_skip(de_table, table_key(duplex[0], duplex[1]), strict)?)
+        duplex = duplex.slice(1, duplex.len())
+    }
+    let last = duplex.len() - 1
+    if !duplex[last].is_whole() {
+        total.add(find_or_skip(de_table, flipped_key(duplex[last - 1], duplex[last]), strict)?)
+        duplex = duplex.slice(0, last)
+    }
+    total
+}
+
+/// Remove a mismatch from each end if the table knows it, and give the energy they add.
+priv fn take_terminal_mismatches(mut duplex: Vec<Pair>, tmm_table: Map<str, Energy>) -> Energy {
+    let total = Energy { enthalpy: 0.0, entropy: 0.0 }
+    if duplex.len() < 2 { return total }
+    if tmm_table.lookup(flipped_key(duplex[0], duplex[1])) is .Some(energy) {
+        total.add(energy)
+        duplex = duplex.slice(1, duplex.len())
+    }
+    if duplex.len() < 2 { return total }
+    let last = duplex.len() - 1
+    if tmm_table.lookup(table_key(duplex[last - 1], duplex[last])) is .Some(energy) {
+        total.add(energy)
+        duplex = duplex.slice(0, last)
+    }
+    total
+}
+
+/// The energy of starting a duplex, which depends on its two end pairs.
+priv fn initiation(duplex: Vec<Pair>, nn_table: Map<str, Energy>) -> Energy fails { Error } {
+    let first = duplex[0].top
+    let last = duplex[duplex.len() - 1].top
+    let total = find(nn_table, "init")?
+    let has_gc = duplex.any { pair => "CGScgs".contains(std.text.from_utf8_lossy([pair.top])) }
+    total.add(find(nn_table, if has_gc { "init_oneG/C" } else { "init_allA/T" })?)
+    if first == 'T' { total.add(find(nn_table, "init_5T/A")?) }
+    if last == 'A' { total.add(find(nn_table, "init_5T/A")?) }
+    for base in [first, last] {
+        match base {
+            'A' | 'T' => total.add(find(nn_table, "init_A/T")?)
+            'G' | 'C' => total.add(find(nn_table, "init_G/C")?)
+            _ => {}
+        }
+    }
+    total
+}
+
+/// The energy of every pair of neighbours. Mismatches are looked up before matches.
+priv fn stacking(duplex: Vec<Pair>, options: NnOptions) -> Energy fails { Error } {
+    let total = Energy { enthalpy: 0.0, entropy: 0.0 }
+    for i in 1..duplex.len() {
+        let key = table_key(duplex[i - 1], duplex[i])
+        let flipped = flipped_key(duplex[i - 1], duplex[i])
+        if options.imm_table.lookup(key) is .Some(energy) { total.add(energy) }
+        else if options.imm_table.lookup(flipped) is .Some(energy) { total.add(energy) }
+        else if options.nn_table.lookup(key) is .Some(energy) { total.add(energy) }
+        else if options.nn_table.lookup(flipped) is .Some(energy) { total.add(energy) }
+        else if options.strict { fail .NoThermodynamicData { neighbors: key } }
+    }
+    total
+}
+
+priv fn find(table: Map<str, Energy>, key: str) -> Energy fails { Error } {
+    let .Some(energy) = table.lookup(key) else {
+        fail .NoThermodynamicData { neighbors: key.clone() }
+    }
+    energy
+}
+
+/// Like [[find]], but a missing entry adds nothing unless `strict`.
+priv fn find_or_skip(table: Map<str, Energy>, key: str, strict: bool) -> Energy fails { Error } {
+    if !strict && !table.contains(key) { return Energy { enthalpy: 0.0, entropy: 0.0 } }
+    find(table, key)?
+}
+
+priv fn Energy.add(mut total: Energy, more: Energy) {
+    total.enthalpy += more.enthalpy
+    total.entropy += more.entropy
+}
+
+/// Used by the generated tables in `melting_temp_data.blood`.
+priv fn table(rows: [(str, f64, f64)]) -> Map<str, Energy> {
+    let energies: Map<str, Energy> = Map.new()
+    for (key, enthalpy, entropy) in rows {
+        energies.insert(key.clone(), Energy { enthalpy, entropy })
+    }
+    energies
+}

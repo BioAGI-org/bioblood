@@ -1,0 +1,61 @@
+namespace bio.melting_temp.tests
+
+const PRIMER: str = "CGTTCCAAAGATGTGGGCATGAGCTTAC"
+
+test "three ways to melt a primer" {
+    assert is_about(bio.melting_temp.tm_wallace(PRIMER, .{})?, 84.0)
+    assert is_about(bio.melting_temp.tm_gc(PRIMER, .{})?, 58.97)
+    assert is_about(bio.melting_temp.tm_nn(PRIMER, .{})?, 60.32)
+}
+
+test "spaces, numbers, lower case and U are all fine" {
+    assert is_about(bio.melting_temp.tm_wallace("1 acgu 5 TGCA 9 ATGC-CGTA", .{})?, 48.0)
+}
+
+test "choosing another table and salt correction" {
+    let breslauer = bio.melting_temp.dna_nn1()
+    assert is_about(bio.melting_temp.tm_nn(PRIMER, nn_table: breslauer)?, 72.19)
+    let tm = bio.melting_temp.tm_nn(PRIMER, tris: 10.0, mg: 1.5, dntps: 0.6, saltcorr: 7)?
+    assert is_about(tm, 66.04)
+}
+
+test "a mismatch, then dangling ends as well" {
+    let template = "GCAAGGcTTCTACACCCGTACTCGAATG"
+    assert is_about(bio.melting_temp.tm_nn(PRIMER, c_seq: template)?, 55.39)
+    let longer = "TGCAAGGcTTCTACACCCGTACTCGAATGC"
+    assert is_about(bio.melting_temp.tm_nn(PRIMER, c_seq: longer, shift: 1)?, 55.69)
+}
+
+test "adding locked nucleotides to a table" {
+    let table = bio.melting_temp.dna_nn3()
+    table.insert("A1/T1", .{ enthalpy: -6.608, entropy: -17.235 })
+    table.insert("1A/1T", .{ enthalpy: -6.893, entropy: -15.923 })
+    let locked = "CGTTCCA1AGATGTGGGCATGAGCTTAC"
+    assert is_about(bio.melting_temp.tm_nn(locked, nn_table: table, check: false)?, 62.53)
+}
+
+test "DMSO and formamide" {
+    assert is_about(bio.melting_temp.chem_correction(70.0, dmso: 3.0)?, 67.75)
+    let tm = bio.melting_temp.chem_correction(70.0, fmd: 1.25, fmd_method: 2, gc: .Some(50.0))?
+    assert is_about(tm, 66.68)
+}
+
+test "errors say what was wrong" {
+    let protein = try bio.melting_temp.tm_wallace("JACFFE", .{})
+    assert protein == .Err(.InvalidLetters { letters: "EFJ" })
+    assert (try bio.melting_temp.tm_gc("ACGTN", .{})) == .Err(.AmbiguousLetters)
+    let apart = try bio.melting_temp.tm_nn("ACGT", c_seq: "TGCA", shift: 4)
+    assert apart == .Err(.NoOverlap { shift: 4 })
+}
+
+test "extreme input fails without trapping" {
+    let far: i64 = std.i64.MIN
+    let apart = try bio.melting_temp.tm_nn("ACGT", c_seq: "TGCA", shift: far)
+    assert apart == .Err(.NoOverlap { shift: far })
+    assert (try bio.melting_temp.tm_nn("", .{})) == .Err(.SequenceTooShort)
+    assert (try bio.melting_temp.tm_gc("123", .{})) == .Err(.SequenceTooShort)
+    assert (try bio.melting_temp.tm_nn("ACGT", dnac1: 0.0)) == .Err(.NoStrands)
+}
+
+/// Equal to two decimal places, as in biop-ai's documentation.
+priv fn is_about(a: f64, b: f64) -> bool { (a - b).abs() < 0.005001 }
