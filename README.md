@@ -65,8 +65,10 @@ Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so 
 Needs [Blood](https://github.com/anomalyco/blood#get-started) 0.0.25 and Clang 16 or newer.
 
 ```sh
-blood pkg add github:BioAGI-org/bioblood@v0.2.0 --name bio   # in your own project
-blood test                                                       # in this one
+# in your own project; it asks to use the processor cores, and nothing else
+blood pkg add github:BioAGI-org/bioblood@v0.2.0 --name bio --caps Scheduler
+# in this one
+blood pkg fetch && blood test
 
 blood build biosearch.main -o build/biosearch                    # the search program
 cabi/build.sh python && python3 cabi/bioblood.py                 # the Python module, and test it

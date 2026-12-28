@@ -18,6 +18,7 @@ Blood is new, so do not write it from memory or by analogy with Rust. Read:
 ## The loop
 
 ```sh
+blood pkg fetch                  # once, for the package the tests use
 blood test                       # while you work
 blood check && blood lint        # before you commit; both must be clean
 BIOP_AI=/path/to/biop-ai oracle/regenerate.sh   # after changing a script in oracle/
