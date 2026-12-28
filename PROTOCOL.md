@@ -93,6 +93,8 @@ missing any facts.
 - The tasks fit what BioBlood can do. This favours `bl-lib`.
 - An AI wrote the tasks, the tests, the reference answers and BioBlood. A human expert should review the
   task sheets.
+- BioBlood comes with a sample program, `biosearch`, that nearly solves P04. It is removed from the copy the
+  agents are pointed to, but may still be in Blood's package cache. The transcript check looks for this.
 - One model. The result may not hold for others, or for people.
 
 ## Changes since version 1
