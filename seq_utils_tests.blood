@@ -1,0 +1,48 @@
+namespace bio.seq_utils.tests
+
+test "GC content, three ways to treat ambiguous letters" {
+    assert bio.seq_utils.gc_fraction("ACTG", .Remove) == 0.5
+    assert bio.seq_utils.gc_fraction("GDVV", .Remove) == 1.0
+    assert bio.seq_utils.gc_fraction("GDVV", .Ignore) == 0.25
+    assert close(bio.seq_utils.gc_fraction("GDVV", .Weighted), 2.0 / 3.0)
+    assert bio.seq_utils.gc_fraction("", .Weighted) == 0.0
+}
+
+test "GC content by codon position" {
+    let gc = bio.seq_utils.gc123("ACTGTN")
+    assert gc == .{ total: 40.0, first: 50.0, second: 50.0, third: 0.0 }
+}
+
+test "GC skew in windows" {
+    assert bio.seq_utils.gc_skew("GGGCAAAAcc", 4)? == [0.5, 0.0, -1.0]
+    assert (try bio.seq_utils.gc_skew("ACGT", 0)) == .Err(.EmptyWindow)
+}
+
+test "searching with ambiguous letters" {
+    assert bio.seq_utils.nt_search("AAGATTAGCATCGGATCC", "AT")? == [3, 9, 14]
+    assert bio.seq_utils.nt_search("AAGAN", "RA")? == [0, 2]
+    assert (try bio.seq_utils.nt_search("ACGT", "")) == .Err(.EmptyPattern)
+    assert (try bio.seq_utils.nt_search("ACGT", "AU")) == .Err(.InvalidPattern { letter: "U" })
+}
+
+test "one-letter and three-letter protein codes" {
+    assert bio.seq_utils.seq3("MAIV*", .{}) == "MetAlaIleValTer"
+    assert bio.seq_utils.seq3("MA--*", undef_code: "---") == "MetAla------Ter"
+    assert bio.seq_utils.seq3("MA*", custom_map: [.{ letter: "*", code: "***" }]) == "MetAla***"
+    assert bio.seq_utils.seq1("METalaIlEValTer", .{}) == "MAIV*"
+    assert bio.seq_utils.seq1("MetAla------Ter", undef_code: "?") == "MA??*"
+    assert bio.seq_utils.seq1("MetAla***", custom_map: [.{ letter: "*", code: "***" }]) == "MA*"
+}
+
+test "molecular weight" {
+    assert close(bio.seq_utils.molecular_weight("AGC", .{})?, 949.6095)
+    assert close(bio.seq_utils.molecular_weight("ag c", seq_type: .Rna)?, 997.6077)
+    assert close(bio.seq_utils.molecular_weight("AGC", seq_type: .Protein)?, 249.2874)
+    assert (try bio.seq_utils.molecular_weight(" ", .{})) == .Err(.EmptySequence)
+    assert (try bio.seq_utils.molecular_weight("ACN", .{})) == .Err(.InvalidLetter { letter: "N" })
+    let twin = try bio.seq_utils.molecular_weight("MA", seq_type: .Protein, double_stranded: true)
+    assert twin == .Err(.DoubleStrandedProtein)
+}
+
+/// Equal but for rounding: one part in a million million.
+priv fn close(a: f64, b: f64) -> bool { (a - b).abs() <= 1e-12 * b.abs() }
