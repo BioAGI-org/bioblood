@@ -2,6 +2,7 @@
 
 import collections
 import json
+import os
 import pathlib
 import random
 import re
@@ -11,7 +12,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "planted")]
 import analyse as planted
 
-ROWS = [json.loads(line) for line in open(ROOT / "results/verification/checks.jsonl")]
+# RESULTS picks another folder under results/, such as `verification-no-list`.
+FOLDER = ROOT / "results" / os.environ.get("RESULTS", "verification")
+ROWS = [json.loads(line) for line in open(FOLDER / "checks.jsonl")]
 PROGRAMS = sorted({row["program"] for row in ROWS})
 LANGUAGES = ["python", "blood"]
 NAMES = {"python": "Python", "blood": "Blood"}
@@ -74,14 +77,14 @@ def main():
     line("After the language's own checks", *before)
     line("After the written checks as well", *after)
 
-    print("\n### Level claimed for each of the 60 properties\n")
+    print("\n### Levels claimed\n")
     line("Level", *[NAMES[l] for l in LANGUAGES])
     line("---", "---", "---")
     claims = {l: collections.Counter() for l in LANGUAGES}
     for p in PROGRAMS:
         for l in LANGUAGES:
-            text = (ROOT / f"results/verification/runs/{p}-{l}/CLAIMS.tsv").read_text()
-            claims[l].update(re.findall(r"^V\d\t(\w+)", text, re.M))
+            text = (FOLDER / f"runs/{p}-{l}/CLAIMS.tsv").read_text()
+            claims[l].update(re.findall(r"^[VC]\d+\t(\w+)", text, re.M))
     for level in LEVELS:
         line(f"`{level}`", *[claims[l][level] for l in LANGUAGES])
 

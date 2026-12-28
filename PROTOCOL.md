@@ -1,6 +1,6 @@
 # Does Blood stop wrong answers slipping through?
 
-Version 3. Each version was committed before the experiment it describes.
+Version 4. Each version was committed before the experiment it describes.
 Changes and their reasons are at the end.
 
 The study has three experiments. **A** plants mistakes, **B** tests formal verification, and **C** has agents
@@ -91,6 +91,35 @@ counts as catching nothing. If an agent changed a line that a mistake needs, tha
 **Limits.** One agent for each program and language. The two languages have different sets of silent mistakes. The properties were
 written by the author of the programs, who had seen the overall results of experiment A and about 20 examples, but not
 the full list of mistakes. The Python agents know their tools from training, and the Blood agents do not.
+
+## Experiment B2: the same job without the list
+
+**Question.** Did the list of properties help, or would agents that are simply asked for thorough checks catch as many mistakes?
+
+**Runs.** Twenty more Claude Haiku agents, one for each program and language, as in B. The folder, program, task sheet, page on tools, rules,
+limits and warning about planted mistakes are the same. There are two differences: the folder has no `PROPERTIES.md`, and the
+instructions (`verification/PROMPT-no-list.md`) ask for checks "that the program is correct" where B asked for checks of each property. The
+instructions do not suggest that the agent write its own list.
+
+**Mistakes and scoring.** The same 433 mistakes and the same script as B, including three runs on the correct program.
+
+**Main measure.** The share caught with the list (from B) minus the share caught without it. Each program counts equally, and the two
+languages equally within a program. The 95% interval comes from resampling the ten programs.
+
+**What each result would mean, decided now:**
+
+- The whole interval is above zero: the list helps, and the paper's title stands.
+- The interval includes zero: we have not shown that the list helps. The title and conclusions must change to say that asking an agent for
+  thorough checks is what helped.
+- The whole interval is below zero: the list does harm, and the paper must say so.
+
+**Second measure.** The same, after adding a comparison with the supplied example to every run (`verification/with_example.py`), because in B that one step
+explained most of the difference between languages. This time it is planned.
+
+**Also given.** Results by language, and the kinds of check the agents chose.
+
+**Limits.** One agent for each cell, as in B. The two sets of agents ran at different times. The task sheets are detailed, so they already say much of what must
+be true. A vaguer task could give a different answer.
 
 ## Experiment C: pipelines written by agents
 
@@ -192,3 +221,6 @@ formal verification became an experiment of its own, and C is on hold until it i
 **Version 3, 28 December 2026, after experiment A and before any verification agent ran.** Experiment B is now fully described.
 The first sketch said each property would be broken by its own planted mistake. We use the silent mistakes of experiment A instead, because they
 were chosen by a machine and are the ones that matter.
+
+**Version 4, 28 December 2026, after experiment B and before any agent of B2 ran.** B gave every agent the list, so it could not show whether the list
+mattered. B2 adds that comparison.

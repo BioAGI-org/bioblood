@@ -1,6 +1,8 @@
 """Run each agent's checks against the mistakes that were silent in experiment A.
 
-    python verification/score.py RUNS WORK [WORKERS]
+    python verification/score.py RUNS WORK [WORKERS [RESULTS]]
+
+RESULTS is a folder under results/, `verification` unless given.
 """
 
 import json
@@ -105,7 +107,7 @@ def main():
             # Numbers below 0 are the correct program, to look for false alarms.
             jobs += [(runs, work, task, language, n, None) for n in (-1, -2, -3)]
             jobs += [(runs, work, task, language, row["number"], row) for row in mistakes(task, language)]
-    out = ROOT / "results" / "verification"
+    out = ROOT / "results" / (sys.argv[4] if len(sys.argv) > 4 else "verification")
     out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(workers) as pool, open(out / "checks.jsonl", "w") as file:
         for result in pool.map(attempt, jobs):

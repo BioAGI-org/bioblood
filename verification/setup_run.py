@@ -1,4 +1,7 @@
-"""Make the folder for one verification run: `python setup_run.py RUNS TOOLS PROGRAM python|blood`."""
+"""Make the folder for one verification run: `python setup_run.py RUNS TOOLS PROGRAM python|blood [no-list]`.
+
+With `no-list` the agent does not get the six properties (experiment B2).
+"""
 
 import pathlib
 import shutil
@@ -8,7 +11,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 runs, tools = (pathlib.Path(a).resolve() for a in sys.argv[1:3])
-task, language = sys.argv[3:]
+task, language = sys.argv[3:5]
+no_list = sys.argv[5:] == ["no-list"]
 folder = runs / f"{task}-{language}"
 folder.mkdir(parents=True)
 extension = "py" if language == "python" else "blood"
@@ -16,9 +20,10 @@ shutil.copy(ROOT / "planted" / language / f"{task}.{extension}", folder / f"app.
 shutil.copy(ROOT / "planted" / language / f"common.{extension}", folder)
 shutil.copy(ROOT / "tasks" / task / "TASK.md", folder)
 shutil.copytree(ROOT / "tasks" / task / "example", folder / "example")
-shutil.copy(HERE / "properties" / f"{task}.md", folder / "PROPERTIES.md")
+if not no_list:
+    shutil.copy(HERE / "properties" / f"{task}.md", folder / "PROPERTIES.md")
 (folder / "TOOLS.md").write_text((HERE / f"TOOLS-{language}.md").read_text().replace("{TOOLS}", str(tools)))
-prompt = (HERE / "PROMPT.md").read_text().replace("{LANGUAGE}", language.capitalize())
+prompt = (HERE / ("PROMPT-no-list.md" if no_list else "PROMPT.md")).read_text().replace("{LANGUAGE}", language.capitalize())
 (folder / "JOB.md").write_text(prompt.replace("{APP}", f"app.{extension}").replace("{COMMON}", f"common.{extension}"))
 
 
