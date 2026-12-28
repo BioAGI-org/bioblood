@@ -1,0 +1,13 @@
+namespace bio.seq_record.tests
+
+test "the first word of a title is the id" {
+    let record = bio.seq_record.SeqRecord.from_title("read1 from a mouse", "ACGT")
+    assert record.id == "read1"
+    assert record.description == "read1 from a mouse"
+    assert record.title() == "read1 from a mouse"
+}
+
+test "a title joins the id and description" {
+    let record = bio.seq_record.SeqRecord { id: "read1", description: "from a\nmouse", seq: "ACGT" }
+    assert record.title() == "read1 from a mouse"
+}
