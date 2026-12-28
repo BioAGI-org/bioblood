@@ -67,7 +67,8 @@ pub struct Options {
     pub insertion: GapPlaces = .{}
     /// Gaps in the query, beside extra letters of the target.
     pub deletion: GapPlaces = .{}
-    /// The most cells `align` may use, at two bytes each. `score` keeps one row, so has no limit.
+    /// The most cells `align` may use. Each takes two bytes, or three for a local alignment.
+    /// `score` keeps only one row, so has no limit.
     pub max_cells: u64 = 2_000_000_000
 }
 
@@ -519,18 +520,21 @@ priv fn Alignments.current(alignments: Alignments) -> bio.alignment.Alignment {
 /// already have more than a `u64` can count, which fails with `Overflow`.
 pub fn Alignments.count(alignments: Alignments) -> u64 fails { std.Overflow } {
     let table = alignments.table
-    // For each cell, the number of paths that end there with each move.
-    let ways: Vec<[u64; 3]> = Vec.with_capacity(table.cells.len())
+    let columns = table.columns
+    // The number of paths that end at each cell with each move. Only the last two rows matter, so
+    // the cell `at` shares a place with the one two rows above it.
+    let ways: Vec<[u64; 3]> = Vec.filled(2 * columns, [0, 0, 0])
     let total: u64 = 0
     let next: u64 = 0
     for at in 0..table.cells.len() {
         let before = unpack(table.cells[at])
-        let align = if table.is_start(at) { 1 } else { sum_ways(ways[at - table.columns - 1], before.align)? }
-        let delete = if before.delete.is_empty() { 0 } else { sum_ways(ways[at - table.columns], before.delete)? }
-        let insert = if before.insert.is_empty() { 0 } else { sum_ways(ways[at - 1], before.insert)? }
-        ways.push([align, delete, insert])
+        let here: [u64; 3] = [1, 0, 0]
+        if !table.is_start(at) { here[0] = sum_ways(ways[(at - columns - 1) % (2 * columns)], before.align)? }
+        if !before.delete.is_empty() { here[1] = sum_ways(ways[(at - columns) % (2 * columns)], before.delete)? }
+        if !before.insert.is_empty() { here[2] = sum_ways(ways[(at - 1) % (2 * columns)], before.insert)? }
+        ways[at % (2 * columns)] = here
         if next < table.ends.len() && table.ends[next].cell == at {
-            total = total.checked_add(sum_ways(ways[at], alignments.last_moves)?)?
+            total = total.checked_add(sum_ways(here, alignments.last_moves)?)?
             next += 1
         }
     }

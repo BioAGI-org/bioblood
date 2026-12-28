@@ -36,9 +36,10 @@ BIOP_AI=/path/to/biop-ai oracle/regenerate.sh   # after changing a script in ora
    something a `str` cannot.
 5. **Failures are declared.** Use `fails { Error }` with an enum whose variants say what was
    wrong. Do not trap on bad input.
-6. **No host access in the library.** Parsers take text, not file names. Files are for programs.
+6. **No host access in the library.** Parsers take text, not file names. Files are for programs,
+   which go in `programs/`. `caps` in [package.blood](package.blood) enforces this.
 7. **Simple before fast.** Optimise only with a measurement, and keep the simple version as a
-   test.
+   test. [bench/compare.py](bench/compare.py) makes the numbers in BENCHMARKS.md.
 8. **Report honestly.** Say what you ran, what failed, and what you did not check.
 
 Contributions are offered under both licences in [LICENSE.rst](LICENSE.rst). Keep existing

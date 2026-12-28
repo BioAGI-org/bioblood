@@ -166,3 +166,34 @@ Not ported:
   sequence) and the `pH`, `min_` and `max_` arguments of `pi()`.
 - Seq and SeqRecord inputs: a sequence is a `str` here.
 - `molecular_weight`: use `bio.seq_utils.molecular_weight(protein, seq_type: .Protein)`.
+
+## `bio.pairwise`, `bio.alignment` and `bio.substitution_matrix`
+
+- One algorithm does the work of Python's four (Needleman-Wunsch, Smith-Waterman and the two
+  Gotoh ones). The alignments, their number and their order are the same.
+- Scores within 0.000001 of each other count as equal, as in Python, but we always carry the
+  higher one forward and Python may carry the lower. Scores can differ by about that much.
+  Scoring schemes with numbers that small will not work. Python lets you change the limit.
+- Sequences must be ASCII, and scores must be finite. Python accepts any text, and infinite gap
+  scores.
+- `align` refuses a table of more than two billion cells, or a limit you set. Python changes to a
+  slower method that needs less memory. `score` has no limit in either.
+- `count` fails above 18,446,744,073,709,551,615 alignments. Python's `len` fails at half that.
+- `Alignment` stores a list of moves. `coordinates()` gives Python's coordinates as pairs.
+- `with_letters_like` is new. Swiss-Prot has proteins with selenocysteine (`U`), and BLOSUM62 has
+  no score for it.
+
+Not ported:
+
+- Gap scores given by a function (Waterman-Smith-Beyer), and the FOGSAA algorithm.
+- The `-` strand. Use `bio.seq.reverse_complement` on the query.
+- The `blastn`, `megablast` and `blastp` presets.
+- Alignments of more than two sequences, of codons, and of anything but text; and every alignment
+  file format.
+- The `SCHNEIDER` matrix, which scores codons, and arithmetic on matrices.
+
+## `bio.search`
+
+- New. It gives the scores of `bio.pairwise.score` in local mode. Matrix scores must be whole
+  numbers, and a gap must cost at least as much to open as to extend.
+- It gives scores only. There are no E-values, so it cannot say how surprising a score is.

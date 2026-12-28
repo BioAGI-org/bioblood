@@ -13,6 +13,11 @@ bio.seq.translate(gene, to_stop: true)?     // VAIVMGR
 let reads = bio.fastq.parse(text, .Sanger)?
 bio.seq_utils.gc_fraction(gene, .Remove)    // 0.5897...
 bio.melting_temp.tm_nn(gene, .{})?          // 70.80 degrees C
+
+for found in bio.pairwise.align("TACCG", "ACG", .{})? { print(found.format()) }
+// target            0 TACCG 5
+//                   0 -||-| 5
+// query             0 -AC-G 3    ... and the other alignment that scores as well
 ```
 
 > **Early days.** Blood is pre-alpha and changes often, so this project is pinned to Blood
@@ -32,12 +37,26 @@ bio.melting_temp.tm_nn(gene, .{})?          // 70.80 degrees C
 | `bio.melting_temp` | `Bio.SeqUtils.MeltingTemp` | melting temperatures by the Wallace rule, GC content or nearest neighbours, with salt, DMSO and formamide corrections and 12 published energy tables |
 | `bio.prot_param` | `Bio.SeqUtils.ProtParam` and `ProtParamData` | amino acid counts, aromaticity, instability, flexibility, hydropathy (GRAVY), sliding-window profiles, secondary structure, light absorption |
 | `bio.isoelectric_point` | `Bio.SeqUtils.IsoelectricPoint` | charge of a protein at a given pH, and its isoelectric point |
+| `bio.pairwise` | `Bio.Align.PairwiseAligner` | every best global or local alignment, with separate scores for opening, extending and end gaps |
+| `bio.alignment` | `Bio.Align.Alignment` | one alignment: its rows, coordinates, counts, and Python's printed layout |
+| `bio.substitution_matrix` | `Bio.Align.substitution_matrices` | BLOSUM62 and 28 other scoring tables, and a reader for more |
+| `bio.search` | none | score a protein against a whole database, on every processor core |
+
+There is also:
+
+- **A program.** `biosearch query.fasta database.fasta` finds the proteins most like yours. It
+  searches all of Swiss-Prot (576,073 proteins) in about 3 seconds on a 56-core server.
+- **A Python module**, [cabi/bioblood.py](cabi/bioblood.py), that calls the aligner and the search.
+- **A web page** that aligns two sequences without sending them anywhere.
+
+[TOUR.md](TOUR.md) shows what Blood brings to each of these. [BENCHMARKS.md](BENCHMARKS.md) has
+the timings, including where Python's C code is faster.
 
 ## How we know it is right
 
 The Python is the judge. Scripts in `oracle/` run biop-ai and save its answers as Blood tests
 (`*_golden_tests.blood`). For example, `translate` is checked on every codon you can write with
-the IUPAC letters, in every genetic code.
+the IUPAC letters, in every genetic code, and alignments must come out in the same order.
 
 Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so and why.
 
@@ -46,8 +65,12 @@ Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so 
 Needs [Blood](https://github.com/anomalyco/blood#get-started) 0.0.25 and Clang 16 or newer.
 
 ```sh
-blood pkg add github:BioAGI-org/bioblood@v0.1.0 --name bio   # in your own project
+blood pkg add github:BioAGI-org/bioblood@v0.2.0 --name bio   # in your own project
 blood test                                                       # in this one
+
+blood build biosearch.main -o build/biosearch                    # the search program
+cabi/build.sh python && python3 cabi/bioblood.py                 # the Python module, and test it
+cabi/build.sh                                                    # that and the web page; needs lld
 ```
 
 ## Contribute

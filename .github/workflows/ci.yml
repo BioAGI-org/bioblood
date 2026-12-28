@@ -28,3 +28,5 @@ jobs:
       - run: blood check
       - run: blood lint
       - run: blood test
+      - name: Test the Python module
+        run: cabi/build.sh python && python3 cabi/bioblood.py

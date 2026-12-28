@@ -3,5 +3,5 @@ Package {
     entry: "biosearch.main"
     // It can read files, print, and use the processor cores. It cannot reach the network.
     caps: [.Fs, .Stdio, .Env, .Scheduler]
-    deps: [Dep { name: "bio", caps: [] }]
+    deps: [Dep { name: "bio", caps: [.Scheduler] }]
 }
