@@ -1,0 +1,7 @@
+C1	all	mypy --strict: app.py and common.py have no type errors (types only, not behaviour)
+C2	bounded	crosshair proof (rules.py): mismatch count equals the number of differing letters, for barcodes of 1 to 4 letters and reads of any length
+C3	bounded	assignment rules R3-R8 (threshold, ties, N, short reads, bases, header, order, zero rows) match a separate reference for all barcode sets of 1-4 one-letter barcodes, 1-2 ordered two-letter barcodes, 3 sorted two-letter barcodes; reads of 1-3 letters over ACGTN; MAX 0-3 and 10^6
+C4	samples	barcode file rules R1 and G3-G5 (columns, names, barcodes, lengths, CRLF, blanks): every one-character edit of a base file plus 400 random files, against a separately written reader
+C5	samples	FASTQ rules (record shape, letters, qualities, blank end, refusals): every one-character edit of a two-record file plus 400 random files, against a separately written reader
+C6	samples	command line: MAX parsing (R2), argument count, missing files, exact example output, refusal gives exit not 0, empty stdout and one stderr line; CRLF, lower case, no final newline and a trailing blank line give the same output
+C7	running	icontract rules in app.py, checked on every run: reads at least as long as the barcode, mismatch count within 0..barcode length, bases never negative; deleting a rule is not detected by the tests

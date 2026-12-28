@@ -1,0 +1,72 @@
+namespace app
+
+const BIGGEST: u64 = 1_000_000_000_000_000_000
+
+struct Orf { strand: str, start: u64, end: u64, protein: str }
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 2)?
+    let min_length = common.whole(args[1], 1, BIGGEST)?
+    let text = "id\tstrand\tstart\tend\tlength\tprotein\n"
+    for record in common.read_fasta(args[0], "ACGTN")? {
+        let size = record.seq.len()
+        let found = find_orfs(record.seq, "+")
+        for orf in find_orfs(common.reverse_complement(record.seq), "-") {
+            let start = size - orf.end + 1
+            let end = size - orf.start + 1
+            found.push(Orf { strand: orf.strand.clone(), start, end, protein: orf.protein.clone() })
+        }
+        found.sort_by { a, b => compare(a, b) }
+        for orf in found {
+            let length = orf.protein.len()
+            if length >= min_length {
+                text.push("${record.id}\t${orf.strand}\t${orf.start}\t${orf.end}\t$length\t${orf.protein}\n")
+            }
+        }
+    }
+    text
+}
+
+fn compare(a: Orf, b: Orf) -> std.Ordering {
+    if a.start != b.start { return a.start.cmp(b.start) }
+    if a.end != b.end { return a.end.cmp(b.end) }
+    a.strand.cmp(b.strand)
+}
+
+/// Positions count from 1 along `seq`.
+fn find_orfs(seq: str, strand: str) -> Vec<Orf> {
+    let found: Vec<Orf> = []
+    for frame in 0..3 {
+        let start: Option<u64> = .None
+        let protein = ""
+        let at: u64 = frame
+        while at + 3 <= seq.len() {
+            let codon = seq[at..at + 3].clone()
+            let amino = common.translate_codon(codon)
+            if start.is_none() && codon == "ATG" { start = .Some(at) }
+            if start is .Some(first) {
+                if amino == "*" {
+                    found.push(Orf { strand: strand.clone(), start: first + 1, end: at + 3, protein: protein.clone() })
+                    start = .None
+                    protein = ""
+                } else {
+                    protein.push(amino)
+                }
+            }
+            at += 3
+        }
+    }
+    found
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

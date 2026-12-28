@@ -1,0 +1,10 @@
+#!/bin/sh
+# Checks V1-V6 (app_tests.blood), a refusal, and the example output. Exit 0 only if all hold.
+cd "$(dirname "$0")" || exit 1
+export BLOOD_NO_VERDICT_CACHE=1
+./blood check >/dev/null 2>&1 || { echo "FAIL: blood check" >&2; exit 1; }
+./blood test >/dev/null 2>&1 || { echo "FAIL: property tests V1-V6 (run ./blood test for details)" >&2; exit 1; }
+./blood run -- example/genes.fasta 1 2>/dev/null | cmp -s - example/expected.txt || { echo "FAIL: example output" >&2; exit 1; }
+./blood run -- example/genes.fasta 3 >/dev/null 2>&1 && { echo "FAIL: table 3 was accepted" >&2; exit 1; }
+echo "all checks passed"
+exit 0

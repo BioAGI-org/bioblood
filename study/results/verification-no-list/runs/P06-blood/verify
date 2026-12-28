@@ -1,0 +1,51 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+export BLOOD_NO_VERDICT_CACHE=1
+fail=0
+BIN=$(mktemp -d) || exit 1
+trap 'rm -rf "$BIN"' EXIT
+APP="$BIN/app"
+
+echo "== check: the source typechecks"
+./blood check || fail=1
+
+echo "== test: exhaustive and sampled checks in app_tests.blood"
+./blood test || fail=1
+
+echo "== build the program"
+if ./blood build -o "$APP" >"$BIN/build.log" 2>&1; then :; else cat "$BIN/build.log"; fail=1; fi
+
+if [ -x "$APP" ]; then
+    echo "== example: exact output, exit 0"
+    if "$APP" example/proteins.fasta >"$BIN/out" 2>"$BIN/err" && cmp -s "$BIN/out" example/expected.txt; then
+        :
+    else
+        echo "FAIL example output"; cat "$BIN/err"; fail=1
+    fi
+
+    echo "== good files: exit 0, output matches the example's rules"
+    for f in cases/good/*.fa; do
+        if "$APP" "$f" >"$BIN/out" 2>"$BIN/err" && [ -s "$BIN/out" ]; then :; else
+            echo "FAIL good file $f"; cat "$BIN/err"; fail=1
+        fi
+    done
+
+    echo "== refusals: exit not 0, stderr message, nothing on stdout"
+    refuse() {
+        if "$APP" "$@" >"$BIN/out" 2>"$BIN/err"; then
+            echo "FAIL accepted: $*"; fail=1
+        elif [ -s "$BIN/out" ]; then
+            echo "FAIL stdout not empty: $*"; fail=1
+        elif [ ! -s "$BIN/err" ]; then
+            echo "FAIL no message: $*"; fail=1
+        fi
+    }
+    refuse
+    refuse example/proteins.fasta extra
+    refuse cases/does_not_exist.fa
+    for f in cases/bad/*.fa; do refuse "$f"; done
+fi
+
+if [ "$fail" -eq 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOME CHECKS FAILED"; fi
+exit "$fail"

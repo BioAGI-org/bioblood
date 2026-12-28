@@ -1,0 +1,6 @@
+V1	all	crosshair proves pair_place over all ACGT pairs (rules_v1.py); also an exhaustive check of the 16 pairs
+V2	bounded	exhaustive over every ACGT primer of length 8 and 9 via app.answer; longer and mixed-case primers sampled with hypothesis
+V3	bounded	exhaustive over every ACGT primer of length 8 and 9 via app.answer; longer and mixed-case primers sampled
+V4	bounded	exhaustive over every ACGT primer of length 8 and 9 via app.answer; longer and mixed-case primers sampled
+V5	bounded	every ACGT string of length 0 to 8, plus each of 256 single bad characters at each of 8 positions, via app.answer
+V6	bounded	the two named primers run through app.answer; only two cases exist

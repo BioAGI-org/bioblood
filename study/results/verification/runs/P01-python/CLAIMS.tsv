@@ -1,0 +1,6 @@
+V1	bounded	every list up to length 2 (all qualities 0-93, all limits 0-93); lists of length 3-6 with qualities from {0, limit-1, limit, 93}; random lists up to 300 long
+V2	bounded	same lists as V1, checking the kept-letter and removed-letter rules; random lists up to 300 long
+V3	bounded	every top and bottom from -200 to 200; ratio() overflows on ints beyond float range, not covered
+V4	samples	random FASTQ files (hypothesis, 300 each), limits 0 and 1, counts compared with the input and with a reference model
+V5	samples	random FASTQ files and random limit pairs (raise quality, raise length, both), kept counts compared
+V6	samples	random FASTQ files, gc_percent format and range; all-G/C reads must give 100.00 or NA

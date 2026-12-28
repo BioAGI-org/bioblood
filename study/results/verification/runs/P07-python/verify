@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks properties V1 to V6 of P07. Exits 0 only if every check passes.
+cd "$(dirname "$0")" || exit 1
+exec ./python -m pytest -q -p no:cacheprovider test_properties.py

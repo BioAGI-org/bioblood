@@ -1,0 +1,9 @@
+C1	all	blood check: app.blood and common.blood typecheck and pass the ownership checks, for every input (compiler proof)
+C2	bounded	common.translate_codon gives the standard code for all 64 ACGT codons, against a hand-written table (test: oracle table lists each codon once)
+C3	bounded	app.describe applies the effect rules to every pair of the 21 symbols (20 amino acids and stop), at codon 1 and elsewhere
+C4	bounded	app.answer output is exact for every single-codon change to any of 64 codons, in each 3-codon gene ATG-codon-stop (61 middle codons, 3 stops), and at every position of a 5-codon gene
+C5	bounded	app.answer output is exact for every pair of codons at positions 2 and 3 of the 5-codon gene ATG GCT CGT AAA TAA (4096 samples)
+C6	bounded	for every reference of 0 to 6 letters from ACGT (upper and lower case), app.answer accepts or refuses exactly by the reference rules; a sample of another length is always refused
+C7	samples	hand-picked files: CRLF, no final newline, blank lines, lower case, id with words, two or zero records, text before first record, empty id or sequence, duplicate id, N or R letters, stop inside reference, stop_lost, start_lost, nonsense
+C8	samples	built binary on example and hand-picked files: exact stdout and exit 0 on success; exit not 0, empty stdout and one "refused:" stderr line on refusal; argument counts; missing file
+C9	none	not checked: stdout full or closed (IoError path), very long inputs or timing, non-ASCII bytes, the ./run file (absent from the folder)

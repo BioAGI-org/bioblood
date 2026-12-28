@@ -1,0 +1,6 @@
+reads_in	3
+reads_kept	2
+bases_in	21
+bases_kept	14
+mean_quality	38.07
+gc_percent	50.00

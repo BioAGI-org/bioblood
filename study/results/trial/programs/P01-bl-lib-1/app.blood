@@ -1,0 +1,126 @@
+namespace app
+
+// Refusal: a message for stderr. Nothing goes to stdout when this is raised.
+@derive(Show) pub struct Refuse { msg: str }
+
+// Counts from one run. Quality sums are Phred values (character code minus 33).
+@derive(Copy, Show) pub struct Summary {
+    reads_in: u64,
+    reads_kept: u64,
+    bases_in: u64,
+    bases_kept: u64,
+    qual_sum: u64,
+    gc: u64,
+    acgt: u64,
+}
+
+// A whole number, saturating at 10^12 (larger values all behave the same).
+pub fn parse_whole(s: str) -> Option<u64> {
+    if s.len() == 0 { return .None }
+    let v: u64 = 0
+    for i in 0..s.len() {
+        let c = s.byte(i).to_u64()
+        if c < 48 || c > 57 { return .None }
+        if v < 1000000000000 { v = v * 10 + (c - 48) }
+    }
+    .Some(v)
+}
+
+// Upper-cases an ASCII letter byte.
+fn up(c: u8) -> u64 {
+    let v = c.to_u64()
+    if v >= 97 && v <= 122 { v - 32 } else { v }
+}
+
+fn check_record(h: str, seq: str, plus: str, q: str) -> () fails { Refuse } {
+    if h.len() < 2 || h.byte(0) != 64 { fail Refuse { msg: "record must start with @ followed by a name" } }
+    if plus.len() == 0 || plus.byte(0) != 43 { fail Refuse { msg: "third line of a record must start with +" } }
+    if seq.len() == 0 { fail Refuse { msg: "record has an empty sequence" } }
+    if q.len() != seq.len() { fail Refuse { msg: "qualities and bases differ in number" } }
+    for j in 0..seq.len() {
+        let c = up(seq.byte(j))
+        if c != 65 && c != 67 && c != 71 && c != 84 && c != 78 {
+            fail Refuse { msg: "sequence has a letter other than A C G T N" }
+        }
+        let qb = q.byte(j).to_u64()
+        if qb < 33 || qb > 126 { fail Refuse { msg: "quality character outside ! to ~" } }
+    }
+}
+
+// Reads the FASTQ text, trims and filters reads, and adds up the counts.
+pub fn tally(text: str, minq: u64, minlen: u64) -> Summary fails { Refuse } {
+    let lines = text.lines()
+    let n = lines.len()
+    // The file may end in one blank line.
+    if n > 0 && lines[n - 1].len() == 0 { n = n - 1 }
+    if n == 0 { fail Refuse { msg: "no records in input" } }
+    if n % 4 != 0 { fail Refuse { msg: "input is not whole FASTQ records (a record is cut short, or a blank line is inside the file)" } }
+    let s = Summary { reads_in: 0, reads_kept: 0, bases_in: 0, bases_kept: 0, qual_sum: 0, gc: 0, acgt: 0 }
+    for r in 0..(n / 4) {
+        let b = r * 4
+        check_record(lines[b], lines[b + 1], lines[b + 2], lines[b + 3])?
+        let seq = lines[b + 1]
+        let q = lines[b + 3]
+        let len = seq.len()
+        // Trim from the end while the last quality is below minq.
+        let keep = loop (k: u64 = len) {
+            if k == 0 { break 0 }
+            if q.byte(k - 1).to_u64() >= minq + 33 { break k }
+            continue(k - 1)
+        }
+        s.reads_in = s.reads_in + 1
+        s.bases_in = s.bases_in + len
+        if keep >= minlen {
+            s.reads_kept = s.reads_kept + 1
+            s.bases_kept = s.bases_kept + keep
+            for j in 0..keep {
+                s.qual_sum = s.qual_sum + (q.byte(j).to_u64() - 33)
+                let c = up(seq.byte(j))
+                if c == 67 || c == 71 { s.gc = s.gc + 1 }
+                if c == 65 || c == 67 || c == 71 || c == 84 { s.acgt = s.acgt + 1 }
+            }
+        }
+    }
+    s
+}
+
+// Rounds num / den to two decimals (half up), as text. mult is 100 for a mean, 10000 for a percent of a fraction.
+fn ratio2(num: u64, den: u64, mult: u64) -> str {
+    if den == 0 { return "NA" }
+    let h = (num * mult * 2 + den) / (2 * den)
+    let ip = h / 100
+    let fr = h % 100
+    let pad = if fr < 10 { "0" } else { "" }
+    "${ip}.${pad}${fr}"
+}
+
+pub fn render(s: Summary) -> str {
+    let mq = ratio2(s.qual_sum, s.bases_kept, 100)
+    let gp = ratio2(s.gc, s.acgt, 10000)
+    "reads_in\t${s.reads_in}\nreads_kept\t${s.reads_kept}\nbases_in\t${s.bases_in}\nbases_kept\t${s.bases_kept}\nmean_quality\t${mq}\ngc_percent\t${gp}\n"
+}
+
+fn run(args: Vec<str>) -> str needs { std.sys.Fs } fails { Refuse, std.sys.IoError, std.Malformed } {
+    if args.len() != 3 { fail Refuse { msg: "usage: ./run reads.fastq MIN_QUALITY MIN_LENGTH" } }
+    let path = args[0].clone()
+    let .Some(minq) = parse_whole(args[1]) else { fail Refuse { msg: "MIN_QUALITY must be a whole number from 0 to 93" } }
+    let .Some(minlen) = parse_whole(args[2]) else { fail Refuse { msg: "MIN_LENGTH must be a whole number of 1 or more" } }
+    if minq > 93 { fail Refuse { msg: "MIN_QUALITY must be a whole number from 0 to 93" } }
+    if minlen < 1 { fail Refuse { msg: "MIN_LENGTH must be a whole number of 1 or more" } }
+    if !std.sys.Fs.exists(path)? { fail Refuse { msg: "file not found" } }
+    let text = std.sys.Fs.read_text(path)?
+    render(tally(text, minq, minlen)?)
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            let out = run(std.os.args())?
+            std.sys.Stdio.write_out(out)?
+            0
+        } catch {
+            Refuse { msg } => { std.sys.Stdio.eprintln(msg); 1 }
+            _ => { std.sys.Stdio.eprintln("error: input could not be read"); 1 }
+        }
+    }
+}

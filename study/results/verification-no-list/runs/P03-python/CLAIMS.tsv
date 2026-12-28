@@ -1,0 +1,10 @@
+C1	samples	example/primers.tsv run through the command line gives exactly example/expected.txt, exit 0, empty stderr (test_example_exact_output)
+C2	bounded	all 327,680 primers of length 8 and 9 over ACGT, run through answer() in one file, match an independent reference row by row: name, length, gc_percent, self_complementary, tm (test_every_8_and_9_mer_matches_reference)
+C3	bounded	every ACGT string of length 1 to 7 (21,844 strings) makes answer() refuse the file (test_every_short_primer_refused)
+C4	bounded	every printable ASCII character except ACGTacgt, plus e-acute and no-break space, put in each of the 8 positions of an 8-letter primer makes answer() refuse (test_every_bad_character_refused)
+C5	samples	hand-written bad files (duplicate name, 3 columns, 1 column, empty name, empty file, blank lines only, space in sequence) are refused with nonzero exit, empty stdout, stderr and no traceback; wrong argument count and missing file also refused (test_refusals_from_the_task, test_argument_and_missing_file_refusals)
+C6	samples	CRLF line endings, no final newline, and blank lines give the same output as plain LF input (test_line_endings_and_blank_lines)
+C7	samples	400 random hypothesis cases: 1 to 5 primers of 8 to 60 letters in mixed case, output equals the reference (test_random_primers_match_reference)
+C8	all	crosshair proves, for every 2-letter ACGT string, that pair_place returns an index in 0..9 whose table pair is the pair or its reverse complement (rules.py, checked by verify)
+C9	all	mypy --strict proves the type annotations of app.py, common.py and rules.py are consistent; this is types only, not behaviour
+C10	bounded	all 16 two-letter ACGT pairs: pair_place gives the row whose enthalpy and entropy equal the TASK.md table (test_every_pair_place_is_right)

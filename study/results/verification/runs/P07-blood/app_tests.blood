@@ -1,0 +1,315 @@
+// Checks for P07 (properties V1 to V6, see PROPERTIES.md).
+// Every input in a stated grid is run (bounded). The oracle below restates TASK.md
+// on its own, and is compared with what app.answer returns.
+
+struct Row { name: str, reads: u64, bases: u64 }
+
+/// Every string of exactly `len` letters taken from `alphabet`.
+fn strings_of_length(alphabet: str, len: u64) -> Vec<str> {
+    let out: Vec<str> = [""]
+    for _ in 0..len {
+        let next: Vec<str> = []
+        for prefix in out {
+            for i in 0..alphabet.len() {
+                let letter = alphabet[i..i + 1].clone()
+                next.push("${prefix}${letter}")
+            }
+        }
+        out = next
+    }
+    out
+}
+
+/// Every string of 1 to `longest` letters taken from `alphabet`.
+fn strings_up_to(alphabet: str, longest: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    for len in 1..longest + 1 {
+        for s in strings_of_length(alphabet.clone(), len) { out.push(s.clone()) }
+    }
+    out
+}
+
+/// Positions where `barcode` and the start of `seq` differ (oracle, written separately from app.blood).
+fn distance(barcode: str, seq: str) -> u64 {
+    let d: u64 = 0
+    for i in 0..barcode.len() {
+        if barcode.byte(i) != seq.byte(i) { d += 1 }
+    }
+    d
+}
+
+fn render(rows: Vec<Row>) -> str {
+    let text = "sample\treads\tbases\n"
+    for row in rows { text.push("${row.name}\t${row.reads}\t${row.bases}\n") }
+    text
+}
+
+/// The spec again (R3 to R8). Sample names are "n_<barcode>".
+fn expected(barcodes: Vec<str>, reads: Vec<str>, most: u64) -> Vec<Row> {
+    let rows: Vec<Row> = []
+    for barcode in barcodes.clone() { rows.push(Row { name: "n_${barcode}", reads: 0, bases: 0 }) }
+    rows.push(Row { name: "ambiguous", reads: 0, bases: 0 })
+    rows.push(Row { name: "unassigned", reads: 0, bases: 0 })
+    let size = barcodes[0].len()
+    let ambiguous = barcodes.len()
+    let unassigned = barcodes.len() + 1
+    for read in reads {
+        let n = read.len()
+        if n < size {
+            rows[unassigned].reads += 1
+            rows[unassigned].bases += n
+            continue
+        }
+        let fewest: u64 = 1000
+        let ties: u64 = 0
+        let who: u64 = 0
+        for i in 0..barcodes.len() {
+            let d = distance(barcodes[i].clone(), read.clone())
+            if d < fewest {
+                fewest = d
+                ties = 1
+                who = i
+            } else if d == fewest {
+                ties += 1
+            }
+        }
+        if fewest > most {
+            rows[unassigned].reads += 1
+            rows[unassigned].bases += n
+        } else if ties > 1 {
+            rows[ambiguous].reads += 1
+            rows[ambiguous].bases += n
+        } else {
+            rows[who].reads += 1
+            rows[who].bases += n - size
+        }
+    }
+    rows
+}
+
+/// Reads the program's output back into rows (header skipped).
+fn parse(text: str) -> Vec<Row> {
+    let rows: Vec<Row> = []
+    let lines = text.split("\n")
+    for i in 1..lines.len() {
+        if lines[i] == "" { continue }
+        let cols = lines[i].split("\t")
+        rows.push(Row {
+            name: cols[0].clone(),
+            reads: std.num.parse_u64(cols[1].clone()) ?? 0,
+            bases: std.num.parse_u64(cols[2].clone()) ?? 0,
+        })
+    }
+    rows
+}
+
+fn barcode_file(barcodes: Vec<str>) -> str {
+    let text = ""
+    for barcode in barcodes { text.push("n_${barcode}\t${barcode}\n") }
+    text
+}
+
+fn fastq_file(reads: Vec<str>) -> str {
+    let text = ""
+    for i in 0..reads.len() {
+        let read = reads[i].clone()
+        let quality = ""
+        for _ in 0..read.len() { quality.push("I") }
+        text.push("@r${i}\n${read}\n+\n${quality}\n")
+    }
+    text
+}
+
+/// Runs app.answer on files held in memory. None means the program refused.
+fn run(barcodes: Vec<str>, reads: Vec<str>, most: u64) -> Option<str> {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/barcodes.tsv", barcode_file(barcodes))?
+            std.sys.write_text("/reads.fastq", fastq_file(reads))?
+            .Some(app.answer(["/barcodes.tsv", "/reads.fastq", "${most}"])?)
+        } catch {
+            common.Refuse { .. } => .None
+            std.sys.IoError { .. } => assert false
+        }
+    }
+}
+
+fn run_rows(barcodes: Vec<str>, reads: Vec<str>, most: u64) -> Vec<Row> {
+    let .Some(out) = run(barcodes, reads, most) else { return assert false }
+    parse(out)
+}
+
+/// Barcode sets: all of one length within a set, samples of 1 to 3 barcodes.
+fn barcode_sets() -> Vec<Vec<str>> {
+    [
+        ["A"], ["C"], ["T"], ["AC"], ["GT"], ["AA"], ["AC", "AG"], ["AA", "AT"],
+        ["CG", "GC"], ["A", "C", "G"], ["AT", "TA", "GG"], ["ACG", "TTA"], ["AAA", "AAC"],
+    ]
+}
+
+/// Read lists: every single read of up to 3 letters, and every pair of reads of up to 2 letters.
+fn read_lists() -> Vec<Vec<str>> {
+    let lists: Vec<Vec<str>> = []
+    for read in strings_up_to("ACGTN", 3) { lists.push([read.clone()]) }
+    let short = strings_up_to("ACGTN", 2)
+    for first in short.clone() {
+        for second in short.clone() { lists.push([first.clone(), second.clone()]) }
+    }
+    lists
+}
+
+fn sample_reads(rows: Vec<Row>) -> u64 {
+    let total: u64 = 0
+    for row in rows {
+        if row.name.starts_with("n_") { total += row.reads }
+    }
+    total
+}
+
+fn total_reads(rows: Vec<Row>) -> u64 {
+    let total: u64 = 0
+    for row in rows { total += row.reads }
+    total
+}
+
+fn total_bases(rows: Vec<Row>) -> u64 {
+    let total: u64 = 0
+    for row in rows { total += row.bases }
+    total
+}
+
+fn read_bases(reads: Vec<str>) -> u64 {
+    let total: u64 = 0
+    for read in reads { total += read.len() }
+    total
+}
+
+// ---- V1: the reads column adds up to the number of reads in the file ----
+
+test "V1 reads column adds up to the number of reads" {
+    for barcodes in barcode_sets() {
+        for reads in read_lists() {
+            for most in 0..3 {
+                let rows = run_rows(barcodes.clone(), reads.clone(), most)
+                assert total_reads(rows) == reads.len()
+            }
+        }
+    }
+}
+
+// ---- V2: bases plus barcode length per sample read equals all bases in the file ----
+
+test "V2 bases column plus barcode length per sample read equals all bases" {
+    for barcodes in barcode_sets() {
+        let size = barcodes[0].len()
+        for reads in read_lists() {
+            for most in 0..3 {
+                let rows = run_rows(barcodes.clone(), reads.clone(), most)
+                assert total_bases(rows.clone()) + size * sample_reads(rows) == read_bases(reads.clone())
+            }
+        }
+    }
+}
+
+// ---- V3: mismatches is 0 exactly when the read begins with the barcode, and never more than its length ----
+
+test "V3 mismatches is 0 exactly at a barcode start, and at most the barcode length" {
+    for barcode in strings_up_to("ACGT", 3) {
+        for seq in strings_up_to("ACGTN", 4) {
+            if seq.len() < barcode.len() { continue }
+            let d = app.mismatches(barcode.clone(), seq.clone())
+            assert d <= barcode.len()
+            assert (d == 0) == seq.starts_with(barcode.clone())
+            assert d == distance(barcode.clone(), seq.clone())
+        }
+    }
+}
+
+// ---- V4: with MAX_MISMATCHES 0, a sample gets exactly the reads that begin with its barcode ----
+
+test "V4 with zero mismatches allowed, each sample gets exactly its prefix reads" {
+    for barcodes in barcode_sets() {
+        let size = barcodes[0].len()
+        for reads in read_lists() {
+            let rows = run_rows(barcodes.clone(), reads.clone(), 0)
+            for i in 0..barcodes.len() {
+                let mut_reads: u64 = 0
+                let mut_bases: u64 = 0
+                for read in reads.clone() {
+                    if read.starts_with(barcodes[i].clone()) {
+                        mut_reads += 1
+                        mut_bases += read.len() - size
+                    }
+                }
+                assert rows[i].reads == mut_reads
+                assert rows[i].bases == mut_bases
+            }
+        }
+    }
+}
+
+// ---- V5: raising MAX_MISMATCHES never raises the number of unassigned reads ----
+
+test "V5 raising MAX_MISMATCHES never raises unassigned" {
+    for barcodes in barcode_sets() {
+        for reads in read_lists() {
+            let previous = run_rows(barcodes.clone(), reads.clone(), 0)
+            let before = previous[previous.len() - 1].reads
+            for most in 1..4 {
+                let rows = run_rows(barcodes.clone(), reads.clone(), most)
+                let now = rows[rows.len() - 1].reads
+                assert now <= before
+                before = now
+            }
+        }
+    }
+}
+
+// ---- V6: reordering the barcode lines only reorders the printed sample lines ----
+
+/// Every order of the numbers 0 to k-1, for the barcode sets above (k is at most 3).
+fn orders_of(k: u64) -> Vec<Vec<u64>> {
+    if k == 1 { return [[0]] }
+    if k == 2 { return [[0, 1], [1, 0]] }
+    [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+}
+
+test "V6 reordering barcode lines only reorders sample lines" {
+    for barcodes in barcode_sets() {
+        let k = barcodes.len()
+        for reads in read_lists() {
+            for most in 0..3 {
+                let rows = run_rows(barcodes.clone(), reads.clone(), most)
+                for order in orders_of(k) {
+                    let shuffled: Vec<str> = []
+                    for i in 0..k { shuffled.push(barcodes[order[i]].clone()) }
+                    let moved = run_rows(shuffled, reads.clone(), most)
+                    assert moved.len() == rows.len()
+                    for i in 0..k {
+                        assert moved[i].name == rows[order[i]].name
+                        assert moved[i].reads == rows[order[i]].reads
+                        assert moved[i].bases == rows[order[i]].bases
+                    }
+                    for j in k..rows.len() {
+                        assert moved[j].name == rows[j].name
+                        assert moved[j].reads == rows[j].reads
+                        assert moved[j].bases == rows[j].bases
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- The whole table against the oracle (not a property, but it pins the output exactly) ----
+
+test "output equals the oracle on the whole grid" {
+    for barcodes in barcode_sets() {
+        for reads in read_lists() {
+            for most in 0..3 {
+                let .Some(out) = run(barcodes.clone(), reads.clone(), most) else { return assert false }
+                assert out == render(expected(barcodes.clone(), reads.clone(), most))
+            }
+        }
+    }
+}

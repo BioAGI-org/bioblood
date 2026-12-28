@@ -1,0 +1,6 @@
+V1	bounded	all sequences up to 4 letters (ACGTRN), sites up to 2 letters, every offset, both shapes; also through answer output
+V2	bounded	same exhaustive cases as V1; fragment count vs cut count, both shapes; also through answer output
+V3	bounded	same exhaustive cases as V1; cut order, no repeats, range per shape; also through answer output
+V4	bounded	all sequences up to 3 letters (ACGTRYN) vs all sites up to 3 codes, against an independent bitmask oracle; sites exact match; also site counts through answer
+V5	bounded	every rotation of every circular sequence up to 4 letters, sites up to 2 letters, every offset
+V6	bounded	every sequence up to 4 letters, sites up to 2 letters, every offset: circular sites >= linear sites

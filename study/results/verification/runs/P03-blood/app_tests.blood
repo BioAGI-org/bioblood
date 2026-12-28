@@ -1,0 +1,148 @@
+// Checks for the six properties V1 to V6 in PROPERTIES.md.
+// Every check that says "bounded" is exhaustive over the stated size and nothing more.
+
+/// Base-`base` digits of `n`, as `len` letters taken from `alphabet`.
+fn word_of(n: u64, len: u64, base: u64, alphabet: str) -> str {
+    let s = ""
+    for i in 0..len {
+        let digit = (n / power(base, len - 1 - i)) % base
+        s.push(alphabet[digit..digit + 1])
+    }
+    s
+}
+
+fn power(b: u64, k: u64) -> u64 {
+    let r: u64 = 1
+    for _ in 0..k { r = r * b }
+    r
+}
+
+fn primer_of(n: u64, len: u64) -> str { word_of(n, len, 4, "ACGT") }
+
+/// Reverse complement, written here from scratch (not taken from common.blood).
+fn oracle_rc(s: str) -> str {
+    let out = ""
+    for i in 0..s.len() {
+        let c = s[s.len() - 1 - i..s.len() - i]
+        let d = if c == "A" { "T" } else if c == "T" { "A" } else if c == "C" { "G" } else { "C" }
+        out.push(d)
+    }
+    out
+}
+
+fn count_gc(s: str) -> u64 {
+    let n: u64 = 0
+    for i in 0..s.len() {
+        let c = s[i..i + 1]
+        if c == "G" || c == "C" { n += 1 }
+    }
+    n
+}
+
+fn has_outside_acgt(s: str) -> bool {
+    for i in 0..s.len() {
+        let c = s[i..i + 1]
+        if c != "A" && c != "C" && c != "G" && c != "T" && c != "a" && c != "c" && c != "g" && c != "t" { return true }
+    }
+    false
+}
+
+/// The program's output for a file with this text, or "REFUSED".
+fn run_file(text: str) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/p.tsv", text)?
+            try { app.answer(["/p.tsv"])? } catch { common.Refuse { .. } => { "REFUSED" } }
+        } catch { std.sys.IoError { .. } => { "IO FAILED" } }
+    }
+}
+
+fn is_plain(code: u64) -> bool {
+    for x in std.bytes.of_str("ACGTacgt") { if x.to_u64() == code { return true } }
+    false
+}
+
+test "V1 pair places are inside the tables and shared with the reverse complement" {
+    let letters = "ACGT"
+    for i in 0..4 {
+        for j in 0..4 {
+            let pair = "${letters[i..i + 1]}${letters[j..j + 1]}"
+            let rc = oracle_rc(pair)
+            let place = app.pair_place(pair)
+            assert place < app.PAIRS.len()
+            assert app.pair_place(rc) == place
+            assert app.PAIRS[place] == pair || app.PAIRS[place] == rc
+        }
+    }
+    assert app.ENTHALPY.len() == app.PAIRS.len()
+    assert app.ENTROPY.len() == app.PAIRS.len()
+}
+
+test "V2 tm of a primer and its reverse complement agree within 0.02" {
+    for len in 8..11 {
+        for n in 0..power(4, len) {
+            let p = primer_of(n, len)
+            let q = oracle_rc(p)
+            let same = p == q
+            let d = app.melting_temperature(p, same) - app.melting_temperature(q, same)
+            assert d <= 0.02 && d >= -0.02
+        }
+    }
+}
+
+test "V3 and V4 over every primer of 8, 9 and 10 letters" {
+    for len in 8..11 {
+        let text = ""
+        for k in 0..power(4, len) { text.push("p$k\t${primer_of(k, len)}\n") }
+        let out = run_file(text)
+        assert out.starts_with("name\t")
+        let lines = out.split("\n")
+        assert lines.len() == power(4, len) + 2
+        let yes: u64 = 0
+        for k in 0..power(4, len) {
+            let primer = primer_of(k, len)
+            let cols = lines[k + 1].split("\t")
+            assert cols.len() == 5
+            assert cols[0] == "p$k"
+            let want = if primer == oracle_rc(primer) { "yes" } else { "no" }
+            if want == "yes" { yes += 1 }
+            assert cols[3] == want
+            let got = std.num.parse_f64(cols[2])?
+            let expected = 100.0 * count_gc(primer).to_f64() / len.to_f64()
+            assert got >= 0.0 && got <= 100.0
+            assert got - expected <= 0.005 && got - expected >= -0.005
+        }
+        let expect_yes = if len % 2 == 0 { power(4, len / 2) } else { 0 }
+        assert yes == expect_yes
+    }
+}
+
+test "V5 refused exactly when short or a letter other than ACGT" {
+    for len in 0..9 {
+        for n in 0..power(3, len) {
+            let p = word_of(n, len, 3, "AtN")
+            let ok = len >= 8 && !has_outside_acgt(p)
+            let out = run_file("p\t$p\n")
+            if ok { assert out.starts_with("name\t") } else { assert out == "REFUSED" }
+        }
+    }
+    let base = "ACGTACGT"
+    for code in 33..127 {
+        if is_plain(code) { continue }
+        let b = std.bytes.Bytes.new()
+        b.push_byte(code.to_u8())
+        let c = b.to_str()?
+        for pos in 0..8 {
+            let p = "${base[0..pos]}${c}${base[pos + 1..8]}"
+            assert run_file("p\t$p\n") == "REFUSED"
+        }
+    }
+}
+
+test "V6 the two named primers have different tm" {
+    let out = run_file("x\tACGTACGTACGT\ny\tACGTAGGTACGT\n")
+    let lines = out.split("\n")
+    let a = lines[1].split("\t")
+    let b = lines[2].split("\t")
+    assert a[4] != b[4]
+}

@@ -1,0 +1,174 @@
+/// Reading input and refusing it, shared by all ten programs.
+namespace common
+
+/// The input is not valid.
+@derive(Eq, Show)
+pub struct Refuse { pub why: str }
+
+pub struct Record { pub id: str, pub seq: str }
+
+pub struct Read { pub seq: str, pub quality: Vec<u64> }
+
+pub struct Pair { pub name: str, pub letters: str }
+
+pub fn expect_arguments(args: Vec<str>, count: u64) fails { Refuse } {
+    if args.len() != count { fail Refuse { why: "expected $count arguments" } }
+}
+
+pub fn read_lines(path: str) -> Vec<str> needs { std.sys.Fs } fails { Refuse } {
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => { fail Refuse { why: "cannot read $path" } }
+        std.Malformed { .. } => { fail Refuse { why: "$path is not text" } }
+    }
+    let lines = text.replace("\r\n", "\n").split("\n")
+    if lines[lines.len() - 1] == "" { lines.truncate(lines.len() - 1) }
+    lines
+}
+
+pub fn whole(text: str, low: u64, high: u64) -> u64 fails { Refuse } {
+    if text == "" || !all_in(text, "0123456789") || text.len() > 18 {
+        fail Refuse { why: "not a whole number: $text" }
+    }
+    let value = std.num.parse_u64(text) ?? { fail Refuse { why: "not a whole number: $text" } }
+    if value < low || value > high { fail Refuse { why: "out of range: $text" } }
+    value
+}
+
+pub fn all_in(text: str, letters: str) -> bool {
+    for letter in std.bytes.of_str(text) {
+        if place_of(letters, letter).is_none() { return false }
+    }
+    true
+}
+
+/// Where a letter first is in `letters`.
+pub fn place_of(letters: str, letter: u8) -> Option<u64> {
+    for i in 0..letters.len() {
+        if letters.byte(i) == letter { return .Some(i) }
+    }
+    .None
+}
+
+fn first_word(text: str) -> str {
+    let end: u64 = 0
+    while end < text.len() && text.byte(end) != ' ' && text.byte(end) != '\t' { end += 1 }
+    text[0..end].clone()
+}
+
+pub fn read_fasta(path: str, letters: str) -> Vec<Record> needs { std.sys.Fs } fails { Refuse } {
+    let records: Vec<Record> = []
+    for line in read_lines(path)? {
+        if line == "" { continue }
+        if line.byte(0) == '>' {
+            records.push(Record { id: first_word(line[1..line.len()]), seq: "" })
+        } else if records.is_empty() {
+            fail Refuse { why: "text before the first record" }
+        } else {
+            let last = records.len() - 1
+            records[last].seq.push(std.text.ascii_upper_str(line))
+        }
+    }
+    if records.is_empty() { fail Refuse { why: "no records" } }
+    let seen = Set.new<str>()
+    for record in records {
+        if record.id == "" || record.seq == "" { fail Refuse { why: "a record with no id or no sequence" } }
+        if seen.contains(record.id) { fail Refuse { why: "repeated id: ${record.id}" } }
+        if !all_in(record.seq, letters) { fail Refuse { why: "bad letter in ${record.id}" } }
+        seen.insert(record.id.clone())
+    }
+    records
+}
+
+pub fn read_fastq(path: str) -> Vec<Read> needs { std.sys.Fs } fails { Refuse } {
+    let lines = read_lines(path)?
+    if !lines.is_empty() && lines[lines.len() - 1] == "" { lines.truncate(lines.len() - 1) }
+    if lines.is_empty() || lines.len() % 4 != 0 { fail Refuse { why: "no reads, or a read is cut short" } }
+    let reads: Vec<Read> = []
+    for index in 0..lines.len() / 4 {
+        let at = 4 * index
+        let name = lines[at].clone()
+        let seq = std.text.ascii_upper_str(lines[at + 1])
+        let plus = lines[at + 2].clone()
+        let quality = lines[at + 3].clone()
+        if !name.starts_with("@") || !plus.starts_with("+") {
+            fail Refuse { why: "a read must have @ and + lines" }
+        }
+        if seq == "" || seq.len() != quality.len() || !all_in(seq, "ACGTN") {
+            fail Refuse { why: "bad sequence in $name" }
+        }
+        let numbers: Vec<u64> = []
+        for letter in std.bytes.of_str(quality) {
+            if letter < '!' || letter > '~' { fail Refuse { why: "bad quality in $name" } }
+            numbers.push(letter.to_u64() - 33)
+        }
+        reads.push(Read { seq, quality: numbers })
+    }
+    reads
+}
+
+/// Lines of a name, a tab and some letters.
+pub fn read_pairs(path: str) -> Vec<Pair> needs { std.sys.Fs } fails { Refuse } {
+    let pairs: Vec<Pair> = []
+    let seen = Set.new<str>()
+    for line in read_lines(path)? {
+        if line == "" { continue }
+        let columns = line.split("\t")
+        if columns.len() != 2 || columns[0] == "" || seen.contains(columns[0]) {
+            fail Refuse { why: "bad line: $line" }
+        }
+        seen.insert(columns[0].clone())
+        pairs.push(Pair { name: columns[0].clone(), letters: std.text.ascii_upper_str(columns[1]) })
+    }
+    if pairs.is_empty() { fail Refuse { why: "nothing in the file" } }
+    pairs
+}
+
+pub fn count_of(text: str, letters: str) -> u64 {
+    let count: u64 = 0
+    for letter in std.bytes.of_str(text) {
+        if place_of(letters, letter).is_some() { count += 1 }
+    }
+    count
+}
+
+/// A number with this many decimals, and no minus sign on zero.
+pub fn fixed(value: f64, places: u64) -> str {
+    let text = std.text.fmt_f64_fixed_ties_even(value, places)
+    if text.starts_with("-") && all_in(text, "-0.") { return text[1..text.len()].clone() }
+    text
+}
+
+/// Handles the ambiguity codes too. Every letter must be one of them.
+pub fn reverse_complement(seq: str) -> str {
+    let letters = "ACGTRYSWKMBDHVN"
+    let partners = "TGCAYRSWMKVHDBN"
+    let result = ""
+    for i in 0..seq.len() {
+        let place = known_place(letters, seq.byte(seq.len() - 1 - i))
+        result.push(partners[place..place + 1])
+    }
+    result
+}
+
+/// Where a letter is in `letters`. It must be there.
+pub fn known_place(letters: str, letter: u8) -> u64 {
+    let .Some(place) = place_of(letters, letter) else { return assert false }
+    place
+}
+
+pub const STANDARD: str = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+
+/// The place of a codon in TTT, TTC, TTA, TTG, TCT, ... or `.None` if it has another letter.
+pub fn codon_number(codon: str) -> Option<u64> {
+    let number: u64 = 0
+    for letter in std.bytes.of_str(codon) {
+        let .Some(place) = place_of("TCAG", letter) else { return .None }
+        number = number * 4 + place
+    }
+    .Some(number)
+}
+
+pub fn translate_codon(codon: str) -> str {
+    let .Some(number) = codon_number(codon) else { return "X" }
+    STANDARD[number..number + 1].clone()
+}

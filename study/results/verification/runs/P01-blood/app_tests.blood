@@ -1,0 +1,219 @@
+namespace app_tests
+
+// ---------- small helpers ----------
+
+fn power(base: u64, exp: u64) -> u64 {
+    let out: u64 = 1
+    for _ in 0..exp { out *= base }
+    out
+}
+
+/// The list of `length` values picked from `values` by the digits of `code`.
+fn list_of(code: u64, length: u64, values: Vec<u64>) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let rest = code
+    for _ in 0..length {
+        out.push(values[rest % values.len()])
+        rest = rest / values.len()
+    }
+    out
+}
+
+/// The text of `length` letters from `alphabet`, picked by the digits of `code`.
+fn spell(alphabet: str, code: u64, length: u64) -> str {
+    let text = ""
+    let rest = code
+    for _ in 0..length {
+        let k = rest % alphabet.len()
+        text.push(alphabet[k..k + 1])
+        rest = rest / alphabet.len()
+    }
+    text
+}
+
+/// The value after `key` and a tab on the output line, or "MISSING".
+fn value_of(out: str, key: str) -> str {
+    for line in out.split("\n") {
+        let cols = line.split("\t")
+        if cols.len() == 2 && cols[0] == key { return cols[1].clone() }
+    }
+    "MISSING"
+}
+
+/// A count from the output. A value that is not a number gives the largest u64,
+/// so any comparison involving it fails.
+fn number_of(out: str, key: str) -> u64 {
+    std.num.parse_u64(value_of(out, key)) ?? 18446744073709551615
+}
+
+/// Phred numbers of a quality string (letter minus 33).
+fn numbers_of(quality: str) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for letter in std.bytes.of_str(quality) { out.push(letter.to_u64() - 33) }
+    out
+}
+
+fn fastq_of(seqs: Vec<str>, quals: Vec<str>) -> str {
+    let text = ""
+    for i in 0..seqs.len() {
+        text.push("@r$i\n${seqs[i]}\n+\n${quals[i]}\n")
+    }
+    text
+}
+
+/// Runs the whole program on a FASTQ text held in memory.
+fn output_for(text: str, quality: u64, length: u64) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/reads.fastq", text)?
+            app.answer(["/reads.fastq", "$quality", "$length"])?
+        } catch {
+            _ => "REFUSED"
+        }
+    }
+}
+
+/// The quality values the grid tests use. They include both sides of each boundary
+/// that matters (0, 19..21 around 20, 40..41 around the top of the read data, and 93).
+fn grid_quality() -> Vec<u64> { [0, 1, 19, 20, 21, 40, 41, 93] }
+
+fn grid_length() -> Vec<u64> { [1, 2, 3, 4] }
+
+/// True when the output for one read set obeys V4, V5 and V6 at every grid point.
+fn check_set(seqs: Vec<str>, quals: Vec<str>) -> bool {
+    let text = fastq_of(seqs, quals)
+    let qs = grid_quality()
+    let ls = grid_length()
+    let width = ls.len()
+    let outs: Vec<str> = []
+    for i in 0..qs.len() {
+        for j in 0..width {
+            outs.push(output_for(text, qs[i], ls[j]))
+        }
+    }
+    let ok = true
+    for i in 0..qs.len() {
+        for j in 0..width {
+            let out = outs[i * width + j].clone()
+            if out == "REFUSED" { return false }
+
+            // V4: quality 0 and length 1 keep every read and every base.
+            if qs[i] == 0 && ls[j] == 1 {
+                if number_of(out, "reads_kept") != number_of(out, "reads_in") { return false }
+                if number_of(out, "bases_kept") != number_of(out, "bases_in") { return false }
+            }
+
+            // V5: raising either threshold never raises the kept counts.
+            if i + 1 < qs.len() {
+                let up = outs[(i + 1) * width + j].clone()
+                if number_of(up, "reads_kept") > number_of(out, "reads_kept") { return false }
+                if number_of(up, "bases_kept") > number_of(out, "bases_kept") { return false }
+            }
+            if j + 1 < width {
+                let up = outs[i * width + j + 1].clone()
+                if number_of(up, "reads_kept") > number_of(out, "reads_kept") { return false }
+                if number_of(up, "bases_kept") > number_of(out, "bases_kept") { return false }
+            }
+
+            // V6: gc_percent is NA or 0 to 100, and 100.00 if every kept letter is G or C.
+            let gc = value_of(out, "gc_percent")
+            if gc != "NA" {
+                let parts = gc.split(".")
+                if parts.len() != 2 { return false }
+                let whole = std.num.parse_u64(parts[0]) ?? 18446744073709551615
+                if whole > 100 { return false }
+            }
+            let any_kept = false
+            let all_gc = true
+            for k in 0..seqs.len() {
+                let nums = numbers_of(quals[k])
+                let end = app.trimmed_length(nums, qs[i])
+                if end >= ls[j] {
+                    for letter in std.bytes.of_str(seqs[k][0..end]) {
+                        any_kept = true
+                        if letter != 'G' && letter != 'C' { all_gc = false }
+                    }
+                }
+            }
+            if any_kept && all_gc && gc != "100.00" { return false }
+        }
+    }
+    ok
+}
+
+// ---------- tests ----------
+
+/// The example in example/ gives the right output.
+test "example output" {
+    let text = "@read1\nACGTACGTAA\n+\nIIIIIIII#!\n@read2\nGGNCA\n+\nIIII#\n@read3\nTTGCAG\n+\nBCDEFG\n"
+    let want = "reads_in\t3\nreads_kept\t2\nbases_in\t21\nbases_kept\t14\nmean_quality\t38.07\ngc_percent\t50.00\n"
+    assert output_for(text, 20, 5) == want
+}
+
+/// V1 and V2: every list of up to 4 qualities, from a set of values, for every limit in a set.
+test "trimmed_length on every list up to 4 qualities" {
+    let values: Vec<u64> = [0, 1, 2, 3, 4, 92, 93]
+    let limits: Vec<u64> = [0, 1, 2, 3, 4, 5, 92, 93]
+    for length in 0..5 {
+        for code in 0..power(values.len(), length) {
+            let quality = list_of(code, length, values.clone())
+            for m in 0..limits.len() {
+                let limit = limits[m]
+                let end = app.trimmed_length(quality, limit)
+                // V1
+                assert end <= quality.len()
+                // V2: the last kept letter is at least the limit, unless nothing is kept.
+                if end > 0 { assert quality[end - 1] >= limit }
+                // V2: every letter removed is below the limit.
+                for i in end..quality.len() { assert quality[i] < limit }
+            }
+        }
+    }
+}
+
+/// V3: ratio is NA exactly when the bottom number is 0.
+test "ratio is NA exactly when bottom is 0" {
+    for top in 0..61 {
+        for bottom in 0..61 {
+            let text = app.ratio(top, bottom)
+            assert (text == "NA") == (bottom == 0)
+        }
+    }
+}
+
+/// V3 on large numbers, as random samples.
+test "ratio on large numbers" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let top = t.draw<u64>()
+        let bottom = t.draw<u64>()
+        (app.ratio(top, bottom) == "NA") == (bottom == 0)
+    }
+}
+
+/// V4, V5, V6: every single read with 1 or 2 letters, from ACGTN and six qualities.
+test "every single read up to 2 letters" {
+    for len in 1..3 {
+        for s in 0..power(5, len) {
+            for q in 0..power(6, len) {
+                let seqs: Vec<str> = [spell("ACGTN", s, len)]
+                let quals: Vec<str> = [spell("!456I~", q, len)]
+                assert check_set(seqs, quals)
+            }
+        }
+    }
+}
+
+/// V4, V5, V6: random sets of 1 to 4 reads, with lengths up to 6.
+test "random read sets" {
+    verify.property(seed: 494, trials: 150) { mut t =>
+        let count = 1 + t.pick(4)
+        let seqs: Vec<str> = []
+        let quals: Vec<str> = []
+        for _ in 0..count {
+            let len = 1 + t.pick(6)
+            seqs.push(spell("ACGTN", t.pick(15625), len))
+            quals.push(spell("!456I~", t.pick(46656), len))
+        }
+        check_set(seqs, quals)
+    }
+}

@@ -1,0 +1,15 @@
+C1	samples	the example in example/ gives the expected six lines (exact text, app_tests.blood)
+C2	samples	CRLF line endings, and a last line with no line ending, give the same output as the example
+C3	bounded	trimmed_length matches a reference rule for every quality list of length 0 to 5 over values 0 to 3, thresholds 0 to 4 (exhaustive loops)
+C4	bounded	whole() accepts or refuses every string of up to 3 characters from 0 9 a - space, for two ranges, as the reference says (exhaustive loops)
+C5	bounded	answer() matches a reference report for every one-read file of length 1 or 2, letters ACGTN and qualities ! # I ~, 12 settings of MIN_QUALITY and MIN_LENGTH
+C6	bounded	answer() matches a reference report for every one-read file of length 3, same letters, with MIN_QUALITY 40 and MIN_LENGTH 2 only
+C7	samples	trimming stops at the first letter that passes and never trims the start (hand-picked reads)
+C8	samples	reads shorter than MIN_LENGTH after trimming are dropped, a read of exactly MIN_LENGTH is kept
+C9	samples	N is left out of the gc and mean denominators; all-G/C gives 100.00, mixed with N gives 50.00
+C10	samples	mean_quality and gc_percent print NA when nothing is kept
+C11	samples	lower case letters and a trailing blank line are accepted
+C12	samples	wrong argument count, MIN_QUALITY outside 0 to 93 or not a whole number, MIN_LENGTH below 1, and a missing file are refused with no stdout
+C13	samples	11 malformed FASTQ files (empty, short record, length mismatch, bad letter, space in quality, missing @ or +, blank line inside a record, cut-short last record) are refused
+C14	samples	a quality character above ~ (DEL, 127) is refused
+C15	samples	300 random files of 0 to 3 reads with random settings (seed 494) match the reference report, including refusal of empty files

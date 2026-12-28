@@ -1,0 +1,54 @@
+namespace app
+
+test "example trims, filters and summarises" {
+    let s = tally("@read1\nACGTACGTAA\n+\nIIIIIIII#!\n@read2\nGGNCA\n+\nIIII#\n@read3\nTTGCAG\n+\nBCDEFG\n", 20, 5)?
+    assert s.reads_in == 3
+    assert s.reads_kept == 2
+    assert s.bases_in == 21
+    assert s.bases_kept == 14
+    assert render(s) == "reads_in\t3\nreads_kept\t2\nbases_in\t21\nbases_kept\t14\nmean_quality\t38.07\ngc_percent\t50.00\n"
+}
+
+test "crlf and missing final newline are accepted" {
+    let s = tally("@r1\r\nACGT\r\n+\r\nIIII", 0, 1)?
+    assert s.reads_kept == 1
+    assert s.bases_kept == 4
+}
+
+test "all N gives NA for gc and keeps mean" {
+    let s = tally("@r1\nNNNN\n+\nIIII\n", 0, 1)?
+    assert render(s) == "reads_in\t1\nreads_kept\t1\nbases_in\t4\nbases_kept\t4\nmean_quality\t40.00\ngc_percent\tNA\n"
+}
+
+test "nothing kept gives NA" {
+    let s = tally("@r1\nACGT\n+\n!!!!\n", 5, 1)?
+    assert render(s) == "reads_in\t1\nreads_kept\t0\nbases_in\t4\nbases_kept\t0\nmean_quality\tNA\ngc_percent\tNA\n"
+}
+
+test "refuses cut short record" {
+    let r = try tally("@r1\nACGT\n+\nIIII\n@r2\nAC\n", 0, 1)
+    assert r.is_err()
+}
+
+test "refuses empty input" {
+    let r = try tally("", 0, 1)
+    assert r.is_err()
+}
+
+test "refuses bad letter and bad quality" {
+    assert (try tally("@r1\nACGX\n+\nIIII\n", 0, 1)).is_err()
+    assert (try tally("@r1\nACGT\n+\nII I\n", 0, 1)).is_err()
+}
+
+test "refuses blank line in the middle" {
+    assert (try tally("@r1\nACGT\n+\nIIII\n\n@r2\nAC\n+\nII\n", 0, 1)).is_err()
+}
+
+test "parse_whole accepts digits only" {
+    assert parse_whole("93") == .Some(93)
+    assert parse_whole("0") == .Some(0)
+    assert parse_whole("").is_none()
+    assert parse_whole("+3").is_none()
+    assert parse_whole("-1").is_none()
+    assert parse_whole("2.5").is_none()
+}

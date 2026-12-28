@@ -1,0 +1,6 @@
+V1	bounded	every single record of 3 or 6 letters over ACGTN, and every ordered pair of 3-letter records; count sum vs N-free codon count
+V2	bounded	every 3-letter record over ACGTN, tables 1, 2, 11; header and the 64 codons in order
+V3	bounded	same inputs as V1 (table 1), plus 3-letter records under table 2; per-amino fraction sums within 0.001, NA only at zero count
+V4	bounded	every ordered pair of 3-letter records with the two records swapped; every 6-letter record with its sequence split into two lines at the codon boundary
+V5	bounded	every 3-letter record over ACGTN; amino column of tables 1, 11, 2 compared with the NCBI strings for all 64 codons; difference set must be AGA AGG ATA TGA
+V6	samples	300 random count vectors (seed 494), both tables, amino_total summed over the amino letters vs total count

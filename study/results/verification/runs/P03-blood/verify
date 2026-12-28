@@ -1,0 +1,15 @@
+#!/bin/sh
+# Checks properties V1 to V6 (PROPERTIES.md) on the source as it is now.
+# 1. The code type-checks. 2. The property tests in app_tests.blood pass (exhaustive
+#    checks up to stated sizes, see CLAIMS.tsv). 3. The example run matches expected.txt,
+#    and a missing file is refused with nothing on stdout.
+cd "$(dirname "$0")" || exit 1
+export BLOOD_NO_VERDICT_CACHE=1
+./blood check || exit 1
+./blood test || exit 1
+got=$(./blood run -- example/primers.tsv 2>/dev/null) || exit 1
+[ "$got" = "$(cat example/expected.txt)" ] || { echo "example output differs" >&2; exit 1; }
+out=$(./blood run -- no_such_file.tsv 2>/dev/null) && exit 1
+[ -z "$out" ] || { echo "refusal printed to stdout" >&2; exit 1; }
+echo "all checks passed"
+exit 0

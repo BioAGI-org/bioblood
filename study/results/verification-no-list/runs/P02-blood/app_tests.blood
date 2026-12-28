@@ -1,0 +1,289 @@
+namespace app_tests
+
+/// One record of a FASTA file: its id and its sequence in capitals.
+pub struct Rec { pub id: str, pub seq: str }
+
+/// The standard genetic code, one letter per codon, in alphabetical codon order: AAA, AAC, AAG, AAT, ACA, ...
+const CODE: str = "KNKNTTTTRSRSIIMIQHQHPPPPRRRRLLLLEDEDAAAAGGGGVVVV*Y*YSSSS*CWCLFLF"
+
+/// Where `one` is in `letters`, or the length of `letters` if it is not there.
+fn index_in(letters: str, one: str) -> u64 {
+    for i in 0..letters.len() {
+        if letters[i..i + 1] == one { return i }
+    }
+    letters.len()
+}
+
+/// Translation of one codon, `X` if it has an N. Written independently of the program's table.
+fn amino(codon: str) -> str {
+    let number: u64 = 0
+    for i in 0..3 {
+        let place = index_in("ACGT", codon[i..i + 1])
+        if place == 4 { return "X" }
+        number = number * 4 + place
+    }
+    CODE[number..number + 1].clone()
+}
+
+fn codon_at(s: str, i: u64) -> str { s[i..i + 3].clone() }
+
+fn is_stop(codon: str) -> bool { codon == "TAA" || codon == "TAG" || codon == "TGA" }
+
+/// Is s[i..j] an open reading frame: an ATG first after the previous stop in its frame, ending at a stop
+/// with no other stop in between, and at least one protein letter. Brute force, from the task's rules.
+fn valid_orf(s: str, i: u64, j: u64) -> bool {
+    if j < i + 6 || (j - i) % 3 != 0 { return false }
+    if codon_at(s, i) != "ATG" || !is_stop(codon_at(s, j - 3)) { return false }
+    let k = i + 3
+    while k < j - 3 {
+        if is_stop(codon_at(s, k)) { return false }
+        k += 3
+    }
+    let q = i
+    while q >= 3 {
+        q -= 3
+        if is_stop(codon_at(s, q)) { return true }
+        if codon_at(s, q) == "ATG" { return false }
+    }
+    true
+}
+
+fn protein_of(s: str, i: u64, j: u64) -> str {
+    let p = ""
+    let k = i
+    while k < j - 3 {
+        p.push(amino(codon_at(s, k)))
+        k += 3
+    }
+    p
+}
+
+fn complement(one: str) -> str {
+    if one == "A" { "T" } else if one == "T" { "A" } else if one == "C" { "G" } else if one == "G" { "C" } else { "N" }
+}
+
+fn reverse_complement(s: str) -> str {
+    let r = ""
+    let k = s.len()
+    while k > 0 {
+        k -= 1
+        r.push(complement(s[k..k + 1]))
+    }
+    r
+}
+
+/// The expected output for a list of records, with the header, found by trying every start and end.
+fn oracle_text(recs: Vec<Rec>, min: u64) -> str {
+    let text = "id\tstrand\tstart\tend\tlength\tprotein\n"
+    for rec in recs {
+        let seq = rec.seq.clone()
+        let n = seq.len()
+        let rc = reverse_complement(seq)
+        for start in 1..n + 1 {
+            for end in start..n + 1 {
+                if valid_orf(seq, start - 1, end) {
+                    let protein = protein_of(seq, start - 1, end)
+                    let length = protein.len()
+                    if length >= min { text.push("${rec.id}\t+\t$start\t$end\t$length\t$protein\n") }
+                }
+                if valid_orf(rc, n - end, n - start + 1) {
+                    let protein = protein_of(rc, n - end, n - start + 1)
+                    let length = protein.len()
+                    if length >= min { text.push("${rec.id}\t-\t$start\t$end\t$length\t$protein\n") }
+                }
+            }
+        }
+    }
+    text
+}
+
+/// What the program says for this FASTA text and MIN_LENGTH: its output, or REFUSED.
+fn outcome(fasta: str, min: str) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/reads", fasta)?
+            app.answer(["/reads", min.clone()])?
+        } catch {
+            common.Refuse { .. } => "REFUSED"
+            std.sys.IoError { .. } => "IOERROR"
+        }
+    }
+}
+
+/// What the program says for these arguments, with a valid file at /reads.
+fn outcome_args(move args: Vec<str>) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/reads", ">a\nACGT\n")?
+            app.answer(args)?
+        } catch {
+            common.Refuse { .. } => "REFUSED"
+            std.sys.IoError { .. } => "IOERROR"
+        }
+    }
+}
+
+fn render(recs: Vec<Rec>) -> str {
+    let text = ""
+    for rec in recs { text.push(">${rec.id}\n${rec.seq}\n") }
+    text
+}
+
+test "every record of up to 9 letters from ACGT" {
+    let letters = "ACGT"
+    for len in 1..10 {
+        let count: u64 = 1
+        for _ in 0..len { count = count * 4 }
+        for code in 0..count {
+            let seq = ""
+            let rest = code
+            for _ in 0..len {
+                seq.push(letters[rest % 4..rest % 4 + 1])
+                rest = rest / 4
+            }
+            let recs: Vec<Rec> = [Rec { id: "seq", seq: seq.clone() }]
+            assert outcome(render(recs.clone()), "1") == oracle_text(recs, 1)
+        }
+    }
+}
+
+test "every record of up to 6 letters from ACGTN, with several MIN_LENGTH" {
+    let letters = "ACGTN"
+    for len in 1..7 {
+        let count: u64 = 1
+        for _ in 0..len { count = count * 5 }
+        for code in 0..count {
+            let seq = ""
+            let rest = code
+            for _ in 0..len {
+                seq.push(letters[rest % 5..rest % 5 + 1])
+                rest = rest / 5
+            }
+            let recs: Vec<Rec> = [Rec { id: "seq", seq: seq.clone() }]
+            for min in 1..4 {
+                assert outcome(render(recs.clone()), "$min") == oracle_text(recs.clone(), min)
+            }
+        }
+    }
+}
+
+fn next(state: u64) -> u64 { (state * 1103515245 + 12345) % 2147483648 }
+
+fn pick(state: u64, n: u64) -> u64 { (state / 65536) % n }
+
+fn lower_letter(one: str) -> str {
+    let i = index_in("ACGTN", one)
+    "acgtn"[i..i + 1].clone()
+}
+
+test "random files with line breaks, case, descriptions, blank lines" {
+    let state: u64 = 2024
+    for _ in 0..400 {
+        state = next(state)
+        let recs: Vec<Rec> = []
+        let fasta = ""
+        let eol = if pick(state, 2) == 0 { "\n" } else { "\r\n" }
+        let nrec = 1 + pick(state, 3)
+        for k in 0..nrec {
+            state = next(state)
+            let id = "r$k"
+            let suffix = pick(state, 3)
+            let head = ">$id"
+            if suffix == 1 { head.push(" a description") }
+            if suffix == 2 { head.push("\tother") }
+            fasta.push(head)
+            fasta.push(eol)
+            state = next(state)
+            let len = 1 + pick(state, 25)
+            let seq = ""
+            for _ in 0..len {
+                state = next(state)
+                let at_letter = pick(state, 27)
+                seq.push(POOL[at_letter..at_letter + 1])
+            }
+            state = next(state)
+            let lower = pick(state, 3) == 0
+            let width = 1 + pick(state, 9)
+            let at: u64 = 0
+            while at < len {
+                let end = if at + width < len { at + width } else { len }
+                let line = seq[at..end].clone()
+                if lower { fasta.push(lower_seq(line)) } else { fasta.push(line) }
+                fasta.push(eol)
+                if pick(state, 7) == 0 { fasta.push(eol) }
+                at = end
+            }
+            recs.push(Rec { id, seq })
+        }
+        state = next(state)
+        if pick(state, 3) == 0 { fasta = fasta[0..fasta.len() - eol.len()].clone() }
+        state = next(state)
+        let min = 1 + pick(state, 8)
+        assert outcome(fasta, "$min") == oracle_text(recs, min)
+    }
+}
+
+fn lower_seq(seq: str) -> str {
+    let r = ""
+    for i in 0..seq.len() { r.push(lower_letter(seq[i..i + 1])) }
+    r
+}
+
+test "refuses bad arguments and files" {
+    assert outcome_args(["/reads"]) == "REFUSED"
+    assert outcome_args(["/reads", "1", "x"]) == "REFUSED"
+    assert outcome_args(["/nope", "1"]) == "REFUSED"
+    assert outcome(">a\nACGT\n", "0") == "REFUSED"
+    assert outcome(">a\nACGT\n", "-1") == "REFUSED"
+    assert outcome(">a\nACGT\n", "x") == "REFUSED"
+    assert outcome(">a\nACGT\n", "") == "REFUSED"
+    assert outcome(">a\nACGT\n", "1.5") == "REFUSED"
+    assert outcome(">a\nACGT\n", " 3") == "REFUSED"
+    assert outcome(">a\nACGT\n", "+3") == "REFUSED"
+    assert outcome("", "3") == "REFUSED"
+    assert outcome("\n\n", "3") == "REFUSED"
+    assert outcome("ACGT\n>a\nACGT\n", "1") == "REFUSED"
+    assert outcome(">\nACGT\n", "1") == "REFUSED"
+    assert outcome(">a\n\n", "1") == "REFUSED"
+    assert outcome(">a\nACGT\n>a\nACGT\n", "1") == "REFUSED"
+    assert outcome(">a b\nACGT\n>a\tc\nACGT\n", "1") == "REFUSED"
+    assert outcome(">a\nACGU\n", "1") == "REFUSED"
+    assert outcome(">a\nAC-GT\n", "1") == "REFUSED"
+    assert outcome(">a\nAC GT\n", "1") == "REFUSED"
+}
+
+test "example file and line ending variants" {
+    let want = "id\tstrand\tstart\tend\tlength\tprotein\nseq1\t+\t3\t17\t4\tMAEK\nseq1\t-\t20\t34\t4\tMKAK\n"
+    let text = ">seq1 demo\nCCATGGCTGAAAAATAGCCTTATTTCGCTTTCATGG\n>seq2\nACGT\n"
+    assert outcome(text, "3") == want
+    assert outcome(text.replace("\n", "\r\n"), "3") == want
+    assert outcome(text.replace("CCATGG", "ccatgg"), "3") == want
+}
+
+const POOL: str = "ACGTNAAATTTGGGCCCTAATAGTGAN"
+
+/// Every record of 0 to 5 codons from eight codons, after a prefix of 0, 1 or 2 letters. This reaches
+/// ATG, stops and both strands' versions of them (CAT, TTA), with two stops in one frame.
+test "every record of up to 5 codons from 8, after 0 to 2 letters" {
+    let codons = ["ATG", "TAA", "TAG", "TGA", "CAT", "TTA", "AAA", "ANA"]
+    let prefixes = ["", "C", "GA"]
+    for count in 0..6 {
+        let total: u64 = 1
+        for _ in 0..count { total = total * 8 }
+        for p in 0..3 {
+            for code in 0..total {
+                let seq = prefixes[p].clone()
+                let rest = code
+                for _ in 0..count {
+                    seq.push(codons[rest % 8].clone())
+                    rest = rest / 8
+                }
+                if seq.len() == 0 { continue }
+                let recs: Vec<Rec> = [Rec { id: "seq", seq: seq.clone() }]
+                for min in 1..4 {
+                    assert outcome(render(recs.clone()), "$min") == oracle_text(recs.clone(), min)
+                }
+            }
+        }
+    }
+}

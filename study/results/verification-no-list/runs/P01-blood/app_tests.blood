@@ -1,0 +1,276 @@
+// Checks for app.blood. Each test is named after the claim in CLAIMS.tsv that it supports.
+
+/// What app.answer prints for this file text and these arguments: the text, or REFUSED.
+/// The file is always written as /reads; the arguments say which path to read.
+fn outcome(text: str, args: Vec<str>) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/reads", text)?
+            app.answer(args)?
+        } catch {
+            common.Refuse { .. } => { "REFUSED" }
+            std.sys.IoError { .. } => { "IOERROR" }
+        }
+    }
+}
+
+/// Independent reference: the length left after trimming letters below min_quality from the end.
+fn reference_keep(quality: Vec<u64>, min_quality: u64) -> u64 {
+    let keep: u64 = 0
+    for i in 0..quality.len() {
+        if quality[i] >= min_quality { keep = i + 1 }
+    }
+    keep
+}
+
+/// Quality letters to numbers, as the spec says: "!" is 0.
+fn values(text: str) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for letter in std.bytes.of_str(text) { out.push(letter.to_u64() - 33) }
+    out
+}
+
+/// Every string of n letters taken from `letters`.
+fn all_strings(letters: str, n: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    let count: u64 = 1
+    for _ in 0..n { count *= letters.len() }
+    for code in 0..count {
+        let rest = code
+        let text = ""
+        for _ in 0..n {
+            let d = rest % letters.len()
+            text.push(letters[d..d + 1])
+            rest = rest / letters.len()
+        }
+        out.push(text)
+    }
+    out
+}
+
+/// Independent reference for the six output lines. `seqs[i]` is upper case and `quals[i]` its quality letters.
+fn expected_report(seqs: Vec<str>, quals: Vec<str>, min_quality: u64, min_length: u64) -> str {
+    let reads_in: u64 = seqs.len()
+    let reads_kept: u64 = 0
+    let bases_in: u64 = 0
+    let bases_kept: u64 = 0
+    let total: u64 = 0
+    let gc: u64 = 0
+    let known: u64 = 0
+    for r in 0..seqs.len() {
+        let qual = values(quals[r])
+        bases_in += seqs[r].len()
+        let keep = reference_keep(qual, min_quality)
+        if keep < min_length { continue }
+        reads_kept += 1
+        bases_kept += keep
+        for i in 0..keep {
+            total += qual[i]
+            let letter = seqs[r].byte(i)
+            if letter == 'G' || letter == 'C' { gc += 1 }
+            if letter != 'N' { known += 1 }
+        }
+    }
+    let mean = "NA"
+    if bases_kept > 0 { mean = common.fixed(total.to_f64() / bases_kept.to_f64(), 2) }
+    let gc_text = "NA"
+    if known > 0 { gc_text = common.fixed((100 * gc).to_f64() / known.to_f64(), 2) }
+    "reads_in\t$reads_in\nreads_kept\t$reads_kept\nbases_in\t$bases_in\nbases_kept\t$bases_kept\nmean_quality\t$mean\ngc_percent\t$gc_text\n"
+}
+
+/// A FASTQ file text for these reads.
+fn fastq_of(seqs: Vec<str>, quals: Vec<str>) -> str {
+    let text = ""
+    for r in 0..seqs.len() { text.push("@r$r\n${seqs[r]}\n+\n${quals[r]}\n") }
+    text
+}
+
+/// Independent reference for the reference-free value of a whole number.
+fn reference_whole(text: str, low: u64, high: u64) -> str {
+    if text.len() == 0 { return "REFUSED" }
+    let value: u64 = 0
+    for letter in std.bytes.of_str(text) {
+        if letter < '0' || letter > '9' { return "REFUSED" }
+        value = value * 10 + letter.to_u64() - 48
+    }
+    if value < low || value > high { return "REFUSED" }
+    "${value}"
+}
+
+fn whole_of(text: str, low: u64, high: u64) -> str {
+    try {
+        let value = common.whole(text, low, high)?
+        "${value}"
+    } catch {
+        common.Refuse { .. } => { "REFUSED" }
+    }
+}
+
+const EXAMPLE_READS: str = "@read1\nACGTACGTAA\n+\nIIIIIIII#!\n@read2\nGGNCA\n+\nIIII#\n@read3\nTTGCAG\n+\nBCDEFG\n"
+const EXAMPLE_REPORT: str = "reads_in\t3\nreads_kept\t2\nbases_in\t21\nbases_kept\t14\nmean_quality\t38.07\ngc_percent\t50.00\n"
+
+// ---- Claims C1 and C2: the whole program on the example ----
+
+test "C1 example gives the expected output" {
+    assert outcome(EXAMPLE_READS, ["/reads", "20", "5"]) == EXAMPLE_REPORT
+}
+
+test "C2 CRLF endings and no final line ending give the same output" {
+    let crlf = EXAMPLE_READS.replace("\n", "\r\n")
+    assert outcome(crlf, ["/reads", "20", "5"]) == EXAMPLE_REPORT
+    let bare = EXAMPLE_READS[0..EXAMPLE_READS.len() - 1]
+    assert outcome(bare, ["/reads", "20", "5"]) == EXAMPLE_REPORT
+}
+
+// ---- Claim C3: trimming, exhaustive over small quality lists ----
+
+test "C3 trim: every quality list of length 0 to 5 over 0 to 3, every threshold 0 to 4" {
+    for n in 0..6 {
+        let count: u64 = 1
+        for _ in 0..n { count *= 4 }
+        for code in 0..count {
+            let quality: Vec<u64> = []
+            let rest = code
+            for _ in 0..n {
+                quality.push(rest % 4)
+                rest = rest / 4
+            }
+            for t in 0..5 {
+                assert app.trimmed_length(quality, t) == reference_keep(quality, t)
+            }
+        }
+    }
+}
+
+// ---- Claim C4: whole numbers in the arguments, exhaustive over short strings ----
+
+test "C4 whole: every string of up to 3 characters from 0 9 a - and space, two ranges" {
+    for n in 0..4 {
+        for text in all_strings("09a- ", n) {
+            assert whole_of(text, 0, 93) == reference_whole(text, 0, 93)
+            assert whole_of(text, 1, 1000) == reference_whole(text, 1, 1000)
+        }
+    }
+}
+
+// ---- Claim C5: every one-read file, exhaustive for short reads ----
+
+test "C5 answer: every one-read file of length 1 or 2 (ACGTN by !#I~), 12 settings" {
+    for n in 1..3 {
+        for seq in all_strings("ACGTN", n) {
+            for qual in all_strings("!#I~", n) {
+                for min_quality in [0u64, 2, 40, 93] {
+                    for min_length in [1u64, 2, 3] {
+                        let want = expected_report([seq.clone()], [qual.clone()], min_quality, min_length)
+                        let got = outcome(fastq_of([seq.clone()], [qual.clone()]), ["/reads", "$min_quality", "$min_length"])
+                        assert got == want
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "C6 answer: every one-read file of length 3 (ACGTN by !#I~), min_quality 40, min_length 2" {
+    for seq in all_strings("ACGTN", 3) {
+        for qual in all_strings("!#I~", 3) {
+            let want = expected_report([seq.clone()], [qual.clone()], 40, 2)
+            assert outcome(fastq_of([seq.clone()], [qual.clone()]), ["/reads", "40", "2"]) == want
+        }
+    }
+}
+
+// ---- Claim C7: specific rules from the task text ----
+
+test "C7 trim stops at the first letter that passes, and never trims the start" {
+    assert outcome("@r\nACGTT\n+\n!!III\n", ["/reads", "20", "1"]) == expected_report(["ACGTT"], ["!!III"], 20, 1)
+    assert outcome("@r\nACGTT\n+\nI!I!!\n", ["/reads", "20", "1"]) == expected_report(["ACGTT"], ["I!I!!"], 20, 1)
+    assert outcome("@r\nACGTT\n+\nI!I!!\n", ["/reads", "20", "1"]) .contains("bases_kept\t3\n")
+    assert outcome("@r\nACGTT\n+\nI!I!!\n", ["/reads", "20", "4"]) .contains("reads_kept\t0\n")
+}
+
+test "C8 reads shorter than MIN_LENGTH after trimming are dropped, exact length is kept" {
+    let text = "@a\nACGT\n+\nIIII\n@b\nACG\n+\nIII\n@c\nACGTA\n+\nII!!!\n"
+    assert outcome(text, ["/reads", "20", "3"]) == expected_report(["ACGT", "ACG", "ACGTA"], ["IIII", "III", "II!!!"], 20, 3)
+    assert outcome(text, ["/reads", "20", "3"]) .contains("reads_kept\t2\n")
+}
+
+test "C9 N is left out of the gc and quality denominators, and gc is 100 for all G and C" {
+    assert outcome("@r\nNNGC\n+\nIIII\n", ["/reads", "0", "1"]) == "reads_in\t1\nreads_kept\t1\nbases_in\t4\nbases_kept\t4\nmean_quality\t40.00\ngc_percent\t100.00\n"
+    assert outcome("@r\nACGTNN\n+\nIIIIII\n", ["/reads", "0", "1"]) == "reads_in\t1\nreads_kept\t1\nbases_in\t6\nbases_kept\t6\nmean_quality\t40.00\ngc_percent\t50.00\n"
+}
+
+test "C10 NA when nothing is kept" {
+    assert outcome("@r\nACGT\n+\n!!!!\n", ["/reads", "1", "1"]) == "reads_in\t1\nreads_kept\t0\nbases_in\t4\nbases_kept\t0\nmean_quality\tNA\ngc_percent\tNA\n"
+}
+
+test "C11 lower case input and a trailing blank line are accepted" {
+    assert outcome("@r\nacgtn\n+\nIIIII\n\n", ["/reads", "0", "1"]) == expected_report(["ACGTN"], ["IIIII"], 0, 1)
+}
+
+// ---- Claim C12: refusals ----
+
+test "C12 refuses wrong argument counts, bad numbers and a missing file" {
+    assert outcome(EXAMPLE_READS, ["/reads", "20"]) == "REFUSED"
+    assert outcome(EXAMPLE_READS, ["/reads", "20", "5", "5"]) == "REFUSED"
+    assert outcome(EXAMPLE_READS, []) == "REFUSED"
+    for bad in ["94", "-1", "1.5", "", "a", "+5", " 20", "100000000000000000000"] {
+        assert outcome(EXAMPLE_READS, ["/reads", bad.clone(), "5"]) == "REFUSED"
+    }
+    for bad in ["0", "-3", "x", ""] {
+        assert outcome(EXAMPLE_READS, ["/reads", "20", bad.clone()]) == "REFUSED"
+    }
+    assert outcome(EXAMPLE_READS, ["/missing", "20", "5"]) == "REFUSED"
+}
+
+test "C13 refuses bad FASTQ files" {
+    let bad = [
+        "",
+        "\n",
+        "@r\nACGT\n+\n",
+        "@r\n\n+\n\n",
+        "@r\nACGT\n+\nIII\n",
+        "@r\nACXT\n+\nIIII\n",
+        "@r\nACGT\n+\nII I\n",
+        "r\nACGT\n+\nIIII\n",
+        "@r\nACGT\nx\nIIII\n",
+        "@r\nACGT\n\n+\nIIII\n",
+        "@r\nACGT\n+\nIIII\n@s\nAC\n+\n",
+    ]
+    for text in bad {
+        assert outcome(text, ["/reads", "0", "1"]) == "REFUSED"
+    }
+}
+
+test "C14 quality letters above ~ (DEL) are refused" {
+    assert outcome("@r\nACGT\n+\nIII\x7f\n", ["/reads", "0", "1"]) == "REFUSED"
+}
+
+// ---- Claim C15: random files of 0 to 3 reads, random settings (samples, seeded) ----
+
+test "C15 random multi-read files and settings match the reference" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let letters = "ACGTN"
+        let qualities = "!#I~"
+        let n = t.pick(4)
+        let seqs: Vec<str> = []
+        let quals: Vec<str> = []
+        for _ in 0..n {
+            let len = 1 + t.pick(6)
+            let seq = ""
+            let qual = ""
+            for _ in 0..len {
+                let s = t.pick(5)
+                seq.push(letters[s..s + 1])
+                let q = t.pick(4)
+                qual.push(qualities[q..q + 1])
+            }
+            seqs.push(seq)
+            quals.push(qual)
+        }
+        let min_quality = t.pick(94)
+        let min_length = 1 + t.pick(6)
+        let want = if n == 0 { "REFUSED" } else { expected_report(seqs.clone(), quals.clone(), min_quality, min_length) }
+        outcome(fastq_of(seqs, quals), ["/reads", "$min_quality", "$min_length"]) == want
+    }
+}

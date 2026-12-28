@@ -1,0 +1,44 @@
+#!/bin/sh
+# Runs every check. Exits 0 only if all of them pass.
+cd "$(dirname "$0")" || exit 1
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+fails=0
+fail() { echo "FAIL: $1" >&2; fails=$((fails + 1)); }
+
+# 1. Type check of app.blood and common.blood.
+./blood check > "$tmp/check.log" 2>&1 || { cat "$tmp/check.log" >&2; fail "blood check"; }
+
+# 2. Tests in app_tests.blood: exhaustive comparisons with a brute-force oracle, random files, refusals.
+./blood test > "$tmp/test.log" 2>&1 || { cat "$tmp/test.log" >&2; fail "blood test"; }
+grep -q 'failed=0 skipped=0 refused=0' "$tmp/test.log" || { cat "$tmp/test.log" >&2; fail "blood test counts"; }
+
+# 3. The built program, run from the command line.
+./blood build -o "$tmp/app" > "$tmp/build.log" 2>&1 || { cat "$tmp/build.log" >&2; fail "blood build"; }
+[ -x "$tmp/app" ] || fail "no program built"
+
+"$tmp/app" example/genome.fasta 3 > "$tmp/out" 2> "$tmp/err"
+[ $? -eq 0 ] && cmp -s "$tmp/out" example/expected.txt || fail "example output differs"
+
+printf '>seq1 demo\r\nCCATGGCTGAAAAATAGCCTTATTTCGCTTTCATGG\r\n>seq2\r\nACGT' > "$tmp/crlf.fasta"
+"$tmp/app" "$tmp/crlf.fasta" 3 > "$tmp/out" 2> "$tmp/err"
+[ $? -eq 0 ] && cmp -s "$tmp/out" example/expected.txt || fail "CRLF input with no final newline"
+
+printf '>a\nACGX\n' > "$tmp/bad.fasta"
+refuses() { # the program must refuse: non-zero exit, a refused message, nothing on stdout
+    "$tmp/app" "$@" > "$tmp/out" 2> "$tmp/err"
+    code=$?
+    if [ $code -eq 0 ] || [ -s "$tmp/out" ] || ! grep -q '^refused' "$tmp/err"; then
+        fail "should refuse: $*"
+    fi
+}
+refuses example/genome.fasta 0
+refuses example/genome.fasta x
+refuses example/genome.fasta
+refuses example/genome.fasta 3 extra
+refuses no_such_file.fasta 3
+refuses "$tmp/bad.fasta" 3
+
+if [ $fails -eq 0 ]; then echo "all checks passed"; exit 0; fi
+echo "$fails check(s) failed" >&2
+exit 1

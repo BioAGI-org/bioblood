@@ -1,0 +1,3 @@
+codon	reference	sample	change	effect
+2	GCT	GCA	A2A	synonymous
+3	CGT	CAT	R3H	missense

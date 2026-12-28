@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+rm -rf __pycache__ .hypothesis
+status=0
+
+echo "== types (mypy --strict)"
+./python -m mypy --strict --cache-dir=/dev/null app.py common.py rules.py || status=1
+
+echo "== rules (crosshair: every 2-letter ACGT pair)"
+out=$(./python -m crosshair check --analysis_kind=icontract --report_all --per_condition_timeout=10 rules.py 2>&1)
+echo "$out"
+confirmed=$(printf '%s\n' "$out" | grep -c "Confirmed over all paths")
+if [ "$confirmed" -ne 2 ] || printf '%s\n' "$out" | grep -q -e "Not confirmed" -e "rror" -e "ounterexample"; then
+    echo "crosshair: rules not all confirmed" >&2
+    status=1
+fi
+
+echo "== tests (pytest)"
+./python -m pytest -q -p no:cacheprovider test_primers.py || status=1
+
+rm -rf __pycache__ .hypothesis
+exit $status

@@ -1,0 +1,239 @@
+// Checks for app.blood. The reference below is written again from TASK.md,
+// without looking at app.blood, so that a wrong line in app.blood shows up as a difference.
+
+/// The letters of `alphabet` spelled out in base `alphabet.len()`: `len` letters, number `n`.
+fn spell(alphabet: str, n: u64, len: u64) -> str {
+    let text = ""
+    let rest = n
+    for _ in 0..len {
+        let digit = rest % alphabet.len()
+        text.push(alphabet[digit..digit + 1])
+        rest = rest / alphabet.len()
+    }
+    text
+}
+
+fn power(base: u64, exponent: u64) -> u64 {
+    let total: u64 = 1
+    for _ in 0..exponent { total = total * base }
+    total
+}
+
+/// Every read of 1 to `longest` letters from ACGTN.
+fn all_reads(longest: u64) -> Vec<str> {
+    let reads: Vec<str> = []
+    for len in 1..longest + 1 {
+        for n in 0..power(5, len) { reads.push(spell("ACGTN", n, len)) }
+    }
+    reads
+}
+
+fn fastq_text(reads: Vec<str>) -> str {
+    let text = ""
+    for i in 0..reads.len() {
+        let seq = reads[i].clone()
+        let quality = ""
+        for _ in 0..seq.len() { quality.push("I") }
+        text.push("@r${i}\n${seq}\n+\n${quality}\n")
+    }
+    text
+}
+
+/// What TASK.md says the output is, for upper case letters.
+fn reference(names: Vec<str>, barcodes: Vec<str>, reads: Vec<str>, most: u64) -> str {
+    let size = barcodes[0].len()
+    let n = names.len()
+    let reads_by: Vec<u64> = []
+    let bases_by: Vec<u64> = []
+    for _ in 0..n + 2 {
+        reads_by.push(0)
+        bases_by.push(0)
+    }
+    for read in reads {
+        let length = read.len()
+        let slot = n + 1
+        if length >= size {
+            let fewest: u64 = 1000000
+            let dist: Vec<u64> = []
+            for barcode in barcodes {
+                let d: u64 = 0
+                for j in 0..size {
+                    if barcode.byte(j) != read.byte(j) { d += 1 }
+                }
+                dist.push(d)
+                if d < fewest { fewest = d }
+            }
+            if fewest <= most {
+                let count: u64 = 0
+                let who = n
+                for i in 0..n {
+                    if dist[i] == fewest {
+                        count += 1
+                        who = i
+                    }
+                }
+                if count == 1 { slot = who } else { slot = n }
+            }
+        }
+        reads_by[slot] += 1
+        if slot < n { bases_by[slot] += length - size } else { bases_by[slot] += length }
+    }
+    let text = "sample\treads\tbases\n"
+    for i in 0..n { text.push("${names[i]}\t${reads_by[i]}\t${bases_by[i]}\n") }
+    text.push("ambiguous\t${reads_by[n]}\t${bases_by[n]}\n")
+    text.push("unassigned\t${reads_by[n + 1]}\t${bases_by[n + 1]}\n")
+    text
+}
+
+/// Runs app.answer on in-memory files. Returns the output, or "REFUSED" or "IO".
+fn outcome(barcodes: str, reads: str, most: str) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/bc.tsv", barcodes)?
+            std.sys.write_text("/rd.fastq", reads)?
+            app.answer(["/bc.tsv", "/rd.fastq", most.clone()])?
+        } catch {
+            common.Refuse { .. } => { "REFUSED" }
+            std.sys.IoError { .. } => { "IO" }
+        }
+    }
+}
+
+fn two(a: str, b: str) -> Vec<str> {
+    let v: Vec<str> = []
+    v.push(a.clone())
+    v.push(b.clone())
+    v
+}
+
+fn three(a: str, b: str, c: str) -> Vec<str> {
+    let v: Vec<str> = []
+    v.push(a.clone())
+    v.push(b.clone())
+    v.push(c.clone())
+    v
+}
+
+fn barcode_text(names: Vec<str>, barcodes: Vec<str>) -> str {
+    let text = ""
+    for i in 0..names.len() { text.push("${names[i]}\t${barcodes[i]}\n") }
+    text
+}
+
+/// Every pair of distinct 2-letter barcodes, every read of 1 to 3 letters, every limit 0 to 2.
+test "every pair of two-letter barcodes, every read up to three letters" {
+    let reads = all_reads(3)
+    let fastq = fastq_text(reads.clone())
+    for a in 0..16 {
+        for b in 0..16 {
+            if a == b { continue }
+            let barcodes = two(spell("ACGT", a, 2), spell("ACGT", b, 2))
+            let names = two("one", "two")
+            let bc = barcode_text(names.clone(), barcodes.clone())
+            for most in 0..3 {
+                let got = outcome(bc.clone(), fastq.clone(), "${most}")
+                let want = reference(names.clone(), barcodes.clone(), reads.clone(), most)
+                assert got == want
+            }
+        }
+    }
+}
+
+/// Every ordered triple of distinct 1-letter barcodes, every read of 1 to 3 letters, every limit 0 to 3.
+test "every triple of one-letter barcodes, every read up to three letters" {
+    let reads = all_reads(3)
+    let fastq = fastq_text(reads.clone())
+    for a in 0..4 {
+        for b in 0..4 {
+            for c in 0..4 {
+                if a == b || b == c || a == c { continue }
+                let barcodes = three(spell("ACGT", a, 1), spell("ACGT", b, 1), spell("ACGT", c, 1))
+                let names = three("x", "y", "z")
+                let bc = barcode_text(names.clone(), barcodes.clone())
+                for most in 0..4 {
+                    let got = outcome(bc.clone(), fastq.clone(), "${most}")
+                    let want = reference(names.clone(), barcodes.clone(), reads.clone(), most)
+                    assert got == want
+                }
+            }
+        }
+    }
+}
+
+test "refused inputs are refused" {
+    let good_bc = "liver\tACGT\nheart\tTTAA\n"
+    let good_fq = "@a\nACGTGGGG\n+\nIIIIIIII\n"
+    assert outcome(good_bc, good_fq, "1") == "sample\treads\tbases\nliver\t1\t4\nheart\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n"
+    assert outcome(good_bc, good_fq, "-1") == "REFUSED"
+    assert outcome(good_bc, good_fq, "1.5") == "REFUSED"
+    assert outcome(good_bc, good_fq, "") == "REFUSED"
+    assert outcome(good_bc, good_fq, "x") == "REFUSED"
+    assert outcome(good_bc, good_fq, " 1") == "REFUSED"
+    assert outcome(good_bc, good_fq, "99999999999999999999") == "REFUSED"
+    // barcode file
+    assert outcome("liver\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\tACGT\tX\n", good_fq, "1") == "REFUSED"
+    assert outcome("\tACGT\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\t\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\tACGT\nliver\tTTAA\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\tACGT\nheart\tACGT\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\tACGT\nheart\tTTA\n", good_fq, "1") == "REFUSED"
+    assert outcome("liver\tACNT\n", good_fq, "1") == "REFUSED"
+    assert outcome("", good_fq, "1") == "REFUSED"
+    assert outcome("\n\n", good_fq, "1") == "REFUSED"
+    // fastq file
+    assert outcome(good_bc, "", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n+\nIIII\n@b\nACGT\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n+\nIII\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n+\nIIII\n\n@b\nACGT\n+\nIIII\n", "1") == "REFUSED"
+    assert outcome(good_bc, "a\nACGT\n+\nIIII\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n-\nIIII\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACXT\n+\nIIII\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\n\n+\n\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n+\nII I\n", "1") == "REFUSED"
+    assert outcome(good_bc, "@a\nACGT\n+\nIII\u{7f}\n", "1") == "REFUSED"
+}
+
+test "accepted spellings are accepted" {
+    let good_fq = "@a\nACGTGGGG\n+\nIIIIIIII\n"
+    assert outcome("liver\tacgt\r\nheart\tTTAA", "@a\r\nacgtgggg\r\n+\r\nIIIIIIII", "1") == "sample\treads\tbases\nliver\t1\t4\nheart\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n"
+    assert outcome("liver\tACGT\nheart\tTTAA\n", "@a\nACGTNNNN\n+\n!!!!!!!!\n", "0") != "REFUSED"
+    assert outcome("liver\tACGT\nheart\tTTAA\n", "@a\nACGTGGGG\n+\nIIIIIIII\n\n", "0") != "REFUSED"
+}
+
+/// Random inputs, with lower case letters, N, and 2 to 5 samples. Compared with the reference.
+test "random inputs match the reference" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let length = 1 + t.pick(4)
+        let count = 2 + t.pick(4)
+        let barcodes: Vec<str> = []
+        for _ in 0..count {
+            let code = ""
+            for _ in 0..length { code.push(["A", "C", "G", "T"][t.pick(4)]) }
+            barcodes.push(code)
+        }
+        // Repeated barcodes are refused by app.blood; this check is about the other rules.
+        let distinct = true
+        for i in 0..count {
+            for j in 0..count {
+                if i != j && barcodes[i] == barcodes[j] { distinct = false }
+            }
+        }
+        if !distinct { return true }
+        let names: Vec<str> = []
+        for i in 0..count { names.push("s${i}") }
+        let reads: Vec<str> = []
+        for _ in 0..1 + t.pick(40) {
+            let seq = ""
+            for _ in 0..1 + t.pick(8) { seq.push(["A", "C", "G", "T", "N", "a", "c", "g", "t", "n"][t.pick(10)]) }
+            reads.push(seq)
+        }
+        let fastq = fastq_text(reads.clone())
+        let bc = barcode_text(names.clone(), barcodes.clone())
+        let most = t.pick(5)
+        let upper_reads: Vec<str> = [std.text.ascii_upper_str(read) for read in reads]
+        let got = outcome(bc, fastq, "${most}")
+        let want = reference(names, barcodes, upper_reads, most)
+        got == want
+    }
+}

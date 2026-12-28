@@ -1,0 +1,1 @@
+./run example/query.fasta example/database.fasta 2

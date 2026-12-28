@@ -1,0 +1,36 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exits 0 only if all pass.
+set -eu
+cd "$(dirname "$0")"
+
+# 1. The source type-checks (types, ownership, and the proofs the compiler makes).
+./blood check
+
+# 2. Unit, bounded, random and sample tests (app_tests.blood).
+./blood test
+
+# 3. The built program, run from the command line.
+T=./.verify-tmp; rm -rf "$T"; mkdir "$T"
+trap 'rm -rf "$T"' EXIT
+./blood build -o "$T/app"
+
+"$T/app" example/sequences.fasta GAATTC 1 linear > "$T/out" 2> "$T/err"
+cmp "$T/out" example/expected.txt
+[ ! -s "$T/err" ] || { echo "FAIL: stderr not empty on success"; exit 1; }
+
+refuse() {
+    if "$T/app" "$@" > "$T/out" 2> "$T/err"; then
+        echo "FAIL: accepted: $*"; exit 1
+    fi
+    [ ! -s "$T/out" ] || { echo "FAIL: stdout not empty for: $*"; exit 1; }
+    [ -s "$T/err" ] || { echo "FAIL: no message for: $*"; exit 1; }
+    if grep -qi 'panic\|backtrace' "$T/err"; then echo "FAIL: trace, not message: $*"; exit 1; fi
+}
+refuse example/sequences.fasta GAATTC 1
+refuse example/sequences.fasta GAATTC 1 linear extra
+refuse "$T/missing.fasta" GAATTC 1 linear
+refuse example/sequences.fasta GAATTC 7 linear
+refuse example/sequences.fasta GAATTC 1 Linear
+refuse example/sequences.fasta GAAXTC 1 linear
+
+echo "all checks passed"

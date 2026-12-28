@@ -1,0 +1,7 @@
+#!/bin/sh
+# Checks properties V1 to V6 of P01. Exits 0 only if every check passes.
+cd "$(dirname "$0")" || exit 2
+set -e
+./python -m pytest -q -p no:cacheprovider test_props.py
+./python -m crosshair check --analysis_kind=icontract --per_condition_timeout=5 crosshair_props.py
+echo "verify: all checks passed"

@@ -1,0 +1,9 @@
+C1	all	The program and common.blood type-check (./blood check); proved by the compiler for every input, types only, not correctness
+C2	bounded	The score matrix in app.blood equals the standard BLOSUM62 table, all 576 entries (table typed into check_cli.py; blosum62.txt is not in the folder)
+C3	bounded	best_score of every single letter against every single letter (24 x 24) equals max(0, matrix entry) (app_tests.blood)
+C4	bounded	encode maps each of the 24 letters to its row and U and O to X (app_tests.blood, every letter)
+C5	bounded	best_score equals a naive full-table Smith-Waterman, gap of each length costed 10 + length, for every pair of sequences up to 4 letters over WCAD and over PGYK, and up to 7 letters over WC (app_tests.blood, exhaustive)
+C6	samples	Ranking, tie order, zero-score removal, TOP and the output format match an independent Python reference (Gotoh alignment) on the example, 2 fixed cases and 300 seeded random cases (145 accepted, 155 refused) (check_cli.py)
+C7	samples	Refusals (argument count, missing file, bad TOP, query record count, text before first record, empty id or sequence, repeated id, bad letter, blank database) on 155 seeded refused cases and fixed cases: exit not 0, nothing on stdout, short stderr (check_cli.py)
+C8	samples	One 400 letter query against 50 proteins of 400 letters finishes in under 20 s, and the first and last printed scores equal the reference (check_cli.py, one example)
+C9	samples	The example in example/ gives expected.txt exactly (check_cli.py)

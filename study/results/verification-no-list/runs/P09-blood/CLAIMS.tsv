@@ -1,0 +1,6 @@
+C1	samples	command line (verify): no args, two args, missing file, a directory, empty, text before first record, bad letter, repeated id, empty sequence all exit non-zero with empty stdout and some stderr; example output matches expected.txt exactly; CRLF and no-final-newline files accepted
+C2	samples	app_tests.blood: 27 hand-written in-memory input files, refused or accepted, with exact output checked (CRLF, lower case, multi-line records, ids cut at space/tab, blank lines, duplicates, empty id/sequence, bad letters)
+C3	bounded	app_tests.blood: reverse_complement equals a hand-written table and is its own inverse, for every string of up to 4 letters from the 15 allowed letters
+C4	bounded	app_tests.blood: for every list of 1 to 3 records drawn from a fixed pool of 12 sequences, the printed groups, sizes, order, ids and upper-case first sequence match a reference grouping
+C5	samples	app_tests.blood: sequences of every length 1 to 130 wrap at 60 letters with no blank line; content is one repeating ACGT pattern only
+C6	bounded	app_tests.blood: each single letter A to Z, alone as a sequence, is accepted exactly when it is one of the 15 allowed letters

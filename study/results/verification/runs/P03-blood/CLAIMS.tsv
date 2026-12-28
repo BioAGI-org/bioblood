@@ -1,0 +1,6 @@
+V1	bounded	all 16 letter pairs: place in range, equal for pair and reverse complement, tables same length
+V2	bounded	every primer of 8, 9 and 10 letters: tm of primer and reverse complement within 0.02
+V3	bounded	every primer of 8, 9 and 10 letters through the program: flag matches palindrome test, count of yes is 4^(L/2)
+V4	bounded	every primer of 8, 9 and 10 letters: gc within 0.005 of G+C count, in 0 to 100
+V5	bounded	every string of length 0 to 8 over A,t,N; every printable non-ACGT byte at each of 8 positions; plus explicit refusal cases
+V6	bounded	the two named primers, run through the program: tm strings differ

@@ -1,0 +1,6 @@
+V1	bounded	exhaustive: 1-3 records of length 1-2 over R1 and ACGT; seqs 55-190 long; hypothesis files: sizes summed vs record count
+V2	bounded	exhaustive and random inputs above: every printed pair checked for equal or reverse complement
+V3	bounded	exhaustive and random inputs above: every input sequence matched to a printed sequence or its reverse complement
+V4	bounded	wrapped exhaustive: widths 1-9 and 59-61, lengths 0-181; random widths 1-130, lengths to 400; no crosshair proof
+V5	bounded	same inputs as above: output of the program run again, ids and sequences equal, size=1
+V6	bounded	same inputs as above: printed id equals first record with that sequence or reverse complement

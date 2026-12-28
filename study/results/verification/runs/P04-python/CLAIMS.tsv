@@ -1,0 +1,6 @@
+V1	samples	exhaustive for all pairs of 1-2 letter sequences over the 24 letters, plus 200 random hypothesis cases up to 40 letters
+V2	samples	exhaustive for all pairs of 1-2 letter sequences, plus 200 random hypothesis cases up to 40 letters (checks both orders)
+V3	samples	exhaustive for all 20-letter sequences of length 1-3, plus 200 random hypothesis cases up to 80 letters (compared to the matrix diagonal sum)
+V4	samples	exhaustive: 1-2 letter queries, 1-letter targets, each letter appended; plus 200 random hypothesis cases
+V5	samples	compared with a separate brute-force reference (every start and end point, affine gaps), exhaustive for 1-2 letter pairs, plus random and gap-targeted hypothesis cases up to 16 letters
+V6	samples	random FASTA databases (up to 20 records, tied scores, reversed id order) run through answer(); exact output compared with an independent sort

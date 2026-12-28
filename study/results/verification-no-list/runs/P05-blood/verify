@@ -1,0 +1,69 @@
+#!/bin/sh
+# Runs every check on the sources as they are now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+fail=0
+
+./blood check >/dev/null 2>&1 || { echo "FAIL C1: blood check"; exit 1; }
+BLOOD_NO_VERDICT_CACHE=1 ./blood test >/dev/null 2>&1 || { echo "FAIL C2-C7: blood test (run ./blood test for details)"; exit 1; }
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+./blood build -o "$tmp/app" >"$tmp/build.log" 2>&1 || { echo "FAIL build"; cat "$tmp/build.log"; exit 1; }
+app="$tmp/app"
+mkdir -p "$tmp/in"
+
+# A run that must succeed: exit 0, empty stderr, stdout exactly the expected file.
+check_ok() {
+    name=$1; want=$2; shift 2
+    "$app" "$@" >"$tmp/out" 2>"$tmp/err"; code=$?
+    if [ "$code" -ne 0 ] || [ -s "$tmp/err" ] || ! cmp -s "$tmp/out" "$want"; then
+        echo "FAIL $name"; fail=1
+    fi
+}
+
+# A run that must refuse: exit not 0, nothing on stdout, one short "refused:" line on stderr.
+check_refused() {
+    name=$1; shift
+    "$app" "$@" >"$tmp/out" 2>"$tmp/err"; code=$?
+    if [ "$code" -eq 0 ] || [ -s "$tmp/out" ] || [ "$(wc -l <"$tmp/err")" -ne 1 ] || ! grep -q '^refused: ' "$tmp/err"; then
+        echo "FAIL $name"; fail=1
+    fi
+}
+
+ex=example
+check_ok "example" "$ex/expected.txt" "$ex/reference.fasta" "$ex/sample.fasta"
+
+# Line endings, missing final newline, blank lines, lower case, and a name with words.
+printf '>gene\r\nATGGCTCGTTGGTAA\r\n' >"$tmp/in/r1.fa"
+printf '>patient\nATGGCACATTGGTAA' >"$tmp/in/s1.fa"
+printf '\n>gene desc\n\nATGGCTCGTTGGTAA\n\n' >"$tmp/in/r2.fa"
+printf '>p\natggcacattggtaa\n' >"$tmp/in/s2.fa"
+check_ok "line endings and blank lines" "$ex/expected.txt" "$tmp/in/r1.fa" "$tmp/in/s1.fa"
+check_ok "blank lines and lower case" "$ex/expected.txt" "$tmp/in/r2.fa" "$tmp/in/s2.fa"
+
+# Arguments and files that are not valid.
+printf '>gene\nATGGCTTAA\n' >"$tmp/in/stop.fa"
+printf '>s\nATGGCTCAA\n' >"$tmp/in/stop_lost.fa"
+printf '>s\nATGGCTTAAA\n' >"$tmp/in/longer.fa"
+printf '>a\nATGGCTTAA\n>b\nATGGCTTAA\n' >"$tmp/in/two.fa"
+printf '' >"$tmp/in/empty.fa"
+printf '>gene\nATGGCTTAN\n' >"$tmp/in/letter_n.fa"
+printf '>gene\nATGGCTTA\n' >"$tmp/in/no_stop.fa"
+check_refused "no arguments" 
+check_refused "one argument" "$ex/reference.fasta"
+check_refused "three arguments" "$ex/reference.fasta" "$ex/sample.fasta" "$ex/sample.fasta"
+check_refused "missing file" "$tmp/in/nope.fa" "$ex/sample.fasta"
+check_refused "missing second file" "$ex/reference.fasta" "$tmp/in/nope.fa"
+check_refused "empty file" "$tmp/in/empty.fa" "$tmp/in/stop.fa"
+check_refused "two records" "$tmp/in/two.fa" "$tmp/in/stop.fa"
+check_refused "letter N" "$tmp/in/letter_n.fa" "$tmp/in/stop.fa"
+check_refused "no stop codon" "$tmp/in/no_stop.fa" "$tmp/in/stop.fa"
+check_refused "sample longer" "$tmp/in/stop.fa" "$tmp/in/longer.fa"
+
+# Output shape: a stop-loss case, so the output is checked against exact text.
+printf 'codon\treference\tsample\tchange\teffect\n3\tTAA\tCAA\t*3Q\tstop_lost\n' >"$tmp/want_stop.txt"
+check_ok "stop lost" "$tmp/want_stop.txt" "$tmp/in/stop.fa" "$tmp/in/stop_lost.fa"
+
+if [ "$fail" -ne 0 ]; then echo "some CLI checks failed"; exit 1; fi
+echo "all checks passed"
+exit 0

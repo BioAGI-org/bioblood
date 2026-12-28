@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exits 0 only if all checks pass.
+cd "$(dirname "$0")" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+status=0
+./python -B -m mypy --strict app.py common.py || status=1
+./python -B -m pytest -q -p no:cacheprovider checks/test_reference.py || status=1
+rm -f checks/scratch.fasta
+out=$(./python -B -m crosshair check --analysis_kind=icontract --report_all --per_condition_timeout=5 checks/rules.py 2>&1)
+echo "$out"
+echo "$out" | grep -qi "counterexample\|error" && status=1
+exit $status

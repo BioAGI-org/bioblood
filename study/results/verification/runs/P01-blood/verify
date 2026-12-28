@@ -1,0 +1,20 @@
+#!/bin/sh
+# Checks properties V1 to V6 of app.blood. Exits 0 only if every check passes.
+cd "$(dirname "$0")" || exit 1
+export BLOOD_NO_VERDICT_CACHE=1
+set -u
+
+# 1. The source type-checks (refinement types, ownership).
+timeout 50 ./blood check || { echo "verify: check failed" >&2; exit 1; }
+
+# 2. The property tests in app_tests.blood (exhaustive for small inputs, random for the rest).
+timeout 50 ./blood test || { echo "verify: tests failed" >&2; exit 1; }
+
+# 3. The program does its job on the example.
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT
+timeout 50 ./blood run -- example/reads.fastq 20 5 > "$tmp" || { echo "verify: run failed" >&2; exit 1; }
+cmp -s "$tmp" example/expected.txt || { echo "verify: example output differs" >&2; exit 1; }
+
+echo "verify: all checks passed"
+exit 0

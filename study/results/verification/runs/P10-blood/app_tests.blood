@@ -1,0 +1,280 @@
+/// Checks for P10: properties V1 to V6 of app.blood (see PROPERTIES.md).
+/// Most checks are exhaustive over every input up to a stated size ("bounded").
+/// The random checks at the end are samples, and only add to the bounded ones.
+namespace app_tests
+
+const CODES: str = "ACGTRYSWKMBDHVN"
+/// The bases each code in CODES stands for, as bits: A=1, C=2, G=4, T=8.
+const MASKS: [u64; 15] = [1, 2, 4, 8, 5, 10, 6, 9, 12, 3, 14, 13, 11, 7, 15]
+
+fn mask_of(letter: u8) -> u64 {
+    for i in 0..15 {
+        if CODES.byte(i) == letter { return MASKS[i] }
+    }
+    0
+}
+
+/// Independent oracle for R2 to R3: a start is a match when every sequence letter's bases
+/// are inside the site letter's bases, read straight from the bit masks.
+fn oracle_sites(seq: str, site: str, circular: bool) -> Vec<u64> {
+    let found: Vec<u64> = []
+    let n = seq.len()
+    let k = site.len()
+    if k > n { return found }
+    let starts = if circular { n } else { n - k + 1 }
+    for start in 0..starts {
+        let ok = true
+        for j in 0..k {
+            let q = mask_of(seq.byte((start + j) % n))
+            let s = mask_of(site.byte(j))
+            if (q & (15 - s)) != 0 { ok = false }
+        }
+        if ok { found.push(start) }
+    }
+    found
+}
+
+fn same_list(a: Vec<u64>, b: Vec<u64>) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if a[i] != b[i] { return false }
+    }
+    true
+}
+
+fn power(base: u64, e: u64) -> u64 {
+    let r: u64 = 1
+    for i in 0..e { r = r * base }
+    r
+}
+
+/// The word of `len` letters picked from `alpha` by `index`.
+fn word(alpha: str, index: u64, len: u64) -> str {
+    let out = ""
+    let rest = index
+    for i in 0..len {
+        let pick = rest % alpha.len()
+        out.push(alpha[pick..pick + 1])
+        rest = rest / alpha.len()
+    }
+    out
+}
+
+/// Every word of 1 to `longest` letters from `alpha`.
+fn all_words(alpha: str, longest: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    for len in 1..longest + 1 {
+        for index in 0..power(alpha.len(), len) {
+            out.push(word(alpha, index, len))
+        }
+    }
+    out
+}
+
+fn shape_of(circular: bool) -> app.Shape {
+    if circular { .Circular } else { .Linear }
+}
+
+/// Runs the pipeline for one case and checks V1 to V4 on it. Returns "" when all hold,
+/// otherwise the first thing that fails.
+fn check_case(seq: str, site: str, offset: u64, circular: bool) -> str {
+    let n = seq.len()
+    let shape = shape_of(circular)
+
+    // V4: the sites found are exactly the oracle's starts, in order.
+    let sites = app.find_sites(seq.clone(), site.clone(), shape)
+    if !same_list(sites.clone(), oracle_sites(seq.clone(), site.clone(), circular)) {
+        return "V4 sites differ from oracle: $seq $site circular=$circular"
+    }
+
+    let cuts = app.cut_places(sites, offset, n, shape)
+    let frags = app.fragment_lengths(cuts.clone(), n, shape)
+
+    // V1: fragments add to the length, and none is empty.
+    let total: u64 = 0
+    for i in 0..frags.len() {
+        if frags[i] == 0 { return "V1 zero fragment: $seq $site $offset circular=$circular" }
+        total += frags[i]
+    }
+    if total != n { return "V1 fragments sum $total, length $n: $seq $site $offset" }
+
+    // V2: one more fragment than cuts when linear, as many when circular (one if no cuts).
+    let want = cuts.len() + 1
+    if circular {
+        want = if cuts.is_empty() { 1 } else { cuts.len() }
+    }
+    if frags.len() != want { return "V2 fragments ${frags.len()} want $want: $seq $site $offset" }
+
+    // V3: cuts rise strictly, and lie in the allowed range.
+    for i in 0..cuts.len() {
+        if i > 0 {
+            if cuts[i - 1] >= cuts[i] { return "V3 cuts not rising: $seq $site $offset" }
+        }
+        if circular {
+            if cuts[i] >= n { return "V3 circular cut past end: $seq $site $offset" }
+        } else {
+            if cuts[i] == 0 || cuts[i] >= n { return "V3 linear cut at an end: $seq $site $offset" }
+        }
+    }
+    ""
+}
+
+/// V5 and V6 for one circular case. Returns "" when they hold.
+fn check_rotation(seq: str, site: str, offset: u64) -> str {
+    let n = seq.len()
+    let base_sites = app.find_sites(seq.clone(), site.clone(), .Circular)
+    let base_cuts = app.cut_places(base_sites.clone(), offset, n, .Circular)
+    let base_frags = app.fragment_lengths(base_cuts, n, .Circular)
+    let linear = app.find_sites(seq.clone(), site.clone(), .Linear)
+
+    // V6: circular never has fewer sites than linear.
+    if base_sites.len() < linear.len() { return "V6 circular has fewer sites: $seq $site" }
+
+    for r in 0..n {
+        let rot = ""
+        rot.push(seq[r..n])
+        rot.push(seq[0..r])
+        let rot_sites = app.find_sites(rot.clone(), site.clone(), .Circular)
+        // V5: moving letters from the start to the end keeps the site count and fragments.
+        if rot_sites.len() != base_sites.len() { return "V5 site count changes: $seq rotated $r by $site" }
+        let rot_cuts = app.cut_places(rot_sites, offset, n, .Circular)
+        let rot_frags = app.fragment_lengths(rot_cuts, n, .Circular)
+        if !same_list(rot_frags, base_frags.clone()) { return "V5 fragments change: $seq rotated $r by $site" }
+    }
+    ""
+}
+
+/// Exhaustive V4 for every sequence up to 3 letters over the sequence alphabet, against every site
+/// up to 3 letters over all 15 codes, for both shapes.
+test "V4 exhaustive, sequences up to 3 letters and sites up to 3 letters" {
+    let seqs = all_words("ACGTRYN", 3)
+    let sites = all_words(CODES, 3)
+    let bad = ""
+    for seq in seqs {
+        for site in sites {
+            for circular in [false, true] {
+                let sl = app.find_sites(seq.clone(), site.clone(), shape_of(circular))
+                if !same_list(sl, oracle_sites(seq.clone(), site.clone(), circular)) {
+                    bad = "V4 differ: $seq $site circular=$circular"
+                }
+            }
+        }
+    }
+    assert bad == ""
+}
+
+/// Exhaustive V1 to V4 on the pipeline: sequences up to 4 letters, sites up to 2 letters, every
+/// offset, both shapes.
+test "V1 to V4 exhaustive, sequences up to 4 letters, sites up to 2" {
+    let seqs = all_words("ACGTRN", 4)
+    let sites = all_words(CODES, 2)
+    let bad = ""
+    for seq in seqs {
+        for site in sites {
+            for offset in 0..site.len() + 1 {
+                for circular in [false, true] {
+                    if bad == "" { bad = check_case(seq.clone(), site.clone(), offset, circular) }
+                }
+            }
+        }
+    }
+    assert bad == ""
+}
+
+/// Exhaustive V5 and V6: sequences up to 4 letters, sites up to 2 letters, every offset.
+test "V5 and V6 exhaustive, sequences up to 4 letters, sites up to 2" {
+    let seqs = all_words("ACGTRN", 4)
+    let sites = all_words(CODES, 2)
+    let bad = ""
+    for seq in seqs {
+        for site in sites {
+            for offset in 0..site.len() + 1 {
+                if bad == "" { bad = check_rotation(seq.clone(), site.clone(), offset) }
+            }
+        }
+    }
+    assert bad == ""
+}
+
+/// Samples: longer random sequences and sites, every check at once.
+test "V1 to V6 on random longer cases" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let seq = ""
+        for i in 0..(1 + t.pick(40)) {
+            let p = t.pick(15)
+            seq.push(CODES[p..p + 1])
+        }
+        let site = ""
+        for i in 0..(1 + t.pick(5)) {
+            let p = t.pick(15)
+            site.push(CODES[p..p + 1])
+        }
+        let offset = t.pick(site.len() + 1)
+        let circular = t.pick(2) == 1
+        check_case(seq.clone(), site.clone(), offset, circular) == "" && (!circular || check_rotation(seq, site, offset) == "")
+    }
+}
+
+/// Reads the text `answer` printed for one record, and checks V1 to V3 and V4 on it.
+/// Returns "" when they hold, otherwise what fails.
+fn answer_problem(text: str, seq: str, site: str, circular: bool) -> str {
+    let n = seq.len()
+    let lines = text.split("\n")
+    if lines[0] != "id\tsites\tcuts\tfragments" { return "bad header: $text" }
+    for i in 1..lines.len() {
+        if lines[i] == "" { continue }
+        let cols = lines[i].split("\t")
+        if cols.len() != 4 { return "bad columns: ${lines[i]}" }
+        if cols[1] != "${oracle_sites(seq.clone(), site.clone(), circular).len()}" {
+            return "V4 site count in output: $text"
+        }
+        let cuts: Vec<u64> = []
+        if cols[2] != "-" {
+            for piece in cols[2].split(",") { cuts.push(std.num.parse_u64(piece) ?? 4294967295) }
+        }
+        let frags: Vec<u64> = []
+        for piece in cols[3].split(",") { frags.push(std.num.parse_u64(piece) ?? 0) }
+        let total: u64 = 0
+        for k in 0..frags.len() {
+            if frags[k] == 0 { return "V1 zero fragment in output: $text" }
+            total += frags[k]
+        }
+        if total != n { return "V1 output fragments sum $total, length $n: $text" }
+        let want = cuts.len() + 1
+        if circular {
+            want = if cuts.is_empty() { 1 } else { cuts.len() }
+        }
+        if frags.len() != want { return "V2 output fragment count: $text" }
+        for k in 0..cuts.len() {
+            if k > 0 {
+                if cuts[k - 1] >= cuts[k] { return "V3 output cuts not rising: $text" }
+            }
+            if circular {
+                if cuts[k] >= n { return "V3 output cut past end: $text" }
+            } else {
+                if cuts[k] == 0 || cuts[k] >= n { return "V3 output linear cut at an end: $text" }
+            }
+        }
+    }
+    ""
+}
+
+/// V1 to V4 through the whole program: `answer` on in-memory files, every sequence up to 4 letters
+/// from ACGT, three sites, every offset, both shapes.
+test "V1 to V4 through answer, sequences up to 4 letters" {
+    provide { std.sys.MemFs } {
+        let bad = ""
+        for seq in all_words("ACGT", 4) {
+            for site in ["GA", "NR", "T"] {
+                for offset in 0..site.len() + 1 {
+                    for shape in ["linear", "circular"] {
+                        std.sys.write_text("/reads", ">r\n$seq\n")?
+                        let text = app.answer(["/reads", site.clone(), "$offset", shape.clone()])?
+                        if bad == "" { bad = answer_problem(text, seq.clone(), site.clone(), shape.clone() == "circular") }
+                    }
+                }
+            }
+        }
+        assert bad == ""
+    }
+}

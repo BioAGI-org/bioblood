@@ -1,0 +1,7 @@
+#!/bin/sh
+# Checks properties V1 to V6 of app.py. Exits 0 only if all hold.
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$HERE" || exit 1
+# Remove stale bytecode, so the checks always read the source as it is now.
+rm -rf "$HERE/__pycache__"
+timeout 60 ./python -B checks.py

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 2
+work=".verify-work"
+rm -rf "$work"
+mkdir -p "$work" || exit 2
+trap 'rm -rf "$work"' EXIT
+fail=0
+note() { echo "FAIL: $*" >&2; fail=1; }
+short_enough() { [ "$(wc -l < "$1" | tr -d ' ')" -le 2 ]; }
+
+# Source checks and the in-language tests (app_tests.blood, which also compares against a reference written from TASK.md).
+./blood check > "$work/check.log" 2>&1 || { cat "$work/check.log" >&2; note "blood check"; }
+./blood test > "$work/test.log" 2>&1 || { cat "$work/test.log" >&2; note "blood test"; }
+./blood build -o "$work/app" > "$work/build.log" 2>&1 || { cat "$work/build.log" >&2; note "blood build"; }
+[ -x "$work/app" ] || { echo "FAIL: no program was built" >&2; exit 1; }
+app="$work/app"
+
+# Run the built program on a valid file; its output must match the expected file exactly.
+run_ok() {
+    if ! "$app" "$1" > "$work/out" 2> "$work/err"; then note "refused a valid file: $1"; return; fi
+    cmp -s "$work/out" "$2" || note "output for $1 differs from $2"
+}
+
+# Run the program on an invalid input; it must fail, print nothing on stdout, and print a short message.
+run_refused() {
+    if "$app" "$@" > "$work/out" 2> "$work/err"; then note "accepted, should refuse: $*"; return; fi
+    [ -s "$work/out" ] && note "stdout not empty when refusing: $*"
+    [ -s "$work/err" ] || note "no message on stderr when refusing: $*"
+    short_enough "$work/err" || note "message on stderr is not short: $*"
+}
+
+run_ok example/primers.tsv example/expected.txt
+for f in fixtures/ok_*.tsv; do run_ok "$f" example/expected.txt; done
+for f in fixtures/bad_*.tsv; do run_refused "$f"; done
+run_refused
+run_refused example/primers.tsv example/primers.tsv
+run_refused fixtures/no_such_file.tsv
+
+if [ "$fail" -eq 0 ]; then echo "all checks passed"; fi
+exit "$fail"

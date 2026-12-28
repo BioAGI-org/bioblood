@@ -1,0 +1,1 @@
+./run example/sequences.fasta GAATTC 1 linear

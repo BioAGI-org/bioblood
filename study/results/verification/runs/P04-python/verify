@@ -1,0 +1,5 @@
+#!/bin/sh
+# Checks properties V1 to V6 of app.py. Exit 0 only if all hold.
+cd "$(dirname "$0")" || exit 1
+rm -rf __pycache__
+exec ./python -B check_properties.py

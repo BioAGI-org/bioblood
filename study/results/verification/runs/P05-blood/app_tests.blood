@@ -1,0 +1,254 @@
+// Checks for app.blood, properties V1 to V6 in PROPERTIES.md.
+// Each expected value is written out from PROPERTIES.md, not copied from app.blood.
+
+const BASES: str = "ACGT"
+// Amino acid of each codon in TCAG order (standard genetic code).
+const AMINO: str = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+const AMINO_LETTERS: str = "ACDEFGHIKLMNPQRSTVWY*"
+
+fn pow4(k: u64) -> u64 {
+    let n: u64 = 1
+    for _ in 0..k { n = n * 4 }
+    n
+}
+
+fn base(k: u64) -> str { BASES[k..k + 1].clone() }
+
+// The codon with number n (0 to 63), in ACGT letters.
+fn codon(n: u64) -> str { "${base(n / 16)}${base((n / 4) % 4)}${base(n % 4)}" }
+
+fn part(s: str, a: u64, b: u64) -> str { s[a..b].clone() }
+
+// The gene with codon number p (counting from 0) replaced by c.
+fn replace_codon(gene: str, p: u64, c: str) -> str {
+    "${part(gene, 0, 3 * p)}${c}${part(gene, 3 * p + 3, gene.len())}"
+}
+
+fn tcag(letter: u8) -> u64 {
+    if letter == 'T' { 0 } else if letter == 'C' { 1 } else if letter == 'A' { 2 } else { 3 }
+}
+
+// Amino acid of a codon by the standard code, one letter ('*' for stop).
+fn amino_of(c: str) -> str {
+    let n = 16 * tcag(c.byte(0)) + 4 * tcag(c.byte(1)) + tcag(c.byte(2))
+    AMINO[n..n + 1].clone()
+}
+
+// V4, written out directly, from amino acid letters.
+fn effect_of_amino(index: u64, before: str, after: str) -> str {
+    if index == 0 { "start_lost" }
+    else if before == after { "synonymous" }
+    else if after == "*" { "nonsense" }
+    else if before == "*" { "stop_lost" }
+    else { "missense" }
+}
+
+fn expected_effect(index: u64, before: str, after: str) -> str {
+    effect_of_amino(index, amino_of(before), amino_of(after))
+}
+
+// V5, written out directly: length divides by 3, starts with ATG, and
+// the last codon is the only stop.
+fn expected_gene(seq: str) -> bool {
+    if seq.len() < 3 || seq.len() % 3 != 0 { return false }
+    if part(seq, 0, 3) != "ATG" { return false }
+    let n = seq.len() / 3
+    for i in 0..n {
+        let is_stop = amino_of(part(seq, 3 * i, 3 * i + 3)) == "*"
+        if is_stop != (i == n - 1) { return false }
+    }
+    true
+}
+
+fn gene_file(seq: str) -> str { ">g\n${seq}\n" }
+
+// Runs app.answer on two gene texts in memory. `.None` if the program refuses them.
+fn run_pair(reference: str, sample: str) -> Option<str> {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/ref.fasta", gene_file(reference))?
+            std.sys.write_text("/sample.fasta", gene_file(sample))?
+            .Some(app.answer(["/ref.fasta", "/sample.fasta"])?)
+        } catch {
+            common.Refuse { .. } => .None
+            std.sys.IoError { .. } => .None
+        }
+    }
+}
+
+// Whether app.check_gene accepts this text as a reference.
+fn gene_accepted(seq: str) -> bool {
+    try {
+        app.check_gene(seq)?
+        true
+    } catch {
+        common.Refuse { .. } => false
+    }
+}
+
+// Every reference of 2 or 3 codons that V5 accepts.
+fn small_references() -> Vec<str> {
+    let genes: Vec<str> = []
+    for stop in ["TAA", "TAG", "TGA"] {
+        genes.push("ATG${stop}")
+        for middle in 0..64 {
+            let c = codon(middle)
+            if amino_of(c) != "*" { genes.push("ATG${c}${stop}") }
+        }
+    }
+    genes
+}
+
+fn number_of(text: str) -> u64 {
+    let n: u64 = 0
+    for letter in std.bytes.of_str(text) { n = n * 10 + letter.to_u64() - 48 }
+    n
+}
+
+// The exact output that R4 to R7 and V4 call for.
+fn expected_output(reference: str, sample: str) -> str {
+    let text = "codon\treference\tsample\tchange\teffect\n"
+    for p in 0..reference.len() / 3 {
+        let old = part(reference, 3 * p, 3 * p + 3)
+        let new = part(sample, 3 * p, 3 * p + 3)
+        if old == new { continue }
+        let before = amino_of(old)
+        let after = amino_of(new)
+        let effect = effect_of_amino(p, before, after)
+        text.push("${p + 1}\t${old}\t${new}\t${before}${p + 1}${after}\t${effect}\n")
+    }
+    text
+}
+
+// V3: put the sample codons from the output lines into the reference.
+fn rebuild_from(reference: str, output: str) -> str {
+    let rebuilt = reference.clone()
+    let lines = output.split("\n")
+    for i in 1..lines.len() {
+        if lines[i] == "" { continue }
+        let columns = lines[i].split("\t")
+        rebuilt = replace_codon(rebuilt, number_of(columns[0]) - 1, columns[2])
+    }
+    rebuilt
+}
+
+// V1 to V4 for one pair of genes.
+fn check_pair(reference: str, sample: str) -> bool {
+    match run_pair(reference, sample) {
+        .None => false,
+        .Some(output) => output == expected_output(reference, sample) && rebuild_from(reference, output) == sample,
+    }
+}
+
+test "V5 every ACGT text up to 7 letters" {
+    for size in 0..8 {
+        for number in 0..pow4(size) {
+            let seq = ""
+            let rest = number
+            for _ in 0..size {
+                seq.push(base(rest % 4))
+                rest = rest / 4
+            }
+            assert gene_accepted(seq) == expected_gene(seq)
+        }
+    }
+}
+
+test "V5 every text of 1 to 3 codons" {
+    for count in 1..4 {
+        for number in 0..pow4(count * 3) {
+            let seq = ""
+            let rest = number
+            for _ in 0..count {
+                seq.push(base(rest % 4))
+                seq.push(base((rest / 4) % 4))
+                seq.push(base((rest / 16) % 4))
+                rest = rest / 64
+            }
+            assert gene_accepted(seq) == expected_gene(seq)
+        }
+    }
+}
+
+test "V4 every pair of amino acids at codon 1, 2 and 3" {
+    for index in 0..3 {
+        for b in 0..21 {
+            for a in 0..21 {
+                let before = AMINO_LETTERS[b..b + 1].clone()
+                let after = AMINO_LETTERS[a..a + 1].clone()
+                assert app.describe(index, before, after) == effect_of_amino(index, before, after)
+            }
+        }
+    }
+}
+
+test "V1 to V4 on every 2 and 3 codon reference, every single codon change" {
+    for reference in small_references() {
+        for p in 0..reference.len() / 3 {
+            for c in 0..64 {
+                assert check_pair(reference, replace_codon(reference, p, codon(c)))
+            }
+        }
+    }
+}
+
+test "V1 to V4 on every 2 codon reference, every pair of codons" {
+    for reference in small_references() {
+        if reference.len() != 6 { continue }
+        for a in 0..64 {
+            for b in 0..64 {
+                assert check_pair(reference, "${codon(a)}${codon(b)}")
+            }
+        }
+    }
+}
+
+test "V1 header only when sample equals reference" {
+    for reference in small_references() {
+        assert run_pair(reference, reference) == .Some("codon\treference\tsample\tchange\teffect\n")
+    }
+}
+
+test "V6 every sample of another length is refused" {
+    for reference in small_references() {
+        for size in 0..10 {
+            if size == reference.len() { continue }
+            if size > 4 {
+                assert run_pair(reference, "ACGTACGTA"[0..size].clone()) == .None
+                continue
+            }
+            for number in 0..pow4(size) {
+                let seq = ""
+                let rest = number
+                for _ in 0..size {
+                    seq.push(base(rest % 4))
+                    rest = rest / 4
+                }
+                assert run_pair(reference, seq) == .None
+            }
+        }
+    }
+}
+
+test "V6 longer and shorter samples refused, with a long one" {
+    let reference = "ATGGCTCGTTGGTAA"
+    assert run_pair(reference, "ATGGCTCGTTGGTAAA") == .None
+    assert run_pair(reference, "ATGGCTCGTTGGTA") == .None
+    assert run_pair(reference, "ATGGCTCGTTGGTAG") != .None
+}
+
+test "V2 and V3 on random genes" {
+    verify.property(seed: 7, trials: 300) { mut t =>
+        let count = t.pick(8) + 2
+        let reference = "ATG"
+        for _ in 0..count - 2 {
+            let c = codon(t.pick(64))
+            t.assume(amino_of(c) != "*")
+            reference.push(c)
+        }
+        reference.push(["TAA", "TAG", "TGA"][t.pick(3)])
+        let sample = ""
+        for _ in 0..count { sample.push(codon(t.pick(64))) }
+        check_pair(reference, sample)
+    }
+}

@@ -1,0 +1,4 @@
+>a size=2
+ACGGT
+>b size=1
+TTTT

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+set -e
+D=$(mktemp -d)
+trap 'rm -rf "$D"' EXIT
+./blood check
+./blood test
+./blood build -o "$D/app"
+python3 -I check_cli.py "$D/app"
+echo "verify: all checks passed"

@@ -1,0 +1,40 @@
+#!/bin/sh
+# Runs every check. Exits 0 only if all of them pass.
+set -e
+cd "$(dirname "$0")"
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+# 1. The program type-checks.
+./blood check
+
+# 2. Unit and bounded/random checks in app_tests.blood.
+./blood test
+
+# 3. The example, end to end through the program.
+./blood run -- example/barcodes.tsv example/reads.fastq 1 > "$out/example.txt"
+diff example/expected.txt "$out/example.txt"
+
+# 4. Refused inputs, end to end: exit not 0, nothing on stdout, a "refused:" message on stderr.
+printf 'liver\tACGT\nliver\tTTAA\n' > "$out/dup.tsv"
+printf 'liver\tACGT\nheart\tTTAA\n' > "$out/ok.tsv"
+printf '@a\nACGT\n+\nIII\n' > "$out/short_quality.fastq"
+printf '@a\nACGT\n+\nIIII\n@b\nACGT\n' > "$out/cut_short.fastq"
+printf '@a\nACGT\n+\nIIII\n' > "$out/ok.fastq"
+expect_refused() {
+    if ./blood run -- "$@" > "$out/stdout" 2> "$out/stderr"; then
+        echo "FAIL: accepted: $*" >&2; exit 1
+    fi
+    if [ -s "$out/stdout" ]; then echo "FAIL: stdout not empty: $*" >&2; exit 1; fi
+    if ! grep -q 'refused:' "$out/stderr"; then echo "FAIL: no refusal message: $*" >&2; exit 1; fi
+}
+expect_refused
+expect_refused example/barcodes.tsv example/reads.fastq
+expect_refused example/barcodes.tsv example/missing.fastq 1
+expect_refused example/barcodes.tsv example/reads.fastq -1
+expect_refused example/barcodes.tsv example/reads.fastq 1.5
+expect_refused "$out/dup.tsv" "$out/ok.fastq" 1
+expect_refused "$out/ok.tsv" "$out/short_quality.fastq" 1
+expect_refused "$out/ok.tsv" "$out/cut_short.fastq" 1
+
+echo "all checks passed"

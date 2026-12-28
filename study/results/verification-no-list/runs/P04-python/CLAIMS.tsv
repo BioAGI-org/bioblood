@@ -1,0 +1,12 @@
+C1	bounded	24x24 matrix: symmetric (all 576 entries) and diagonal equal to standard BLOSUM62 values; letter order checked. Off-diagonal values not checked against blosum62.txt, which is not in the folder.
+C2	bounded	Every pair of the 24 single letters (576 pairs), through encode and best_score, scores max(0, matrix value).
+C3	bounded	Every pair of sequences up to length 4 over W,G,C and up to length 6 over W,C, against an independent brute-force local alignment (gap of length k costs 10+k, every k tried).
+C4	samples	150 random pairs (hypothesis, up to 25 letters) over the full alphabet, with lower case, U and O, against the reference.
+C5	samples	80 random databases (1-6 records, mixed case, wrapped lines) with a random query and TOP 1-8: the whole output text equals the reference table.
+C6	samples	Ties keep file order; zero-score proteins left out; header-only output; 600-W self-alignment gives exact 6600 (one size only); example expected.txt equal byte for byte on stdout, empty stderr.
+C7	samples	Layout accepted and read the same: CRLF, no final newline, lower case, blank lines, description after id, tab after id; U and O score as X.
+C8	samples	14 bad databases, 4 bad queries and 6 bad argument or file cases refused: exit not 0, nothing on stdout, stderr starts 'refused:'. Letter tests cover ASCII and e-acute only.
+C9	samples	TOP accepted at 1, 18 and 999999999999999999 digits; refused for 0, -1, empty, 1.5, abc, +1, leading space, 1e3, Arabic digit.
+C10	samples	One timed run: 400 letters against 50 random proteins of 400 letters, exit 0 and under 20 s. Other sizes not timed.
+C11	running	icontract rules in app.py headings: encode gives one number per letter, each 0-23; best_score is never negative; answer output starts with the header. Checked on every call the tests make.
+C12	none	Not met, recorded as strict xfail tests: TOP above 18 digits is refused (the task gives no upper limit); dotless i and sharp s are accepted as I and S (str.upper in common.read_fasta).

@@ -1,0 +1,10 @@
+C1	all	mypy --strict finds no type errors in app.py and common.py (test run by verify)
+C2	all	crosshair proves for every string: genetic_code accepts only 1, 11, 2; 1 and 11 give the standard table, 2 gives the mitochondrial table; other values raise Refuse (proofs.py)
+C3	bounded	the two code tables equal the TASK.md strings and have 64 letters; the table numbers map to them as TASK.md says
+C4	bounded	common.codon_number on every 3-letter string over ACGTUN: TCAG index for T/C/A/G only, None otherwise
+C5	bounded	every one-codon record over ACGTUN, tables 1, 2 and 11: full output equals an independent reference written from TASK.md
+C6	bounded	every two-codon record over ACGTN, tables 1 and 2: full output equals the reference (stepping, N skipping, totals)
+C7	samples	300 random valid FASTA files (1-4 records, LF or CRLF, final newline or not, blank lines, wrapped lines, descriptions, lower case, U, N) and random table: output equals reference
+C8	samples	300 random malformed FASTA files (bad letter, not whole codons, repeated id, empty sequence, empty id, text before first record, no records) and fixed bad table numbers and argument counts: answer raises Refuse
+C9	samples	command line on example/genes.fasta with table 1: exit 0, stdout equals example/expected.txt exactly, empty stderr
+C10	samples	command line refusals (no arguments, one or three arguments, missing file, table 3, seven bad files): exit not 0, empty stdout, one-line stderr, no traceback

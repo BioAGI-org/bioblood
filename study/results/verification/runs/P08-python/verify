@@ -1,0 +1,27 @@
+#!/bin/sh
+# Checks properties V1 to V6 of P08 against the app.py on disk. Exit 0 only if every check holds.
+cd "$(dirname "$0")" || exit 1
+rm -rf .verify_work
+./python -m pytest -q -p no:cacheprovider test_properties.py
+status=$?
+if [ "$status" -ne 0 ]; then
+    rm -rf .verify_work
+    echo "verify: a property check failed" >&2
+    exit 1
+fi
+cross=$(./python -m crosshair check --analysis_kind=icontract --report_all --per_condition_timeout=10 props_cross.py 2>&1)
+status=$?
+echo "$cross"
+if [ "$status" -ne 0 ]; then
+    rm -rf .verify_work
+    echo "verify: crosshair found a counterexample" >&2
+    exit 1
+fi
+if ! echo "$cross" | grep -q "Confirmed over all paths"; then
+    rm -rf .verify_work
+    echo "verify: crosshair confirmed nothing" >&2
+    exit 1
+fi
+rm -rf .verify_work
+echo "verify: all checks hold"
+exit 0

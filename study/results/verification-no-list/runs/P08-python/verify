@@ -1,0 +1,8 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+set -e
+./python -m mypy --strict --cache-dir=/dev/null app.py common.py
+./python -m pytest -q -p no:cacheprovider test_app.py
+./python prove.py
+echo "verify: all checks passed"

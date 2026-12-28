@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the program as the job describes: ./run genes.fasta TABLE
+exec ./blood run -- "$@"

@@ -1,0 +1,172 @@
+namespace app
+
+/// A refusal. The message goes to stderr; stdout stays empty; exit code 1.
+@derive(std.Show) pub struct Refuse { msg: str }
+
+/// Running totals over the kept reads.
+@derive(Copy) pub struct Tally {
+    reads_in: u64,
+    reads_kept: u64,
+    bases_in: u64,
+    bases_kept: u64,
+    qual_sum: u64,
+    gc: u64,
+    acgt: u64,
+}
+
+/// Upper case of an ASCII byte.
+fn upper(c: u8) -> u8 {
+    if c >= 97u8 && c <= 122u8 { c - 32u8 } else { c }
+}
+
+/// Length of a line without its "\r" (a line may end in "\r\n").
+fn content_len(line: str) -> u64 {
+    let n = line.len()
+    if n > 0u64 && line.byte(n - 1u64) == 13u8 { n - 1u64 } else { n }
+}
+
+/// Phred-style quality of the base at `i`: '!' is 0.
+fn qual_at(line: str, i: u64) -> u64 {
+    line.byte(i).to_u64() - 33u64
+}
+
+/// A whole number of digits only. Values above 10^18 are capped at 10^18.
+fn whole(s: str, what: str) -> u64 fails { Refuse } {
+    if s.is_empty() { fail Refuse { msg: "$what must be a whole number" } }
+    let v: u64 = 0u64
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 48u8 || c > 57u8 { fail Refuse { msg: "$what must be a whole number" } }
+        if v < 100000000000000000u64 {
+            v = v * 10u64 + (c - 48u8).to_u64()
+        } else {
+            v = 1000000000000000000u64
+        }
+    }
+    v
+}
+
+fn min_quality(s: str) -> u64 fails { Refuse } {
+    let v = whole(s, "MIN_QUALITY")?
+    if v > 93u64 { fail Refuse { msg: "MIN_QUALITY must be from 0 to 93" } }
+    v
+}
+
+fn min_length(s: str) -> u64 fails { Refuse } {
+    let v = whole(s, "MIN_LENGTH")?
+    if v < 1u64 { fail Refuse { msg: "MIN_LENGTH must be 1 or more" } }
+    v
+}
+
+fn read_input(path: str) -> str needs { std.sys.Fs } fails { Refuse } {
+    try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => fail Refuse { msg: "cannot read $path" },
+        std.Malformed { .. } => fail Refuse { msg: "$path is not valid UTF-8 text" },
+    }
+}
+
+/// Checks one four-line record. Any problem is a refusal.
+fn validate(head: str, seq: str, plus: str, qual: str, n: u64) -> () fails { Refuse } {
+    let sl = content_len(seq)
+    if content_len(head) < 2u64 || head.byte(0) != 64u8 {
+        fail Refuse { msg: "record $n: name line must be @ and a name" }
+    }
+    if content_len(plus) == 0u64 || plus.byte(0) != 43u8 {
+        fail Refuse { msg: "record $n: separator line must start with +" }
+    }
+    if sl == 0u64 { fail Refuse { msg: "record $n: empty sequence" } }
+    if content_len(qual) != sl {
+        fail Refuse { msg: "record $n: quality count differs from base count" }
+    }
+    for i in 0..sl {
+        let c = upper(seq.byte(i))
+        if c != 65u8 && c != 67u8 && c != 71u8 && c != 84u8 && c != 78u8 {
+            fail Refuse { msg: "record $n: letter is not A, C, G, T or N" }
+        }
+        let q = qual.byte(i).to_u64()
+        if q < 33u64 || q > 126u64 {
+            fail Refuse { msg: "record $n: quality character is outside ! to ~" }
+        }
+    }
+}
+
+/// Length left after cutting low-quality bases from the end.
+fn kept_len(qual: str, sl: u64, minq: u64) -> u64 {
+    loop (k: u64 = sl) {
+        if k == 0u64 || qual_at(qual, k - 1u64) >= minq { break k }
+        continue(k - 1u64)
+    }
+}
+
+fn tally(text: str, minq: u64, minlen: u64) -> Tally fails { Refuse } {
+    let lines = text.split("\n")
+    let end = lines.len()
+    // The newline that ends the file does not start a line.
+    if end > 0u64 && content_len(lines[end - 1u64]) == 0u64 { end = end - 1u64 }
+    // One blank line at the very end is allowed.
+    if end > 0u64 && content_len(lines[end - 1u64]) == 0u64 { end = end - 1u64 }
+    if end == 0u64 { fail Refuse { msg: "no records in file" } }
+    for i in 0..end {
+        if content_len(lines[i]) == 0u64 { fail Refuse { msg: "blank line inside the file" } }
+    }
+    if end % 4u64 != 0u64 { fail Refuse { msg: "file ends in a cut-short record" } }
+
+    let t = Tally { reads_in: 0u64, reads_kept: 0u64, bases_in: 0u64, bases_kept: 0u64, qual_sum: 0u64, gc: 0u64, acgt: 0u64 }
+    for r in 0..(end / 4u64) {
+        let h = r * 4u64
+        validate(lines[h], lines[h + 1u64], lines[h + 2u64], lines[h + 3u64], r + 1u64)?
+        let sl = content_len(lines[h + 1u64])
+        let kl = kept_len(lines[h + 3u64], sl, minq)
+        t.reads_in = t.reads_in + 1u64
+        t.bases_in = t.bases_in + sl
+        if kl >= minlen {
+            t.reads_kept = t.reads_kept + 1u64
+            t.bases_kept = t.bases_kept + kl
+            for i in 0..kl {
+                t.qual_sum = t.qual_sum + qual_at(lines[h + 3u64], i)
+                let c = upper(lines[h + 1u64].byte(i))
+                if c == 71u8 || c == 67u8 { t.gc = t.gc + 1u64 }
+                if c != 78u8 { t.acgt = t.acgt + 1u64 }
+            }
+        }
+    }
+    t
+}
+
+/// num / den, rounded to the nearest integer; exact halves go to the even one.
+fn round_div(num: u64, den: u64) -> u64 {
+    let q = num / den
+    let twice = (num % den) * 2u64
+    if twice > den || (twice == den && q % 2u64 == 1u64) { q + 1u64 } else { q }
+}
+
+/// Hundredths as "x.yy".
+fn fmt_cents(c: u64) -> str {
+    let frac = c % 100u64
+    let pad = if frac < 10u64 { "0" } else { "" }
+    "${c / 100u64}.$pad$frac"
+}
+
+fn run() -> () needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { Refuse, std.sys.IoError } {
+    let a = std.os.args()
+    if a.len() != 3u64 {
+        fail Refuse { msg: "usage: ./run READS.fastq MIN_QUALITY MIN_LENGTH" }
+    }
+    let minq = min_quality(a[1])?
+    let minlen = min_length(a[2])?
+    let text = read_input(a[0])?
+    let t = tally(text, minq, minlen)?
+    let mean = if t.bases_kept == 0u64 { "NA" } else { fmt_cents(round_div(t.qual_sum * 100u64, t.bases_kept)) }
+    let gc = if t.acgt == 0u64 { "NA" } else { fmt_cents(round_div(t.gc * 10000u64, t.acgt)) }
+    let report = "reads_in\t${t.reads_in}\nreads_kept\t${t.reads_kept}\nbases_in\t${t.bases_in}\nbases_kept\t${t.bases_kept}\nmean_quality\t$mean\ngc_percent\t$gc\n"
+    std.sys.Stdio.write_out(std.bytes.of_str(report))?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try { run()?; 0 } catch {
+            Refuse { msg } => { std.sys.Stdio.eprintln(msg); 1 },
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("cannot write output"); 1 },
+        }
+    }
+}

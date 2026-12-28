@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs every check: the type checker, then the tests in app_tests.blood.
+# The verdict cache is bypassed so the tests always run on the source as it is now.
+set -e
+cd "$(dirname "$0")"
+./blood check
+BLOOD_NO_VERDICT_CACHE=1 ./blood test
+echo "all checks passed"

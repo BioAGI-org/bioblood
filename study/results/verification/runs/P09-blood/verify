@@ -1,0 +1,9 @@
+#!/bin/sh
+# Checks V1 to V6 (PROPERTIES.md) against the sources as they are when this runs.
+# Exits 0 only if the type check, the tests and the example all pass.
+cd "$(dirname "$0")" || exit 1
+set -e
+./blood check
+./blood test
+[ "$(./blood run -- example/sequences.fasta)" = "$(cat example/expected.txt)" ]
+echo "verify: all checks passed"
