@@ -1,0 +1,37 @@
+/// A sequence with its name and, for sequencing reads, its base qualities. Port of the parts of
+/// `Bio.SeqRecord` that FASTA and FASTQ files need.
+namespace bio.seq_record
+
+@derive(Eq, Show)
+pub struct SeqRecord {
+    /// Identifier, such as an accession number.
+    pub id: str
+    /// Free text. In a record read from a file, this is the whole title line, `id` included.
+    pub description: str = ""
+    pub seq: str
+    /// One PHRED quality for each letter of `seq`: 10 is a 1 in 10 chance of error, 20 is
+    /// 1 in 100, and so on.
+    pub phred_quality: Option<Vec<u8>> = .None
+}
+
+/// A record from the title line of a file. The first word of the title is the `id`.
+pub fn SeqRecord.from_title(title: str, seq: str) -> SeqRecord {
+    SeqRecord { id: first_word(title), description: title.clone(), seq: seq.clone() }
+}
+
+/// The title line to write to a file: `id`, then `description` unless that already begins with
+/// `id`. Line breaks become spaces.
+pub fn SeqRecord.title(record: SeqRecord) -> str {
+    let id = on_one_line(record.id)
+    let description = on_one_line(record.description).trim()
+    if description.is_empty() { return id }
+    if first_word(description) == id { return description }
+    "$id $description"
+}
+
+priv fn first_word(text: str) -> str {
+    let (start, end) = std.text.next_word(text, 0)
+    text[start..end].clone()
+}
+
+priv fn on_one_line(text: str) -> str { text.replace("\n", " ").replace("\r", " ") }

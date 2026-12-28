@@ -1,0 +1,23 @@
+namespace bio.fasta.tests
+
+test "read a file with wrapped lines" {
+    let records = bio.fasta.parse(">one first\nACGT\nAC\n>two\nGG\n")?
+    assert records.len() == 2
+    assert records[0].id == "one"
+    assert records[0].description == "one first"
+    assert records[0].seq == "ACGTAC"
+    assert records[1].seq == "GG"
+}
+
+test "write with and without wrapping" {
+    let records = [bio.seq_record.SeqRecord { id: "one", description: "first", seq: "ACGTAC" }]
+    assert bio.fasta.write(records, .{})? == ">one first\nACGTAC\n"
+    assert bio.fasta.write(records, wrap: 4)? == ">one first\nACGT\nAC\n"
+}
+
+test "text that is not FASTA is refused" {
+    assert (try bio.fasta.parse("; note\n>one\nA\n")) == .Err(.NoTitleLine { line: "; note" })
+    assert (try bio.fasta.parse(">one\nACé\n")) == .Err(.NotAscii { title: "one" })
+    let broken = [bio.seq_record.SeqRecord { id: "one", seq: "AC\nGT" }]
+    assert (try bio.fasta.write(broken, .{})) == .Err(.LineBreakInSequence { id: "one" })
+}

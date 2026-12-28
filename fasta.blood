@@ -1,0 +1,70 @@
+/// Reading and writing FASTA. Port of the plain `fasta` format of `Bio.SeqIO.FastaIO`.
+namespace bio.fasta
+
+/// Why FASTA text could not be read or written.
+@derive(Eq, Show)
+pub enum Error {
+    /// The text must begin with `>`: no comments or blank lines before the first record.
+    NoTitleLine { line: str }
+    /// A sequence being read holds a letter that is not ASCII.
+    NotAscii { title: str }
+    /// A sequence being written holds a line break.
+    LineBreakInSequence { id: str }
+}
+
+@derive(Copy)
+pub struct WriteOptions {
+    /// Letters on each sequence line. 0 puts the whole sequence on one line.
+    pub wrap: u64 = 60
+}
+
+/// Every record in `text`, in order. White space inside a sequence is dropped.
+pub fn parse(text: str) -> Vec<bio.seq_record.SeqRecord> fails { Error } {
+    let lines = text.replace("\r\n", "\n").replace("\r", "\n").lines()
+    if !lines.is_empty() && !lines[0].starts_with(">") {
+        fail .NoTitleLine { line: lines[0].clone() }
+    }
+
+    let records: Vec<bio.seq_record.SeqRecord> = []
+    let at: u64 = 0
+    while at < lines.len() {
+        let title = lines[at][1..lines[at].len()].trim_end()
+        let sequence = ""
+        at += 1
+        while at < lines.len() && !lines[at].starts_with(">") {
+            sequence.push(lines[at].replace(" ", "").replace("\t", ""))
+            at += 1
+        }
+        if !sequence.is_ascii() { fail .NotAscii { title } }
+        records.push(bio.seq_record.SeqRecord.from_title(title, sequence))
+    }
+    records
+}
+
+/// FASTA text for `records`: `write(records, .{})`, or `write(records, wrap: 80)`.
+pub fn write(records: [bio.seq_record.SeqRecord], options: WriteOptions) -> str fails { Error } {
+    let text = ""
+    for record in records {
+        if record.seq.contains("\n") || record.seq.contains("\r") {
+            fail .LineBreakInSequence { id: record.id.clone() }
+        }
+        text.push(">${record.title()}\n")
+        push_wrapped(mut text, record.seq, options.wrap)
+    }
+    text
+}
+
+/// Add `sequence` to `text` in lines of `wrap` letters. An empty sequence has no lines, unless
+/// `wrap` is 0, when it has one empty line.
+priv fn push_wrapped(mut text: str, sequence: str, wrap: u64) {
+    let in_line: u64 = 0
+    for letter in sequence.chars() {
+        if wrap > 0 && in_line == wrap {
+            text.push("\n")
+            in_line = 0
+        }
+        text.push_scalar(letter)
+        in_line += 1
+    }
+    if in_line > 0 || wrap == 0 { text.push("\n") }
+}

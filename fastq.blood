@@ -1,0 +1,163 @@
+/// Reading and writing FASTQ: sequencing reads with a quality for each base. Port of the PHRED
+/// formats of `Bio.SeqIO.QualityIO`.
+///
+/// A record is a title, a sequence and a quality string, and the last two may be split over
+/// several lines:
+///
+///     @read1 some description
+///     ACGT
+///     +
+///     !5I~
+namespace bio.fastq
+
+/// Why FASTQ text could not be read or written.
+@derive(Eq, Show)
+pub enum Error {
+    /// A record must begin with `@`.
+    NoTitleLine { line: str }
+    /// The text finishes before the record does.
+    UnexpectedEnd { title: str }
+    /// The text finishes after a sequence, with no `+` line or qualities.
+    NoQuality { title: str }
+    /// The title may be repeated after the `+`, but then it must be the same.
+    TitlesDiffer { title: str, repeated: str }
+    /// The sequence holds white space, a control character or something that is not ASCII.
+    InvalidSequence { title: str }
+    /// There must be one quality for each letter of the sequence.
+    LengthsDiffer { title: str, sequence: u64, quality: u64 }
+    /// The character at `position` (from 0) in the quality string means nothing in this encoding.
+    InvalidQuality { title: str, position: u64 }
+    /// A record being written has no qualities.
+    MissingQuality { id: str }
+}
+
+/// How qualities are written as characters.
+@derive(Copy, Eq, Show)
+pub enum Encoding {
+    /// Quality 0 is `!`. The standard, and what Illumina 1.8 and later write.
+    Sanger
+    /// Quality 0 is `@`. Only Illumina 1.3 to 1.7.
+    Illumina
+}
+
+/// A FASTQ record as it appears in the file, with its lines joined up.
+@derive(Eq, Show)
+pub struct Entry {
+    pub title: str
+    pub seq: str
+    /// The quality characters, not yet turned into numbers.
+    pub quality: str
+}
+
+/// Every record in `text`, in order, with the qualities as numbers.
+pub fn parse(text: str, encoding: Encoding) -> Vec<bio.seq_record.SeqRecord> fails { Error } {
+    let lines = split_lines(text)
+    let records: Vec<bio.seq_record.SeqRecord> = []
+    let at: u64 = 0
+    while at < lines.len() {
+        let entry = next_entry(lines, mut at)?
+        let record = bio.seq_record.SeqRecord.from_title(entry.title, entry.seq)
+        record.phred_quality = .Some(decode(entry, encoding)?)
+        records.push(record)
+    }
+    records
+}
+
+/// Every record in `text`, leaving the quality characters alone. Follows `FastqGeneralIterator`.
+pub fn parse_entries(text: str) -> Vec<Entry> fails { Error } {
+    let lines = split_lines(text)
+    let entries: Vec<Entry> = []
+    let at: u64 = 0
+    while at < lines.len() { entries.push(next_entry(lines, mut at)?) }
+    entries
+}
+
+/// FASTQ text for `records`, four lines each. A quality too high for `encoding` (above 93 for
+/// Sanger, 62 for Illumina) is written as the highest one it has.
+pub fn write(records: [bio.seq_record.SeqRecord], encoding: Encoding) -> str fails { Error } {
+    let text = ""
+    for record in records {
+        let .Some(qualities) = record.phred_quality else {
+            fail .MissingQuality { id: record.id.clone() }
+        }
+        let title = record.title()
+        let length = record.seq.char_count()
+        if length != qualities.len() {
+            fail .LengthsDiffer { title, sequence: length, quality: qualities.len() }
+        }
+        if !is_plain(record.seq) { fail .InvalidSequence { title } }
+        text.push("@$title\n${record.seq}\n+\n${encode(qualities, encoding)}\n")
+    }
+    text
+}
+
+priv fn split_lines(text: str) -> Vec<str> {
+    text.replace("\r\n", "\n").replace("\r", "\n").lines()
+}
+
+/// Read the record that starts at line `at`, and move `at` to the line after it.
+priv fn next_entry(lines: Vec<str>, mut at: u64) -> Entry fails { Error } {
+    if !lines[at].starts_with("@") { fail .NoTitleLine { line: lines[at].clone() } }
+    let title = after_marker(lines[at])
+    at += 1
+
+    let seq = ""
+    while at < lines.len() && !lines[at].starts_with("+") {
+        seq.push(lines[at].trim_end())
+        at += 1
+    }
+    if at == lines.len() {
+        if seq.is_empty() { fail .UnexpectedEnd { title } }
+        fail .NoQuality { title }
+    }
+    let repeated = after_marker(lines[at])
+    if !repeated.is_empty() && repeated != title { fail .TitlesDiffer { title, repeated } }
+    if !is_plain(seq) { fail .InvalidSequence { title } }
+    at += 1
+
+    if at == lines.len() { fail .UnexpectedEnd { title } }
+    let quality = ""
+    // `@` is also a quality character, so it only starts a new record once this one is complete.
+    while at < lines.len() && !(lines[at].starts_with("@") && quality.char_count() >= seq.len()) {
+        quality.push(lines[at].trim_end())
+        at += 1
+    }
+    if quality.char_count() != seq.len() {
+        fail .LengthsDiffer { title, sequence: seq.len(), quality: quality.char_count() }
+    }
+    Entry { title, seq, quality }
+}
+
+/// The rest of a line that starts with `@` or `+`.
+priv fn after_marker(line: str) -> str { line[1..line.len()].trim_end() }
+
+/// Whether every character is printable ASCII and not a space.
+priv fn is_plain(sequence: str) -> bool {
+    for c in sequence.chars() { if c <= ' ' || c > '~' { return false } }
+    true
+}
+
+/// The character that stands for quality 0.
+priv fn Encoding.zero(encoding: Encoding) -> u8 {
+    match encoding { .Sanger => '!', .Illumina => '@' }
+}
+
+priv fn decode(entry: Entry, encoding: Encoding) -> Vec<u8> fails { Error } {
+    let qualities: Vec<u8> = []
+    for letter in std.bytes.of_str(entry.quality) {
+        if letter < encoding.zero() || letter > '~' {
+            fail .InvalidQuality { title: entry.title.clone(), position: qualities.len() }
+        }
+        qualities.push(letter - encoding.zero())
+    }
+    qualities
+}
+
+priv fn encode(qualities: Vec<u8>, encoding: Encoding) -> str {
+    let highest = '~' - encoding.zero()
+    let text = std.text.with_capacity(qualities.len())
+    for quality in qualities {
+        text.push_scalar((encoding.zero() + std.num.min(quality, highest)).to_u32())
+    }
+    text
+}
