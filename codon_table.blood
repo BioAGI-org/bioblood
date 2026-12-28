@@ -1,0 +1,95 @@
+/// The NCBI genetic codes. Port of `Bio.Data.CodonTable`.
+namespace bio.codon_table
+
+/// One genetic code. Each array has one byte per codon, in the order TTT, TTC, TTA, TTG, TCT ...
+pub struct CodonTable {
+    /// NCBI's number for the table: 1 is the standard code.
+    pub id: u64
+    pub name: str
+    /// The amino acid for each codon, or `*` where the codon only means stop.
+    pub amino: [u8; 64]
+    /// `M` where the codon can start a protein, else `-`.
+    pub starts: [u8; 64]
+    /// `*` where the codon can end a protein, else `-`. In a few tables a codon does both.
+    pub stops: [u8; 64]
+}
+
+/// Look a table up by its NCBI id.
+pub fn by_id(id: u64) -> Option<CodonTable> {
+    for i in 0..TABLES.len() {
+        if TABLES[i].id == id { return .Some(TABLES[i].clone()) }
+    }
+    .None
+}
+
+/// Whether some codon is both a stop and an amino acid, as in tables 27, 28 and 31.
+pub fn CodonTable.has_dual_codon(table: CodonTable) -> bool {
+    for i in 0..64 {
+        if table.stops[i] == '*' && table.amino[i] != '*' { return true }
+    }
+    false
+}
+
+/// Whether every reading of `codon` can start a protein. `codon` is upper case.
+pub fn CodonTable.is_start(table: CodonTable, codon: [u8]) -> bool {
+    let readings = possible_codons(codon)
+    !readings.is_empty() && readings.all { i => table.starts[i] == 'M' }
+}
+
+/// Whether every reading of `codon` can end a protein. `codon` is upper case.
+pub fn CodonTable.is_stop(table: CodonTable, codon: [u8]) -> bool {
+    let readings = possible_codons(codon)
+    !readings.is_empty() && readings.all { i => table.stops[i] == '*' }
+}
+
+/// The amino acid for an upper case codon, `*` for a stop, or `X` if the codon is too vague.
+/// `.None` means the codon holds something that is not a nucleotide.
+pub fn CodonTable.translate_codon(table: CodonTable, codon: [u8]) -> Option<u8> {
+    let amino: Option<u8> = .None
+    for i in possible_codons(codon) {
+        amino = match amino {
+            .None => .Some(table.amino[i])
+            .Some(seen) => .Some(merge(seen, table.amino[i]))
+        }
+    }
+    amino
+}
+
+/// One letter covering both amino acids: B is D or N, J is I or L, Z is E or Q, X is anything.
+priv fn merge(a: u8, b: u8) -> u8 {
+    if a == b { return a }
+    match (a, b) {
+        ('D', 'N') | ('N', 'D') | ('B', 'D') | ('B', 'N') => 'B'
+        ('I', 'L') | ('L', 'I') | ('J', 'I') | ('J', 'L') => 'J'
+        ('E', 'Q') | ('Q', 'E') | ('Z', 'E') | ('Z', 'Q') => 'Z'
+        _ => 'X'
+    }
+}
+
+/// Positions in the table of every plain codon that `codon` could be: `TAR` is TAA and TAG.
+/// Empty unless it is three nucleotide letters.
+priv fn possible_codons(codon: [u8]) -> Vec<u64> {
+    let found: Vec<u64> = []
+    if codon.len() != 3 { return found }
+    for a in 0..4 {
+        for b in 0..4 {
+            for c in 0..4 {
+                if could_be(codon[0], a) && could_be(codon[1], b) && could_be(codon[2], c) {
+                    found.push(a * 16 + b * 4 + c)
+                }
+            }
+        }
+    }
+    found
+}
+
+/// Whether an IUPAC letter can stand for base number `base` of `TCAG`.
+priv fn could_be(letter: u8, base: u64) -> bool {
+    let bases: str = match letter {
+        'T' | 'U' => "T", 'C' => "C", 'A' => "A", 'G' => "G"
+        'M' => "AC", 'R' => "AG", 'W' => "AT", 'S' => "CG", 'Y' => "CT", 'K' => "GT"
+        'V' => "ACG", 'H' => "ACT", 'D' => "AGT", 'B' => "CGT", 'N' | 'X' => "TCAG"
+        _ => ""
+    }
+    bases.contains("TCAG"[base..base + 1])
+}

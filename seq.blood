@@ -1,0 +1,144 @@
+/// DNA, RNA and protein sequences. Port of the functions in `Bio.Seq`.
+///
+/// A sequence is an ordinary `str`. Upper and lower case are kept, except by `translate`,
+/// which always answers in upper case.
+namespace bio.seq
+
+/// Why a sequence could not be translated.
+@derive(Eq, Show)
+pub enum Error {
+    /// There is no NCBI table with this number.
+    UnknownTable { id: u64 }
+    /// The codon holds a letter that is not a nucleotide, such as `TA?`.
+    InvalidCodon { codon: str }
+    /// `to_stop` makes no sense here: in this table a codon can be a stop and an amino acid.
+    AmbiguousStop { id: u64 }
+    /// A complete coding sequence (`cds`) must begin with a start codon.
+    NotAStartCodon { codon: str }
+    /// A complete coding sequence must be whole codons.
+    PartialCodon { length: u64 }
+    /// A complete coding sequence must finish with a stop codon.
+    NotAStopCodon { codon: str }
+    /// A complete coding sequence has only one stop codon, at the end.
+    ExtraStopCodon { codon: str }
+}
+
+/// How to translate. The defaults read the standard code straight through every stop codon.
+pub struct TranslateOptions {
+    /// NCBI genetic code number.
+    pub table: u64 = 1
+    /// What to write for a stop codon.
+    pub stop_symbol: str = "*"
+    /// Finish at the first stop codon, leaving it out.
+    pub to_stop: bool = false
+    /// Insist on one complete coding sequence: start codon, whole codons, one final stop.
+    pub cds: bool = false
+    /// Three of these make a gap in the protein. `.None` treats gaps as invalid codons.
+    pub gap: Option<u8> = .Some('-')
+}
+
+/// The pairing strand, in the same direction: `ACGT` gives `TGCA`. Reads `U` as `T`.
+pub fn complement(sequence: str) -> str {
+    map_letters(sequence, { c => complement_letter(c) })
+}
+
+/// The pairing strand read in its own direction: `AACG` gives `CGTT`.
+pub fn reverse_complement(sequence: str) -> str { reverse(complement(sequence)) }
+
+/// Like [[complement]], but the answer is RNA: `ACGT` gives `UGCA`.
+pub fn complement_rna(sequence: str) -> str { transcribe(complement(sequence)) }
+
+/// Like [[reverse_complement]], but the answer is RNA.
+pub fn reverse_complement_rna(sequence: str) -> str { reverse(complement_rna(sequence)) }
+
+/// DNA to RNA, treating the input as the coding strand: every `T` becomes `U`.
+pub fn transcribe(dna: str) -> str {
+    map_letters(dna, { c => match c { 'T' => 'U', 't' => 'u', _ => c } })
+}
+
+/// RNA to DNA: every `U` becomes `T`.
+pub fn back_transcribe(rna: str) -> str {
+    map_letters(rna, { c => match c { 'U' => 'T', 'u' => 't', _ => c } })
+}
+
+/// Nucleotides to protein: `translate("ATGGCC", .{})` gives `MA`.
+///
+/// Ambiguous codons give one letter where they can (`TAR` is a stop, `GCN` is `A`, `RAY` is `B`)
+/// and `X` where they cannot. One or two bases left over at the end are ignored.
+pub fn translate(sequence: str, options: TranslateOptions) -> str fails { Error } {
+    let .Some(table) = bio.codon_table.by_id(options.table) else {
+        fail .UnknownTable { id: options.table }
+    }
+    if options.to_stop && table.has_dual_codon() { fail .AmbiguousStop { id: table.id } }
+
+    let letters = std.bytes.of_str(std.text.ascii_upper_str(sequence))
+    let start: u64 = 0
+    let end = letters.len() - letters.len() % 3
+    let protein = ""
+    if options.cds {
+        check_cds_ends(letters, table)?
+        start = 3
+        end -= 3
+        protein.push("M")
+    }
+
+    while start < end {
+        let codon = letters.view_range(start, start + 3)
+        start += 3
+        if options.gap is .Some(gap) && codon[0] == gap && codon[1] == gap && codon[2] == gap {
+            protein.push_scalar(gap.to_u32())
+            continue
+        }
+        let .Some(amino) = table.translate_codon(codon) else {
+            fail .InvalidCodon { codon: std.text.from_utf8_lossy(codon) }
+        }
+        if amino == '*' {
+            if options.cds { fail .ExtraStopCodon { codon: std.text.from_utf8_lossy(codon) } }
+            if options.to_stop { break }
+            protein.push(options.stop_symbol)
+        } else {
+            protein.push_scalar(amino.to_u32())
+        }
+    }
+    protein
+}
+
+priv fn check_cds_ends(letters: Vec<u8>, table: bio.codon_table.CodonTable) fails { Error } {
+    let length = letters.len()
+    let first = letters.view_range(0, std.num.min(3, length))
+    if !table.is_start(first) { fail .NotAStartCodon { codon: std.text.from_utf8_lossy(first) } }
+    if length % 3 != 0 { fail .PartialCodon { length } }
+    let last = letters.view_range(length - 3, length)
+    if !table.is_stop(last) { fail .NotAStopCodon { codon: std.text.from_utf8_lossy(last) } }
+}
+
+/// The letter that pairs with `c`, keeping its case. Anything but a nucleotide code is unchanged.
+priv fn complement_letter(c: u8) -> u8 {
+    match c {
+        'A' => 'T', 'C' => 'G', 'G' => 'C', 'T' | 'U' => 'A'
+        'M' => 'K', 'K' => 'M', 'R' => 'Y', 'Y' => 'R'
+        'V' => 'B', 'B' => 'V', 'H' => 'D', 'D' => 'H'
+        'a' => 't', 'c' => 'g', 'g' => 'c', 't' | 'u' => 'a'
+        'm' => 'k', 'k' => 'm', 'r' => 'y', 'y' => 'r'
+        'v' => 'b', 'b' => 'v', 'h' => 'd', 'd' => 'h'
+        _ => c
+    }
+}
+
+/// Swap letters one for one. Only ASCII letters are passed to `swap`.
+priv fn map_letters(sequence: str, swap: u8 -> u8) -> str {
+    let result = std.text.with_capacity(sequence.len())
+    for c in sequence.chars() {
+        result.push_scalar(if c < 128 { swap(c.to_u8()).to_u32() } else { c })
+    }
+    result
+}
+
+priv fn reverse(sequence: str) -> str {
+    let letters: Vec<std.text.Char> = []
+    for c in sequence.chars() { letters.push(c) }
+    letters.reverse()
+    let result = std.text.with_capacity(sequence.len())
+    for c in letters { result.push_scalar(c) }
+    result
+}

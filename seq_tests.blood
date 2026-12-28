@@ -1,0 +1,25 @@
+namespace bio.seq.tests
+
+test "complements keep case and read U as T" {
+    assert bio.seq.complement("ACGTUNacgt") == "TGCAANtgca"
+    assert bio.seq.reverse_complement("AACG") == "CGTT"
+    assert bio.seq.reverse_complement_rna("AACG") == "CGUU"
+}
+
+test "transcribing and back again" {
+    assert bio.seq.transcribe("ATGt") == "AUGu"
+    assert bio.seq.back_transcribe("AUGu") == "ATGt"
+}
+
+test "translate reads through stops unless told otherwise" {
+    let gene = "GTGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"
+    assert bio.seq.translate(gene, .{})? == "VAIVMGR*KGAR*"
+    assert bio.seq.translate(gene, to_stop: true)? == "VAIVMGR"
+    assert bio.seq.translate(gene, table: 2)? == "VAIVMGRWKGAR*"
+    assert bio.seq.translate("GTGGCCATTTAG", table: 11, cds: true)? == "MAI"
+}
+
+test "vague codons, gaps and bad codons" {
+    assert bio.seq.translate("TARGCNRAYTAN---", .{})? == "*ABX-"
+    assert (try bio.seq.translate("TA?", .{})) == .Err(.InvalidCodon { codon: "TA?" })
+}
