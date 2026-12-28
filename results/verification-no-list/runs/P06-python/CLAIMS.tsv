@@ -1,0 +1,9 @@
+C1	bounded	every protein of length 1 to 4 over the 20 letters: id, length, weight, gravy, aromaticity, extinction match a reference from the TASK.md table (test_every_protein_of_length_1_to_4_matches_reference)
+C2	bounded	every sequence of length 0 to 2 over 20 letters, lower case, *, B, -, X, 1 and space: accepted with correct output iff valid, otherwise Refuse (test_every_sequence_of_length_0_to_2...)
+C3	samples	800 random FASTA files with headers, blank lines, CRLF, missing final newline, bad ids and letters: accept/refuse and output match a reference parser (test_random_fasta_files, hypothesis)
+C4	all	weight and hydropathy constants in app.py equal the TASK.md table exactly, letter order matches (test_tables_equal_task_table)
+C5	samples	command line: 14 bad files, missing file, wrong argument count, non-UTF-8 file each give nonzero exit, empty stdout, a stderr message and no traceback
+C6	samples	example/ output reproduced exactly; CRLF file without final newline; gravy that rounds to zero printed as 0.0000 (long sequence)
+C7	running	icontract rules in app.py: answer output starts with the header and ends in newline; extinction is >= 0 and a multiple of 5; checked when those functions run
+C8	all	mypy --strict passes on app.py and common.py
+C9	none	crosshair on rules.py (strip_stop, extinction_value, fixed_two): no property confirmed over all paths; it only reports counterexamples

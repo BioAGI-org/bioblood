@@ -1,0 +1,8 @@
+C1	bounded	Every pair of distinct 2-letter barcodes (2 samples), every read of 1 to 3 letters from ACGTN, limits 0 to 2: whole output equals a separately written reference (app_tests.blood)
+C2	bounded	Every ordered triple of distinct 1-letter barcodes (3 samples), every read of 1 to 3 letters from ACGTN, limits 0 to 3: whole output equals the reference
+C3	samples	300 seeded random runs: 2 to 5 samples, barcodes of 1 to 4 letters, reads of 1 to 8 letters with lower case and N, limits 0 to 4: output equals the reference
+C4	samples	About 40 hand-picked inputs run in memory: bad arguments, barcode file and FASTQ rules refused; CRLF, lower case, missing final newline and one trailing blank line accepted with exact output
+C5	samples	example/ run end to end through blood run: stdout equals example/expected.txt, exit 0
+C6	samples	8 hand-picked refused runs end to end: exit not 0, stdout empty, a refused message on stderr
+C7	running	requires and ensures on mismatches: 0 <= count <= barcode length, checked each time it runs (exercised by C1 to C5)
+C8	none	Not checked: unreadable files and directories passed as files; any input beyond the cases above

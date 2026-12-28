@@ -1,0 +1,12 @@
+C1	samples	The example run gives exactly example/expected.txt on stdout, exit 0, empty stderr.
+C2	bounded	Every codon of A,C,G,T,N (125) translates by the standard code; codons with N give X.
+C3	bounded	reverse_complement matches a reference for every sequence of up to 6 letters from A,C,G,T,N.
+C4	bounded	Full output (header, strand, positions, lengths, proteins, order) matches a reference for every single record of up to 6 letters from A,C,G,T,N, at MIN_LENGTH 1 and 2.
+C5	bounded	Same full comparison for every record of 1 to 4 codons from an 8-codon set (starts, stops both strands, N codon), with 0-2 letter prefixes and 0-1 letter suffix, at MIN_LENGTH 1 to 3.
+C6	bounded	MIN_LENGTH: every text of up to 2 characters from digits, + - space . e E x is accepted exactly when it is all digits and at least 1.
+C7	bounded	Each single byte as a letter inside a sequence line: accepted exactly for A,C,G,T,N in either case (ASCII only); refused otherwise.
+C8	samples	13 bad FASTA files (no records, blank only, text before first record, empty id, empty sequence, repeated id, bad letters, not UTF-8), a missing file and wrong argument counts: exit nonzero, empty stdout, no traceback.
+C9	samples	Valid variants: CRLF, no final line ending, blank lines, description after id, tab after id, mixed-case records, record order kept; header only when nothing is found.
+C10	samples	300 random files of 1-5 records (1-150 letters, mixed case, LF or CRLF) at MIN_LENGTH 1-12 match the reference output.
+C11	running	icontract rules on answer (header and six tab-separated columns) and find_orfs (strand, start<end, no stop letter in protein, span = 3 x (protein + 1)); checked each time they run, not tested apart.
+C12	all	mypy --strict finds no type errors in app.py or common.py. Static type check only; says nothing about the ORF logic.

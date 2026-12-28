@@ -1,0 +1,12 @@
+C1	bounded	Matching rule (R1 codes, R2 A-matches-R but N-not-R, R3 overlaps, circular wrap, site longer than sequence): every sequence of up to 2 codes against every site of up to 2 codes, offsets 0..len(site), both shapes; compared with a reference written in test_core.py. Also every sequence of 3 codes against every 1-code site.
+C2	bounded	Cut positions (R4 cut after OFFSET, R5 linear cuts at 0 and length dropped, circular cut at length = 0): same exhaustive sweep as C1, compared with the reference cut list.
+C3	bounded	Fragment lengths (R6 no cut or one cut on circular, R7 largest first, sum to length): same exhaustive sweep as C1, compared with the reference fragment list.
+C4	samples	Longer random inputs (hypothesis, up to 40 codes, sites up to 7 codes) compared with the reference for sites, cuts and fragments; a long site never matches a short sequence.
+C5	bounded	Allowed letters (R1, G3): every printable ASCII character tried as a site letter and as a sequence letter; accepted exactly when it is one of the 15 codes in either case.
+C6	samples	Argument refusals (G3): wrong argument counts, missing file, empty or invalid SITE, offset -1 / too big / not a number, shape not exactly linear or circular; each must exit non-zero, print nothing on stdout, print a message on stderr, and show no traceback.
+C7	samples	FASTA refusals (FASTA rules): empty file, no records, text before the first record, empty id, empty sequence, repeated id (also when the id is repeated with a description), bad letter U, space or hyphen inside a sequence, header with no sequence.
+C8	samples	Output (G2, G4, G5, R7): the folder example's expected output matched exactly, and 40 seeded random multi-record files, linear and circular, matched line by line against the reference.
+C9	samples	Input line endings (G4): the example rewritten with CRLF lines, no final newline, lower case, blank lines, a description after the id; each gives the same output.
+C10	running	icontract rules on find_sites, cut_places and fragment_lengths (sites in range, cuts sorted and unique and in range, fragment lengths positive, sorted, and summing to the length); checked each time the tests call the program.
+C11	all	Types: mypy --strict finds no type errors in app.py and the test files. Proves only the type annotations, not behaviour.
+C12	samples	crosshair search for counterexamples to the icontract rules, 3 seconds per rule. Found none, but nothing was confirmed: 'Not confirmed' is not a proof, so this is a search, not a guarantee.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs every check. Exit 0 only if all pass. Reads the source files as they are now.
+cd "$(dirname "$0")" || exit 1
+./python -m mypy --strict --cache-dir=/dev/null app.py common.py || exit 1
+./python -m pytest -q -p no:cacheprovider test_checks.py || exit 1

@@ -1,0 +1,92 @@
+namespace app_tests
+
+/// Every sequence of up to `longest` letters drawn from `alphabet`, the empty one included.
+fn all_up_to(alphabet: Vec<u64>, longest: u64) -> Vec<Vec<u64>> {
+    let out: Vec<Vec<u64>> = [[]]
+    let last: Vec<Vec<u64>> = [[]]
+    for _ in 0..longest {
+        let next: Vec<Vec<u64>> = []
+        for s in 0..last.len() {
+            for k in 0..alphabet.len() {
+                let seq = last[s].clone()
+                seq.push(alphabet[k])
+                next.push(seq.clone())
+                out.push(seq)
+            }
+        }
+        last = next
+    }
+    out
+}
+
+/// The reference: a full table, and every gap length tried on its own at cost 10 + length.
+/// It does not share code with app.best_score.
+fn naive_best(query: Vec<u64>, target: Vec<u64>) -> i64 {
+    let n = query.len()
+    let m = target.len()
+    let table: Vec<Vec<i64>> = []
+    for _ in 0..n + 1 {
+        table.push(Vec.filled(m + 1, 0))
+    }
+    let best: i64 = 0
+    for i in 1..n + 1 {
+        for j in 1..m + 1 {
+            let v: i64 = std.num.max(0, table[i - 1][j - 1] + app.BLOSUM62[query[i - 1]][target[j - 1]])
+            for k in 1..i + 1 {
+                v = std.num.max(v, table[i - k][j] - 10 - k.to_i64())
+            }
+            for k in 1..j + 1 {
+                v = std.num.max(v, table[i][j - k] - 10 - k.to_i64())
+            }
+            table[i][j] = v
+            best = std.num.max(best, v)
+        }
+    }
+    best
+}
+
+fn check_all_pairs(alphabet: Vec<u64>, longest: u64) {
+    let seqs = all_up_to(alphabet, longest)
+    for q in 0..seqs.len() {
+        for t in 0..seqs.len() {
+            let want = naive_best(seqs[q].clone(), seqs[t].clone())
+            let got = app.best_score(seqs[q].clone(), seqs[t].clone())
+            assert got == want
+        }
+    }
+}
+
+test "one letter against one letter, every pair of the 24" {
+    for a in 0..24 {
+        for b in 0..24 {
+            let q: Vec<u64> = []
+            q.push(a)
+            let t: Vec<u64> = []
+            t.push(b)
+            assert app.best_score(q, t) == std.num.max(0, app.BLOSUM62[a][b])
+        }
+    }
+}
+
+test "encode maps each letter to its row, and U and O to X" {
+    for i in 0..24 {
+        let letter = app.LETTERS[i..i + 1].clone()
+        let got = app.encode(letter)
+        assert got.len() == 1
+        assert got[0] == i
+    }
+    assert app.encode("U")[0] == 22
+    assert app.encode("O")[0] == 22
+}
+
+test "every pair of sequences up to 4 letters, over W C A D" {
+    check_all_pairs([17, 4, 0, 3], 4)
+}
+
+test "every pair of sequences up to 4 letters, over P G Y K" {
+    check_all_pairs([14, 7, 18, 11], 4)
+}
+
+test "every pair of sequences up to 7 letters, over W and C" {
+    check_all_pairs([17, 4], 7)
+}

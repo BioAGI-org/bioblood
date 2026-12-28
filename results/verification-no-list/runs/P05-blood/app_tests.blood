@@ -1,0 +1,233 @@
+namespace app_tests
+
+// The standard genetic code, written out by hand, one line per amino acid.
+fn code_lines() -> Vec<str> {
+    [
+        "A GCT GCC GCA GCG",
+        "C TGT TGC",
+        "D GAT GAC",
+        "E GAA GAG",
+        "F TTT TTC",
+        "G GGT GGC GGA GGG",
+        "H CAT CAC",
+        "I ATT ATC ATA",
+        "K AAA AAG",
+        "L TTA TTG CTT CTC CTA CTG",
+        "M ATG",
+        "N AAT AAC",
+        "P CCT CCC CCA CCG",
+        "Q CAA CAG",
+        "R CGT CGC CGA CGG AGA AGG",
+        "S TCT TCC TCA TCG AGT AGC",
+        "T ACT ACC ACA ACG",
+        "V GTT GTC GTA GTG",
+        "W TGG",
+        "Y TAT TAC",
+        "* TAA TAG TGA",
+    ]
+}
+
+/// The amino acid of a codon, from the table above.
+fn ref_aa(codon: str) -> str {
+    for line in code_lines() {
+        let parts = line.split(" ")
+        for k in 1..parts.len() {
+            if parts[k] == codon { return parts[0].clone() }
+        }
+    }
+    "?"
+}
+
+fn symbols() -> str { "ACDEFGHIKLMNPQRSTVWY*" }
+
+fn base(i: u64) -> str {
+    let bases = "ACGT"
+    bases[i..i + 1].clone()
+}
+
+/// Codon number n, from AAA (0) to TTT (63), in ACGT order.
+fn codon(n: u64) -> str {
+    let first = base(n / 16)
+    let second = base((n / 4) % 4)
+    let third = base(n % 4)
+    "${first}${second}${third}"
+}
+
+/// The number written in base 4 with `len` letters from `letters`.
+fn spell(k: u64, len: u64, letters: str) -> str {
+    let text = ""
+    let rest = k
+    for _ in 0..len {
+        let digit = rest % 4
+        text.push(letters[digit..digit + 1])
+        rest = rest / 4
+    }
+    text
+}
+
+/// The gene with the codon at position `at` (from 0) replaced.
+fn with_codon(gene: str, at: u64, new: str) -> str {
+    let text = gene[0..3 * at].clone()
+    text.push(new)
+    text.push(gene[3 * at + 3..gene.len()])
+    text
+}
+
+/// A complete coding sequence: ATG, then codons, with a stop only at the end.
+fn valid_gene(gene: str) -> bool {
+    if gene.len() == 0 || gene.len() % 3 != 0 || !gene.starts_with("ATG") { return false }
+    let last = gene.len() / 3 - 1
+    for index in 0..last + 1 {
+        let is_stop = ref_aa(gene[3 * index..3 * index + 3]) == "*"
+        if is_stop != (index == last) { return false }
+    }
+    true
+}
+
+/// The effect rules, in the order the task gives them.
+fn expected_effect(index: u64, before: str, after: str) -> str {
+    if index == 0 { return "start_lost" }
+    if before == after { return "synonymous" }
+    if after == "*" { return "nonsense" }
+    if before == "*" { return "stop_lost" }
+    "missense"
+}
+
+/// The output the task asks for, for two genes of the same length.
+fn expected(gene: str, sample: str) -> str {
+    let text = "codon\treference\tsample\tchange\teffect\n"
+    for index in 0..gene.len() / 3 {
+        let old = gene[3 * index..3 * index + 3].clone()
+        let new = sample[3 * index..3 * index + 3].clone()
+        if old == new { continue }
+        let before = ref_aa(old)
+        let after = ref_aa(new)
+        let effect = expected_effect(index, before, after)
+        text.push("${index + 1}\t${old}\t${new}\t${before}${index + 1}${after}\t${effect}\n")
+    }
+    text
+}
+
+/// Runs the program on two file texts. Returns its output, or "REFUSED" if it refuses.
+fn run_files(reference_text: str, sample_text: str) -> str {
+    try {
+        provide { std.sys.MemFs } {
+            std.sys.write_text("/r.fa", reference_text)?
+            std.sys.write_text("/s.fa", sample_text)?
+            app.answer(["/r.fa", "/s.fa"])?
+        }
+    } catch {
+        common.Refuse { .. } => { "REFUSED" }
+        std.sys.IoError { .. } => { "IOERROR" }
+    }
+}
+
+fn outcome(reference: str, sample: str) -> str {
+    run_files(">gene\n${reference}\n", ">sample\n${sample}\n")
+}
+
+test "oracle table lists each codon once" {
+    for n in 0..64u64 {
+        let c = codon(n)
+        let hits: u64 = 0
+        for line in code_lines() {
+            let parts = line.split(" ")
+            for k in 1..parts.len() {
+                if parts[k] == c { hits += 1 }
+            }
+        }
+        assert hits == 1
+    }
+}
+
+test "translate_codon is the standard code" {
+    for n in 0..64u64 {
+        let c = codon(n)
+        assert common.translate_codon(c) == ref_aa(c)
+    }
+}
+
+test "effect rules for every pair of amino acids" {
+    let s = symbols()
+    for index in 0..2u64 {
+        for i in 0..21u64 {
+            for j in 0..21u64 {
+                let before = s[i..i + 1].clone()
+                let after = s[j..j + 1].clone()
+                assert app.describe(index, before, after) == expected_effect(index, before, after)
+            }
+        }
+    }
+}
+
+test "every single codon change in every 3-codon gene" {
+    let stops = ["TAA", "TAG", "TGA"]
+    for n in 0..64u64 {
+        let c = codon(n)
+        if ref_aa(c) == "*" { continue }
+        let gene = "ATG${c}${stops[n % 3]}"
+        assert valid_gene(gene)
+        for at in 0..3u64 {
+            for m in 0..64u64 {
+                let sample = with_codon(gene, at, codon(m))
+                assert outcome(gene, sample) == expected(gene, sample)
+            }
+        }
+    }
+}
+
+test "every pair of codons in a 5-codon gene" {
+    let gene = "ATGGCTCGTAAATAA"
+    assert valid_gene(gene)
+    for a in 0..64u64 {
+        for b in 0..64u64 {
+            let sample = with_codon(with_codon(gene, 1, codon(a)), 2, codon(b))
+            assert outcome(gene, sample) == expected(gene, sample)
+        }
+    }
+    for at in [0u64, 3, 4] {
+        for m in 0..64u64 {
+            let sample = with_codon(gene, at, codon(m))
+            assert outcome(gene, sample) == expected(gene, sample)
+        }
+    }
+}
+
+test "every reference of up to 6 letters" {
+    for len in 0..7u64 {
+        let total: u64 = 1
+        for _ in 0..len { total *= 4 }
+        for k in 0..total {
+            let upper = spell(k, len, "ACGT")
+            let lower = spell(k, len, "acgt")
+            let expect = "REFUSED"
+            if valid_gene(upper) { expect = expected(upper, upper) }
+            assert outcome(upper, upper) == expect
+            assert outcome(lower, upper) == expect
+            assert outcome(upper, lower) == expect
+            assert outcome(upper, "${upper}A") == "REFUSED"
+        }
+    }
+}
+
+test "file rules and hand-picked cases" {
+    let header = "codon\treference\tsample\tchange\teffect\n"
+    assert run_files(">gene\nATGGCTCGTTGGTAA\n", ">patient\nATGGCACATTGGTAA\n") == "${header}2\tGCT\tGCA\tA2A\tsynonymous\n3\tCGT\tCAT\tR3H\tmissense\n"
+    assert run_files(">gene\r\nATGGCTCGTTGGTAA\r\n", ">p\nATGGCACATTGGTAA") == "${header}2\tGCT\tGCA\tA2A\tsynonymous\n3\tCGT\tCAT\tR3H\tmissense\n"
+    assert run_files("\n>gene desc\n\nATGGCTCGTTGGTAA\n\n", ">p\tx\nATGGCACATTGGTAA\n") == "${header}2\tGCT\tGCA\tA2A\tsynonymous\n3\tCGT\tCAT\tR3H\tmissense\n"
+    assert run_files(">gene\nATGGCTCGTTGGTAA\n", ">p\natggcacattggtaa\n") == "${header}2\tGCT\tGCA\tA2A\tsynonymous\n3\tCGT\tCAT\tR3H\tmissense\n"
+    assert run_files(">gene\nATGGCTTAA\n", ">s\nATGGCTCAA\n") == "${header}3\tTAA\tCAA\t*3Q\tstop_lost\n"
+    assert run_files(">gene\nATGGCTTAA\n", ">s\nGTGGCTTAA\n") == "${header}1\tATG\tGTG\tM1V\tstart_lost\n"
+    assert run_files(">gene\nATGGCTCGTTGGTAA\n", ">s\nATGTAAGTTTGGTAA\n") == "${header}2\tGCT\tTAA\tA2*\tnonsense\n3\tCGT\tGTT\tR3V\tmissense\n"
+    assert run_files("", ">s\nATG\n") == "REFUSED"
+    assert run_files("x\n>gene\nATGGCTTAA\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">a\nATGGCTTAA\n>b\nATGGCTTAA\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">a\nATGGCTTAA\n>a\nATGGCTTAA\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">\nATGGCTTAA\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">gene\n\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">gene\nATGGCTTAN\n", ">s\nATGGCTTAA\n") == "REFUSED"
+    assert run_files(">gene\nATGGCTTAA\n", ">s\nATGGCTTAR\n") == "REFUSED"
+    assert run_files(">gene\nATGTAAGCTTAA\n", ">s\nATGTAAGCTTAA\n") == "REFUSED"
+    assert run_files(">gene\nATGGCTTAA\n", ">s\nATGGCTTAAA\n") == "REFUSED"
+    assert run_files(">gene\nATGGCTTA\n", ">s\nATGGCTTA\n") == "REFUSED"
+}

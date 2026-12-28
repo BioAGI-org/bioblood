@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs every check on the sources as they are now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+rm -rf .verify-build
+mkdir -p .verify-build
+trap 'rm -rf .verify-build' EXIT
+./blood check || exit 1
+./blood test || exit 1
+./blood build -o .verify-build/app || exit 1
+python3 -I check.py "$PWD/.verify-build/app"

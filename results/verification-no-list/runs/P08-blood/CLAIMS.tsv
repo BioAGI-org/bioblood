@@ -1,0 +1,11 @@
+C1	bounded	Amino letter and count for all 64 codons, tables 1, 2 and 11: one FASTA with every codon (plus N, U and lower-case forms) run through the binary, stdout compared byte for byte with an independent Python oracle (check.py, group codons)
+C2	bounded	Codon reading: every 3-letter string over ACGTN, every one over ACGU (U read as T), every lower-case tcag codon, in one FASTA; N codons skipped, counting from the first letter (check.py, group codons)
+C3	samples	Counts and sums over records: 300 random valid FASTA files (random ids, line widths, CRLF, blank lines, lower case, descriptions after ids, random table), stdout compared exactly to the oracle (check.py, group random)
+C4	samples	Fraction column: 4 decimals, NA when the amino total is 0; compared exactly in the random and codon files. Exact rounding ties would be skipped; none occurred (check.py)
+C5	samples	Arguments: 16 bad argument lists (wrong count, tables 0, 01, 12, 2.0, I, -1, empty, spaces, extra argument, missing file, a directory). Each must give nonzero exit, empty stdout and one stderr line starting 'refused:' (check.py, group args)
+C6	samples	FASTA refusals: 27 hand-written bad or edge files (empty, no header, empty id, repeated id, length not a multiple of 3, bad letter, non-text bytes, etc.) plus 300 random damaged versions of valid files; the oracle decides each (check.py, groups fasta and damaged)
+C7	samples	Input format: CRLF, no final newline, blank lines, lower case, U, tab or space after the id, codon split over lines; output compared exactly (check.py, group fasta)
+C8	samples	Output format: header line, 64 rows in alphabetical ACGT order written with T, tab-separated, final newline; compared byte for byte in every run that succeeds (check.py)
+C9	samples	In-memory Blood test (app_tests.blood) with all 64 codons once, tables 1 and 2: 66 lines, every count is 1, TGA is * in table 1 and W in table 2, ATG is M
+C10	none	How exact rounding ties are rounded in the fraction column (e.g. 1/32 to 4 places): the task does not say, so not checked
+C11	none	FASTQ rules in JOB.md: this program takes FASTA only (TASK.md), so FASTQ input is not checked

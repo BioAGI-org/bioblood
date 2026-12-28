@@ -1,0 +1,10 @@
+C1	bounded	reverse_complement matches the TASK.md letter pairs for every string of length 0-3 over the 15 letters, and applying it twice gives back the string (checks_test.py)
+C2	bounded	duplicate grouping (equal, or reverse complement) and output are exact for every pair of sequences of length 1-2 and every triple of single letters (checks_test.py)
+C3	bounded	app.wrapped cuts every length 1-300 into lines of 60 with a shorter last line, no blank lines (checks_test.py; letter content not varied, the code only slices)
+C4	samples	400 random valid FASTA files (copies, reverse complements, mixed case, CRLF, blank lines, no final newline, suffixes on ids) compared with a reference model of the whole output (hypothesis, checks_test.py)
+C5	bounded	every ASCII character except CR and LF, alone and after A, is accepted only if it is an allowed letter in either case (checks_test.py)
+C6	samples	18 bad files, a missing file, a directory, and 0 or 2 arguments run through app.py: non-zero exit, empty stdout, short stderr, no traceback (checks_test.py)
+C7	samples	example/ run through app.py matches expected.txt exactly, exit 0, empty stderr; a CRLF file with no final newline gives the right output (checks_test.py)
+C8	samples	crosshair searches the four contract functions in rules.py (five conditions) for a counterexample: none found, none confirmed, so this is a search, not a proof
+C9	all	mypy --strict proves app.py and common.py have no type errors on any path (types only, not behaviour)
+C10	none	NOT CHECKED, known gap: non-ASCII characters whose upper case is an allowed letter (e.g. U+00DF ß gives SS, U+017F gives S, U+FB06 gives ST) are accepted, but TASK.md says refuse them

@@ -1,0 +1,7 @@
+C1	bounded	find_sites gives the same forward matches as a bit-set reference, for every sequence of up to 2 letters from all 15 codes and every sequence of up to 4 letters from ACGTNRY, every site of up to 2 letters, both shapes (app_tests.blood)
+C2	bounded	cut_places and fragment_lengths match the reference on the same cases, offsets 0 to site length, both shapes (app_tests.blood)
+C3	samples	answer on 300 seeded random one-record files (sequence up to 12 letters, site up to 4, any code, both shapes) gives exactly the reference output text (verify.property)
+C4	samples	hand-worked files: the example, CRLF, lower case, no final newline, id ends at space or tab, circular wrap, overlaps, ambiguity codes, cut at end of a linear site
+C5	samples	refusals in answer: wrong argument count, empty or bad site, offsets -1/7/1.5/empty, shape words, and FASTA errors (no records, text before first record, empty id or sequence, repeated id, bad letter); listed examples only
+C6	samples	built binary on the example output is byte-equal; six refused command lines give nonzero exit, empty stdout, a message on stderr and no trace (verify)
+C7	all	./blood check passes: the compiler proves the source has no type or ownership errors. This says nothing about the answers

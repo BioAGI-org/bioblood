@@ -1,0 +1,60 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+fail=0
+tmp=".verify-tmp"
+rm -rf "$tmp"
+mkdir -p "$tmp" || exit 1
+
+# Type check, then the Blood tests (app_tests.blood), with no cached verdicts.
+./blood check || fail=1
+BLOOD_NO_VERDICT_CACHE=1 ./blood test || fail=1
+
+# Command-line checks on a built binary.
+if ! ./blood build -o "$tmp/app" >"$tmp/build.log" 2>&1; then
+    echo "FAIL build"; cat "$tmp/build.log"; rm -rf "$tmp"; exit 1
+fi
+bin="$tmp/app"
+
+# A refused run: not 0, nothing on stdout, something on stderr.
+refuse() {
+    "$bin" "$@" >"$tmp/out" 2>"$tmp/err"; code=$?
+    if [ "$code" -eq 0 ] || [ -s "$tmp/out" ] || [ ! -s "$tmp/err" ]; then
+        echo "FAIL refuse (exit $code): $*"; fail=1
+    fi
+}
+
+# An accepted run: exit 0, stdout exactly the expected file.
+accept() {
+    "$bin" "$1" >"$tmp/out" 2>"$tmp/err"; code=$?
+    if [ "$code" -ne 0 ] || ! cmp -s "$tmp/out" "$2"; then
+        echo "FAIL accept: $1 (exit $code)"; fail=1
+    fi
+}
+
+refuse
+refuse "$tmp/out" "$tmp/out"
+refuse "$tmp/no-such-file.fasta"
+refuse "$tmp"
+printf '' > "$tmp/empty.fasta"
+refuse "$tmp/empty.fasta"
+printf 'ACGT\n>a\nACGT\n' > "$tmp/text-first.fasta"
+refuse "$tmp/text-first.fasta"
+printf '>a\nACXT\n' > "$tmp/bad-letter.fasta"
+refuse "$tmp/bad-letter.fasta"
+printf '>a\nACGT\n>a\nGG\n' > "$tmp/dup-id.fasta"
+refuse "$tmp/dup-id.fasta"
+printf '>a\n\n' > "$tmp/no-seq.fasta"
+refuse "$tmp/no-seq.fasta"
+
+accept example/sequences.fasta example/expected.txt
+printf '>a\r\nACGT\r\n>b\r\nacgt\r\n' > "$tmp/crlf.fasta"
+printf '>a size=2\nACGT\n' > "$tmp/crlf.want"
+accept "$tmp/crlf.fasta" "$tmp/crlf.want"
+printf '>a\nACGT' > "$tmp/nofinal.fasta"
+printf '>a size=1\nACGT\n' > "$tmp/nofinal.want"
+accept "$tmp/nofinal.fasta" "$tmp/nofinal.want"
+
+rm -rf "$tmp"
+if [ "$fail" -eq 0 ]; then echo "verify: all checks passed"; else echo "verify: FAILED"; fi
+exit "$fail"

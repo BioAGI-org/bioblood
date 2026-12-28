@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs every check on the files as they are now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+set -e
+./python -m mypy --strict --cache-dir=/dev/null app.py common.py
+./python -m pytest -q -p no:cacheprovider checks_test.py
+./python -m crosshair check --analysis_kind=icontract --report_all --per_condition_timeout=5 rules.py

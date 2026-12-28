@@ -1,0 +1,30 @@
+/// In-memory tests of the program, run by `./blood test`.
+namespace app_tests
+
+test "every codon once, tables 1 and 2" {
+    provide { std.sys.MemFs } {
+        let seq = ""
+        for a in ["T", "C", "A", "G"] {
+            for b in ["T", "C", "A", "G"] {
+                for c in ["T", "C", "A", "G"] { seq.push("$a$b$c") }
+            }
+        }
+        std.sys.write_text("/reads.fasta", ">all\n$seq\n")?
+        let one = app.answer(["/reads.fasta", "1"])?
+        let two = app.answer(["/reads.fasta", "2"])?
+        assert one.split("\n").len() == 66
+        assert two.split("\n").len() == 66
+        for line in one.split("\n") {
+            let cols = line.split("\t")
+            if cols.len() == 4 && cols[0] != "codon" {
+                assert cols[2] == "1"
+                if cols[0] == "TGA" { assert cols[1] == "*" }
+                if cols[0] == "ATG" { assert cols[1] == "M" }
+            }
+        }
+        for line in two.split("\n") {
+            let cols = line.split("\t")
+            if cols.len() == 4 && cols[0] == "TGA" { assert cols[1] == "W" }
+        }
+    }
+}

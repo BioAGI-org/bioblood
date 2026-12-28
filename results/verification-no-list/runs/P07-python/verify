@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs every check on the source as it is now. Exit 0 only if all pass.
+cd "$(dirname "$0")" || exit 1
+export PYTHONDONTWRITEBYTECODE=1
+rm -rf __pycache__ .work
+trap 'rm -rf .work .hypothesis .mypy_cache __pycache__' EXIT
+set -e
+./python -m mypy --strict app.py common.py
+out=$(./python -m crosshair check --analysis_kind=icontract --report_all --per_condition_timeout=10 rules.py 2>&1)
+echo "$out"
+echo "$out" | grep -q "info: Confirmed over all paths"
+! echo "$out" | grep -q ": error"
+./python -m pytest -q -p no:cacheprovider test_app.py

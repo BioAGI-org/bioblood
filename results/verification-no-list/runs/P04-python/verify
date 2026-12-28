@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs every check on the current source files. Exits non-zero if any check fails.
+set -e
+cd "$(dirname "$0")"
+./python -m mypy --strict app.py common.py
+./python -m pytest -q -p no:cacheprovider test_checks.py

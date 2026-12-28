@@ -1,0 +1,7 @@
+C1	bounded	Every primer of length 8 and of length 9 over ACGT (327,680 in all): name, length, gc_percent, self_complementary and tm lines equal a reference written from TASK.md (app_tests.blood, every length 8 and 9 primer).
+C2	bounded	Every sequence of 0 to 7 letters over ACGTN (97,656), and every 8-letter sequence with one of N X - U R in any place, is refused by answer (app_tests.blood, short or non-ACGT primers are refused).
+C3	samples	300 pseudo-random primers of 8 to 47 letters, half in lower case, match the reference (app_tests.blood, random primers match the reference).
+C4	samples	example/primers.tsv run through the built program: exit 0 and stdout byte-equal to example/expected.txt (verify).
+C5	samples	fixtures/ok_*.tsv (CRLF with no final line ending, blank lines, lower case) give the same stdout as the example, exit 0 (verify).
+C6	samples	fixtures/bad_*.tsv (9 invalid files), no arguments, two arguments, and a missing file: exit not 0, empty stdout, a short message on stderr (verify).
+C7	none	Not checked: an unreadable file (permissions), closed or full stdout, very long primers (over 47 letters, beyond the random samples), files that are not UTF-8, and whether the Tm formula is physically right (the reference is TASK.md's formula, not a measurement).

@@ -1,0 +1,180 @@
+namespace app
+
+/// Naive reference: each letter as the set of bases it stands for, as bits (A=1, C=2, G=4, T=8).
+fn ref_bits(letter: u8) -> u64 {
+    let codes = "ACGTRYSWKMBDHVN"
+    let bits: [u64; 15] = [1, 2, 4, 8, 5, 10, 6, 9, 12, 3, 14, 13, 11, 7, 15]
+    for i in 0..15 {
+        if codes.byte(i) == letter { return bits[i] }
+    }
+    0
+}
+
+/// A sequence letter fits a site letter when every base it stands for is allowed by the site.
+fn ref_fits(seq_letter: u8, site_letter: u8) -> bool {
+    let s = ref_bits(seq_letter)
+    (s & ref_bits(site_letter)) == s
+}
+
+fn ref_sites(seq: str, site: str, circular: bool) -> Vec<u64> {
+    let found: Vec<u64> = []
+    let n = seq.len()
+    let k = site.len()
+    if k > n { return found }
+    for start in 0..n {
+        if !circular && start + k > n { continue }
+        let fits = true
+        for j in 0..k {
+            if !ref_fits(seq.byte((start + j) % n), site.byte(j)) { fits = false }
+        }
+        if fits { found.push(start) }
+    }
+    found
+}
+
+fn ref_cuts(sites: Vec<u64>, offset: u64, n: u64, circular: bool) -> Vec<u64> {
+    let cuts: Vec<u64> = []
+    for start in sites {
+        let at = start + offset
+        if circular { at = at % n }
+        if !circular && (at == 0 || at == n) { continue }
+        if !cuts.contains(at) { cuts.push(at) }
+    }
+    cuts.sort()
+    cuts
+}
+
+fn ref_fragments(cuts: Vec<u64>, n: u64, circular: bool) -> Vec<u64> {
+    if cuts.is_empty() { return [n] }
+    let points: Vec<u64> = []
+    if !circular { points.push(0) }
+    for c in cuts { points.push(c) }
+    if !circular { points.push(n) }
+    let parts: Vec<u64> = []
+    for i in 0..points.len() - 1 { parts.push(points[i + 1] - points[i]) }
+    if circular { parts.push(points[0] + n - points[points.len() - 1]) }
+    parts.sort_by { a, b => b.cmp(a) }
+    parts
+}
+
+/// Every word of 1 to `longest` letters from `alphabet`, shortest first.
+fn all_words(alphabet: str, longest: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    let layer: Vec<str> = []
+    layer.push("")
+    for _ in 0..longest {
+        let next: Vec<str> = []
+        for w in layer {
+            for i in 0..alphabet.len() {
+                let word = w.clone()
+                word.push(alphabet[i..i + 1])
+                next.push(word)
+            }
+        }
+        for w in next { out.push(w.clone()) }
+        layer = next
+    }
+    out
+}
+
+/// The whole program on a file with this text, or "REFUSED".
+fn answer_text(text: str, args: Vec<str>) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/in.fasta", text)?
+            app.answer(args)?
+        } catch {
+            common.Refuse { .. } => "REFUSED"
+            std.sys.IoError { .. } => "IOERROR"
+        }
+    }
+}
+
+test "find, cut and fragment agree with the reference on every small case" {
+    let seqs = all_words("ACGTRYSWKMBDHVN", 2)
+    for s in all_words("ACGTNRY", 4) { seqs.push(s.clone()) }
+    let sites = all_words("ACGTRYSWKMBDHVN", 2)
+    let checked: u64 = 0
+    for seq in seqs {
+        for site in sites {
+            for circular in [false, true] {
+                let shape = if circular { app.Shape.Circular } else { app.Shape.Linear }
+                let found = app.find_sites(seq, site, shape)
+                assert found == ref_sites(seq, site, circular)
+                for offset in 0..site.len() + 1 {
+                    let cuts = app.cut_places(found, offset, seq.len(), shape)
+                    assert cuts == ref_cuts(found, offset, seq.len(), circular)
+                    let parts = app.fragment_lengths(cuts, seq.len(), shape)
+                    assert parts == ref_fragments(cuts, seq.len(), circular)
+                    checked += 1
+                }
+            }
+        }
+    }
+    assert checked > 100000
+}
+
+test "random one-record files agree with the reference" {
+    verify.property(seed: 494, trials: 300) { mut t =>
+        let alphabet = "ACGTRYSWKMBDHVN"
+        let seq = ""
+        for _ in 0..1 + t.pick(12) { let k = t.pick(15); seq.push(alphabet[k..k + 1]) }
+        let site = ""
+        for _ in 0..1 + t.pick(4) { let k = t.pick(15); site.push(alphabet[k..k + 1]) }
+        let offset = t.pick(site.len() + 1)
+        let circular = t.pick(2) == 1
+        let shape_word = if circular { "circular" } else { "linear" }
+        let got = answer_text(">rec\n$seq\n", ["/in.fasta", site.clone(), "$offset", shape_word])
+        let found = ref_sites(seq, site, circular)
+        let cuts = ref_cuts(found, offset, seq.len(), circular)
+        let shown = if cuts.is_empty() { "-" } else { std.text.join(["$c" for c in cuts], ",") }
+        let parts = ref_fragments(cuts, seq.len(), circular)
+        let want = "id\tsites\tcuts\tfragments\nrec\t${found.len()}\t$shown\t${std.text.join(["$p" for p in parts], ",")}\n"
+        got == want
+    }
+}
+
+test "the example and hand-worked files" {
+    assert answer_text(">p1\nAAAGAATTCCCCCGAATTCTT\n>p2\nACGT\n", ["/in.fasta", "GAATTC", "1", "linear"])
+        == "id\tsites\tcuts\tfragments\np1\t2\t4,14\t10,7,4\np2\t0\t-\t4\n"
+    assert answer_text(">p1\tdesc\r\n\r\naagaattcc\r\n", ["/in.fasta", "gaattc", "1", "linear"])
+        == "id\tsites\tcuts\tfragments\np1\t1\t3\t6,3\n"
+    assert answer_text(">p\nAAGAATTCC", ["/in.fasta", "GAATTC", "1", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t1\t3\t6,3\n"
+    assert answer_text(">p\nTTCAAAAGAA\n", ["/in.fasta", "GAATTC", "1", "circular"])
+        == "id\tsites\tcuts\tfragments\np\t1\t8\t10\n"
+    assert answer_text(">p\nTTCAAAAGAA\n", ["/in.fasta", "GAATTC", "1", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t0\t-\t10\n"
+    assert answer_text(">p\nAAAA\n", ["/in.fasta", "AA", "1", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t3\t1,2,3\t1,1,1,1\n"
+    assert answer_text(">p\nAC\n", ["/in.fasta", "ACG", "0", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t0\t-\t2\n"
+    assert answer_text(">p\nAG\n", ["/in.fasta", "R", "0", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t2\t1\t1,1\n"
+    assert answer_text(">p\nN\n", ["/in.fasta", "R", "0", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t0\t-\t1\n"
+    assert answer_text(">p\nGAATTC\n", ["/in.fasta", "GAATTC", "6", "linear"])
+        == "id\tsites\tcuts\tfragments\np\t1\t-\t6\n"
+}
+
+test "bad input is refused" {
+    let good = [">p\nGAATTC\n"]
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "1"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "1", "linear", "x"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "", "0", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAAXTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "7", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "-1", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "1.5", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "", "linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "1", "Linear"]) == "REFUSED"
+    assert answer_text(good[0], ["/in.fasta", "GAATTC", "1", "both"]) == "REFUSED"
+    assert answer_text("", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text("ACGT\n>p\nACGT\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">\nACGT\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">p\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">p\nAC\n>p\nGT\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">p x\nAC\n>p y\nGT\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">p\nACXT\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+    assert answer_text(">p\nAC\n>q\n", ["/in.fasta", "GAATTC", "1", "linear"]) == "REFUSED"
+}

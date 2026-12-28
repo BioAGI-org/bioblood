@@ -1,0 +1,183 @@
+// Checks for app.blood. Each test runs the program's own answer() on a file in memory.
+
+/// Every string of up to `max` letters taken from `letters`, the empty string first.
+fn strings_up_to(letters: str, max: u64) -> Vec<str> {
+    let out: Vec<str> = [""]
+    let start: u64 = 0
+    for _ in 0..max {
+        let end = out.len()
+        for i in start..end {
+            for j in 0..letters.len() {
+                let next = "${out[i]}${letters[j..j + 1]}"
+                out.push(next)
+            }
+        }
+        start = end
+    }
+    out
+}
+
+/// The complement of one letter, from a table written out here (not from app.blood).
+fn complement_of(letter: str) -> str {
+    let from = "ACGTRYSWKMBDHVN"
+    let to = "TGCAYRSWMKVHDBN"
+    for k in 0..from.len() {
+        if from[k..k + 1] == letter { return to[k..k + 1].clone() }
+    }
+    "?"
+}
+
+fn reference_rc(seq: str) -> str {
+    let out = ""
+    for i in 0..seq.len() {
+        out.push(complement_of(seq[seq.len() - 1 - i..seq.len() - i]))
+    }
+    out
+}
+
+/// Two sequences are duplicates if equal, or one is the reverse complement of the other.
+fn same_group(a: str, b: str) -> bool {
+    let x = std.text.ascii_upper_str(a)
+    let y = std.text.ascii_upper_str(b)
+    x == y || x == reference_rc(y)
+}
+
+/// The sequence in upper case, wrapped at 60 letters.
+fn wrap_reference(seq: str) -> str {
+    let out = ""
+    let p: u64 = 0
+    while p < seq.len() {
+        let e: u64 = if p + 60 < seq.len() { p + 60 } else { seq.len() }
+        out.push(seq[p..e])
+        out.push("\n")
+        p = e
+    }
+    out
+}
+
+/// The FASTA text the program should print for these sequences (ids r0, r1, ...).
+fn expected_of(seqs: Vec<str>) -> str {
+    let want = ""
+    for i in 0..seqs.len() {
+        let leader = true
+        for j in 0..i {
+            if same_group(seqs[j], seqs[i]) { leader = false }
+        }
+        if leader {
+            let size: u64 = 0
+            for j in 0..seqs.len() {
+                if same_group(seqs[j], seqs[i]) { size += 1 }
+            }
+            want.push(">r$i size=$size\n")
+            want.push(wrap_reference(std.text.ascii_upper_str(seqs[i])))
+        }
+    }
+    want
+}
+
+/// The input file text for these sequences (ids r0, r1, ...).
+fn text_of(seqs: Vec<str>) -> str {
+    let text = ""
+    for i in 0..seqs.len() {
+        text.push(">r$i\n")
+        text.push(seqs[i])
+        text.push("\n")
+    }
+    text
+}
+
+/// Runs the program on a file with this text. Returns its output, or "REFUSED".
+fn run_case(content: str) -> str {
+    provide { std.sys.MemFs } {
+        try {
+            std.sys.write_text("/reads", content)?
+            app.answer(["/reads"])?
+        } catch {
+            common.Refuse { .. } => { "REFUSED" }
+            std.sys.IoError { .. } => { "IO ERROR" }
+        }
+    }
+}
+
+test "reverse complement matches the table and is its own inverse" {
+    for s in strings_up_to("ACGTRYSWKMBDHVN", 4) {
+        let rc = common.reverse_complement(s)
+        assert rc == reference_rc(s)
+        assert common.reverse_complement(rc) == s
+    }
+}
+
+test "duplicate groups, sizes, order and first sequence for every list of up to three records" {
+    let pool: Vec<str> = ["A", "a", "T", "C", "G", "AC", "GT", "R", "Y", "RY", "N", "S"]
+    for a in 0..pool.len() {
+        let one: Vec<str> = [pool[a].clone()]
+        assert run_case(text_of(one)) == expected_of(one)
+        for b in 0..pool.len() {
+            let two: Vec<str> = [pool[a].clone(), pool[b].clone()]
+            assert run_case(text_of(two)) == expected_of(two)
+            for c in 0..pool.len() {
+                let three: Vec<str> = [pool[a].clone(), pool[b].clone(), pool[c].clone()]
+                assert run_case(text_of(three)) == expected_of(three)
+            }
+        }
+    }
+}
+
+test "long sequences wrap at 60 letters for every length from 1 to 130" {
+    let pattern = "ACGT"
+    for n in 1..131 {
+        let seq = ""
+        for k in 0..n {
+            seq.push(pattern[k % 4..k % 4 + 1])
+        }
+        let one: Vec<str> = [seq.clone()]
+        assert run_case(text_of(one)) == expected_of(one)
+    }
+}
+
+test "every single letter A to Z is accepted exactly when allowed" {
+    let allowed = "ACGTRYSWKMBDHVN"
+    let every = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    for k in 0..every.len() {
+        let letter = every[k..k + 1]
+        let ok = false
+        for j in 0..allowed.len() {
+            if allowed[j..j + 1] == letter { ok = true }
+        }
+        let got = run_case(">x\n$letter\n") != "REFUSED"
+        assert got == ok
+    }
+}
+
+test "files that must be refused" {
+    assert run_case("") == "REFUSED"
+    assert run_case("\n\n") == "REFUSED"
+    assert run_case("ACGT\n>a\nACGT\n") == "REFUSED"
+    assert run_case(">\nACGT\n") == "REFUSED"
+    assert run_case(">\tx\nACGT\n") == "REFUSED"
+    assert run_case("> \nACGT\n") == "REFUSED"
+    assert run_case(">a\n") == "REFUSED"
+    assert run_case(">a\n\n") == "REFUSED"
+    assert run_case(">a\nACGT\n>b\n") == "REFUSED"
+    assert run_case(">a\nACGT\n>a\nGG\n") == "REFUSED"
+    assert run_case(">a b\nACGT\n>a c\nGG\n") == "REFUSED"
+    assert run_case(">a\tb\nAC\n>a\tc\nAC\n") == "REFUSED"
+    assert run_case(">a\nACXT\n") == "REFUSED"
+    assert run_case(">a\nAC GT\n") == "REFUSED"
+    assert run_case(">a\nAC-GT\n") == "REFUSED"
+    assert run_case(">a\nACGU\n") == "REFUSED"
+    assert run_case(">a\nACG*\n") == "REFUSED"
+}
+
+test "files that must be accepted, with their exact output" {
+    assert run_case(">a\r\nACGT\r\n>b\r\nacgt\r\n") == ">a size=2\nACGT\n"
+    assert run_case(">a\nACGT") == ">a size=1\nACGT\n"
+    assert run_case(">a\nAC\nGT\n>b\nACGT\n") == ">a size=2\nACGT\n"
+    assert run_case(">a b\nACGT\n>c\nACGT\n") == ">a size=2\nACGT\n"
+    assert run_case("\n>a\n\nACGT\n\n") == ">a size=1\nACGT\n"
+    assert run_case(">a\nACGT\n\n>b\nTT\n") == ">a size=1\nACGT\n>b size=1\nTT\n"
+    assert run_case(">a\nAcGt\n>b\nACGT\n") == ">a size=2\nACGT\n"
+    assert run_case(">a\nRYSWKMBDHVN\n") == ">a size=1\nRYSWKMBDHVN\n"
+    assert run_case(">a\nAAAA\n>b\nCCCC\n>c\nTTTT\n") == ">a size=2\nAAAA\n>b size=1\nCCCC\n"
+    assert run_case(">a\nACGT\n>b\nACGA\n>c\nTCGT\n") == ">a size=1\nACGT\n>b size=2\nACGA\n"
+}

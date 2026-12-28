@@ -1,0 +1,171 @@
+/// Reference values, written from TASK.md, not copied from app.blood.
+fn ref_h(p: str) -> f64 {
+    if p == "AA" || p == "TT" { return -7.9 }
+    if p == "AT" { return -7.2 }
+    if p == "TA" { return -7.2 }
+    if p == "CA" || p == "TG" { return -8.5 }
+    if p == "GT" || p == "AC" { return -8.4 }
+    if p == "CT" || p == "AG" { return -7.8 }
+    if p == "GA" || p == "TC" { return -8.2 }
+    if p == "CG" { return -10.6 }
+    if p == "GC" { return -9.8 }
+    -8.0
+}
+
+fn ref_s(p: str) -> f64 {
+    if p == "AA" || p == "TT" { return -22.2 }
+    if p == "AT" { return -20.4 }
+    if p == "TA" { return -21.3 }
+    if p == "CA" || p == "TG" { return -22.7 }
+    if p == "GT" || p == "AC" { return -22.4 }
+    if p == "CT" || p == "AG" { return -21.0 }
+    if p == "GA" || p == "TC" { return -22.2 }
+    if p == "CG" { return -27.2 }
+    if p == "GC" { return -24.4 }
+    -19.9
+}
+
+fn ref_comp(c: str) -> str {
+    if c == "A" { return "T" }
+    if c == "T" { return "A" }
+    if c == "C" { return "G" }
+    "C"
+}
+
+fn ref_rc(p: str) -> str {
+    let r = ""
+    for i in 0..p.len() { r.push(ref_comp(p[p.len() - 1 - i..p.len() - i])) }
+    r
+}
+
+fn ref_tm(p: str, self_comp: bool) -> f64 {
+    let h = 0.0
+    let s = 0.0
+    let n = p.len()
+    for i in 0..n - 1 {
+        h += ref_h(p[i..i + 2])
+        s += ref_s(p[i..i + 2])
+    }
+    for end in [p[0..1].clone(), p[n - 1..n].clone()] {
+        if end == "A" || end == "T" {
+            h += 2.3
+            s += 4.1
+        } else {
+            h += 0.1
+            s += -2.8
+        }
+    }
+    s += 0.368 * (n - 1).to_f64() * std.f64.ln(0.05)
+    let k: f64 = 0.0000000125
+    if self_comp {
+        k = 0.000000025
+        s += -1.4
+    }
+    1000.0 * h / (s + 1.987 * std.f64.ln(k)) - 273.15
+}
+
+fn ref_line(name: str, p: str) -> str {
+    let gcount: u64 = 0
+    for i in 0..p.len() {
+        if p[i..i + 1] == "G" || p[i..i + 1] == "C" { gcount += 1 }
+    }
+    let same = p == ref_rc(p)
+    let gc = std.text.fmt_f64_fixed_ties_even(100.0 * gcount.to_f64() / p.len().to_f64(), 2)
+    let raw = std.text.fmt_f64_fixed_ties_even(ref_tm(p, same), 2)
+    // Shared rule in common.fixed: no minus sign on a zero that rounds to zero.
+    let tm = if raw == "-0.00" { "0.00" } else { raw }
+    let yes = if same { "yes" } else { "no" }
+    "$name\t${p.len()}\t$gc\t$yes\t$tm\n"
+}
+
+/// Every primer of length 8 and of length 9 over ACGT (327,680 of them), in one file for each length.
+test "every length 8 and 9 primer matches the reference" {
+    provide { std.sys.MemFs } {
+        for len in 8..10 {
+            let count: u64 = 1
+            for _ in 0..len { count = count * 4 }
+            let input = ""
+            let want = "name\tlength\tgc_percent\tself_complementary\ttm\n"
+            for n in 0..count {
+                let p = ""
+                let rest: u64 = n
+                for _ in 0..len {
+                    let d = rest % 4
+                    p.push("ACGT"[d..d + 1])
+                    rest = rest / 4
+                }
+                let name = "p$len-$n"
+                input.push("$name\t$p\n")
+                want.push(ref_line(name, p))
+            }
+            std.sys.write_text("/primers", input)?
+            let got = app.answer(["/primers"])?
+            let got_lines = got.split("\n")
+            let want_lines = want.split("\n")
+            std.test.assert_eq("line count", got_lines.len(), want_lines.len())
+            for i in 0..want_lines.len() {
+                std.test.assert_eq("line $i", got_lines[i], want_lines[i])
+            }
+        }
+    }
+}
+
+/// Pseudo-random primers of length 8 to 47, half of them in lower case, checked against the reference.
+test "random primers match the reference" {
+    provide { std.sys.MemFs } {
+        let state: u64 = 494
+        for _ in 0..300 {
+            state = (state * 1103515245 + 12345) % 2147483648
+            let len = 8 + state % 40
+            state = (state * 1103515245 + 12345) % 2147483648
+            let table = if state % 2 == 0 { "acgt" } else { "ACGT" }
+            let p = ""
+            let shown = ""
+            for _ in 0..len {
+                state = (state * 1103515245 + 12345) % 2147483648
+                let d = state % 4
+                p.push("ACGT"[d..d + 1])
+                shown.push(table[d..d + 1])
+            }
+            std.sys.write_text("/primers", "rand\t$shown\n")?
+            let got = app.answer(["/primers"])?
+            let want = "name\tlength\tgc_percent\tself_complementary\ttm\n"
+            want.push(ref_line("rand", p))
+            std.test.assert_eq("primer $p", got, want)
+        }
+    }
+}
+
+/// Every sequence of 0 to 7 letters from ACGTN, and every length 8 sequence with one letter that is not ACGT.
+test "short or non-ACGT primers are refused" {
+    provide { std.sys.MemFs } {
+        let letters = "ACGTN"
+        let total: u64 = 1
+        for len in 0..8 {
+            for n in 0..total {
+                let p = ""
+                let rest: u64 = n
+                for _ in 0..len {
+                    let d = rest % 5
+                    p.push(letters[d..d + 1])
+                    rest = rest / 5
+                }
+                std.sys.write_text("/primers", "x\t$p\n")?
+                let refused = try { let _ = app.answer(["/primers"])?; false } catch { common.Refuse { .. } => true }
+                assert refused
+            }
+            total = total * 5
+        }
+        let odd = ["N", "X", "-", "U", "R"]
+        for pos in 0..8 {
+            for bad in odd {
+                let head = "ACGTACGT"[0..pos]
+                let tail = "ACGTACGT"[pos + 1..8]
+                let p = "$head$bad$tail"
+                std.sys.write_text("/primers", "x\t$p\n")?
+                let refused = try { let _ = app.answer(["/primers"])?; false } catch { common.Refuse { .. } => true }
+                assert refused
+            }
+        }
+    }
+}

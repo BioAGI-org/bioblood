@@ -1,0 +1,8 @@
+C1	bounded	Every protein of 1 to 3 residues (all 8420 from the 20 letters) gives the exact output line (id, length, weight, gravy, aromaticity, extinction) that a reference typed from TASK.md gives; in app_tests.blood, in memory.
+C2	bounded	Every protein of 1 to 6 residues from C, W, Y, A and 1 to 4 from F, W, Y, G gives the exact line, so extinction and aromaticity counts are checked for all such counts.
+C3	bounded	For every protein of 1 to 3 residues, one trailing * gives the same line as without it; a * inserted before the end is refused, for 1 to 2 residues.
+C4	bounded	Every 4-residue protein whose gravy is a tiny negative float (rounds to -0.0000) prints 0.0000 with no minus sign; the test asserts such proteins exist.
+C5	samples	About 20 hand-picked bad FASTA texts are refused, and 8 hand-picked good variants (lower case, CRLF, no final newline, blank lines, id ended by tab or space, record order) are read correctly; in app_tests.blood and, for 5 bad and 2 good files, through the built program in ./verify.
+C6	samples	Wrong argument count, a missing file, and bad files in cases/bad/ are refused by the built program: exit not 0, a message on stderr, nothing on stdout (./verify).
+C7	samples	The built program's output for example/proteins.fasta is byte-identical to example/expected.txt, exit 0 (./verify).
+C8	none	Not checked: non-text bytes in a file, a lone carriage return, a tab inside a sequence, very large files, and timing.

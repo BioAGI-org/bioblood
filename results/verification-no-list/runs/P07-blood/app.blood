@@ -1,0 +1,81 @@
+namespace app
+
+const BIGGEST: u64 = 1_000_000_000_000_000_000
+
+struct Tally { name: str, reads: u64 = 0, bases: u64 = 0 }
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 3)?
+    let most = common.whole(args[2], 0, BIGGEST)?
+    let samples = common.read_pairs(args[0])?
+    check_barcodes(samples)?
+    let size = samples[0].letters.len()
+    let tallies = [Tally { name: sample.name.clone() } for sample in samples]
+    let ambiguous = Tally { name: "ambiguous" }
+    let unassigned = Tally { name: "unassigned" }
+    for read in common.read_fastq(args[1])? {
+        let length = read.seq.len()
+        if length < size {
+            add(mut unassigned, length)
+            continue
+        }
+        let distances = [mismatches(sample.letters, read.seq) for sample in samples]
+        let fewest = smallest(distances)
+        let nearest = [i for i in 0..distances.len() if distances[i] == fewest]
+        if fewest > most {
+            add(mut unassigned, length)
+        } else if nearest.len() > 1 {
+            add(mut ambiguous, length)
+        } else {
+            add(mut tallies[nearest[0]], length - size)
+        }
+    }
+    tallies.push(move ambiguous)
+    tallies.push(move unassigned)
+    let text = "sample\treads\tbases\n"
+    for tally in tallies { text.push("${tally.name}\t${tally.reads}\t${tally.bases}\n") }
+    text
+}
+
+fn check_barcodes(samples: Vec<common.Pair>) fails { common.Refuse } {
+    let size = samples[0].letters.len()
+    let seen = Set.new<str>()
+    for sample in samples {
+        let barcode = sample.letters.clone()
+        if barcode == "" || barcode.len() != size || seen.contains(barcode) || !common.all_in(barcode, "ACGT") {
+            fail common.Refuse { why: "bad barcode for ${sample.name}" }
+        }
+        seen.insert(barcode)
+    }
+}
+
+fn mismatches(barcode: str, seq: str) -> u64 requires barcode.len() <= seq.len() ensures { c => c <= barcode.len() } {
+    let count: u64 = 0
+    for at in 0..barcode.len() {
+        if barcode.byte(at) != seq.byte(at) { count += 1 }
+    }
+    count
+}
+
+fn smallest(numbers: Vec<u64>) -> u64 {
+    let least = numbers[0]
+    for number in numbers { least = std.num.min(least, number) }
+    least
+}
+
+fn add(mut tally: Tally, bases: u64) {
+    tally.reads += 1
+    tally.bases += bases
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

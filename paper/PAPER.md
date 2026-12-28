@@ -1,30 +1,28 @@
-# Write down what must be true: checks, more than language, stop silent errors in AI-written bioinformatics code
+# Ask for a second version: independent checks by AI agents, more than language, expose silent errors in bioinformatics code
 
-*First draft, 28 December 2026. Not for circulation. Text in **[square brackets]** needs a decision or a fact from Dan.*
+*Draft, 28 December 2026. Not peer reviewed. No human expert has yet reviewed the tasks, tests or properties.*
 
-**Authors:** Dan Bolser **[others? affiliation?]**. The software, experiments and this draft were produced with AI agents; see "Use of AI".
+**Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
+"Use of AI".
 
 ## Abstract
 
 **Background.** AI agents now write scientific software quickly. The errors that matter most are silent: the program finishes and gives
 a wrong answer. New programming languages promise to prevent such errors. We asked whether the choice of language does so in
-bioinformatics, or whether something else matters more.
+bioinformatics, and whether checks written by AI agents do better.
 
 **Methods.** We compared Python with Blood, a new compiled language with strict checking. We wrote ten small bioinformatics programs in both,
-with the same structure, and confirmed them against hidden tests. A script then planted 1,226 small mistakes, one at a time, by the same rules
-in each language. Next, 20 AI agents each received one correct program and six plain-language properties that should always hold, and wrote
-checks for them. We ran those checks on the 433 mistakes in the ten programs that had been silent. Criteria were
-committed to version control before each experiment.
+with the same structure, and a script planted 1,226 small mistakes in them, one at a time, by the same rules. Forty AI agents then each wrote checks for one
+correct program, working from a detailed task sheet. Half were also given six plain-language properties to check. We ran all their checks on the 433
+mistakes in the ten programs that had been silent. Criteria were committed to version control before each experiment.
 
 **Results.** The languages alone performed alike: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference
-3 percentage points, 95% interval −3 to 9). Checks written from the properties caught most of what remained. In the ten
-programs, silent errors fell from 42% to 6% of planted mistakes in Python and from 39% to 2% in Blood. By our planned measure
-the Blood checks caught more (96% against 88%), but most of that gap came from one agent's decision to test a supplied
-example. When every program was given that step, the difference was 1.7 points (−0.6 to 4.3). Of 120 claims made by the agents, one was a proof
-for all inputs.
+3 percentage points, 95% interval −3 to 9). Agents given only the task sheet caught 98.9% of the silent mistakes. Agents also given the properties caught
+fewer, 92.0% (difference −6.9 points, −14.5 to −0.6). We had expected the opposite. The better agents all compared the program with a second version of their own. The
+agents also found a silent error in one of our own programs that our 274 hidden tests had missed. Hardly any behaviour was formally proved.
 
-**Conclusions.** In these programs, checks written from stated properties did far more to expose silent errors than the choice between two
-languages. Small models could write such checks well. Deciding what must be true remains the part that needs scientific judgement.
+**Conclusions.** For these programs, having a second agent check the work against a complete specification exposed nearly every silent error, whichever language was
+used. A short list of properties narrowed the agents' attention. The strength of the approach depends on the specification, which still needs scientific judgement.
 
 ## 1. Introduction
 
@@ -50,8 +48,8 @@ its fork biop-ai, to Blood \[14\], a compiled language first published in Decemb
 advantage. We asked:
 
 1. When a correct program acquires a small mistake, does the language stop it?
-2. If someone states what must be true, and an AI agent turns that into checks, how many of the remaining mistakes are found?
-3. Does the language matter to either?
+2. If an AI agent writes checks for the program, how many of the remaining mistakes are found?
+3. Does it help to give the agent a list of what must be true?
 
 ## 2. Methods
 
@@ -107,7 +105,7 @@ refuse. The main measure was the share of planted mistakes that were silent, wit
 resampled the 11 files to obtain 95% intervals. We decided in advance that an interval for Python with `mypy` minus Blood that included zero, or
 lay below it, would count against Blood.
 
-### 2.4 Experiment B: checks written from properties
+### 2.4 Experiment B: checks written by agents, with and without a list of properties
 
 For each of the ten programs we wrote six properties in plain language, the same for both languages. Examples are:
 
@@ -117,10 +115,14 @@ For each of the ten programs we wrote six properties in plain language, the same
 
 We tested nearly all of them on random input before use.
 
-Twenty agents (Claude Haiku 5.5), one for each program and language, received the correct program,
+For the first set, twenty agents (Claude Haiku 5.5), one for each program and language, received the correct program,
 its task sheet, the properties and a page describing the tools in Table 1 with tested examples. Each wrote one command that
 checks all six properties, and stated for each how strong the check was: proved for all inputs, checked for all inputs up to a size, checked on samples,
 checked while running, or not checked. The agents knew that mistakes would be planted, but not which.
+
+Twenty more agents then had the same job without the list. The programs, task sheets, tools and rules were the same. The only differences were that the
+properties were missing and that the instructions asked for checks "that the program is correct". We decided beforehand what each result would mean: if the list
+helped, if it made no clear difference, or if it did harm.
 
 We ran each agent's command on the correct program three times, to look for false alarms, and once on every mistake that had been silent in experiment
 A for that program and language: 227 in Python and 206 in Blood. The main measure was the share caught, with each program weighted equally, and intervals from
@@ -162,37 +164,51 @@ altered comparisons and 53–54% of numbers out by one were silent in either lan
 One pattern favoured Blood, though we noticed it only afterwards. For altered arithmetic, 41% of mistakes were silent in Blood and 52% in Python with
 `mypy`. Blood stops when a count falls below zero, whereas one altered Python program reported a group of size −1 and carried on.
 
-### 3.3 Checks written from properties caught most silent mistakes
+### 3.3 Agents' checks caught nearly all silent mistakes, and a list of properties did not help
 
-![Silent errors before and after written checks](figure1.png)
+![Silent errors before and after agents' checks](figure1.png)
 
-**Figure 1.** Share of planted mistakes giving a silent wrong answer in the ten programs, with the language's own checks and after adding checks
-written by AI agents from six properties. Unweighted; mistakes in the shared files are left out.
+**Figure 1.** Share of planted mistakes giving a silent wrong answer in the ten programs: with the language's own checks, and after adding checks written by
+AI agents who had the task sheet and six properties, or the task sheet alone. Unweighted; mistakes in the shared files are left out.
 
-The agents' checks caught 193 of 227 silent mistakes in Python and 198 of 206 in Blood. In the ten programs, silent errors fell from 42% to 6% of
-planted mistakes in Python, and from 39% to 2% in Blood (Figure 1). There were no false alarms in 60 runs on correct programs.
+**Table 3. Silent mistakes caught by the agents' checks.** Each program counts equally in the percentages.
 
-Averaged over programs, the checks caught 88% in Python (75–97%) and 96% in Blood (93–99%), a difference of 8.5 points (0.7 to 20.3). By the planned
-measure, then, Blood did better.
+| | Python | Blood | Both |
+|---|---|---|---|
+| With the list of properties | 88% (193 of 227) | 96% (198 of 206) | 92.0% |
+| Without the list | 98% (225 of 227) | 99% (205 of 206) | 98.9% |
 
-We looked for the cause, which was not planned. The primer program accounted for most of the gap, with 13 of 31 caught in Python and 25 of 26 in Blood. The
-Blood agent had also compared the program's output with the worked example in the task folder, and that alone caught 12 mistakes. The Python agent had
-the same example and did not use it. When we added this comparison to all runs, the shares were 95% and 97%, a difference of 1.7
-points (−0.6 to 4.3). We conclude that the gap reflects what one agent chose to check, and not the language.
+Agents without the list caught more. The difference, with the list minus without, was −6.9 points (−14.5 to −0.6), which by our own criterion means that the list did
+harm. Without it, three of 433 silent mistakes escaped. In 120 runs on correct programs there were no false alarms.
 
-Many of the mistakes that remained broke none of the six properties. Most often they accepted input that should have been refused, which
-few properties mentioned.
+With the list, Blood did better than Python by 8.5 points (0.7 to 20.3). Most of that came from one program, for which the Blood agent had also compared the output
+with the worked example in the task folder, and the Python agent had not. When we added that comparison to every run, the difference between languages fell to 1.7 points
+(−0.6 to 4.3), an analysis we had not planned. Without the list the difference was 1.1 points (−1.8 to 5.0). We conclude that the language made little difference.
 
-### 3.4 Almost nothing was proved
+The same added comparison, planned this time, reduced the effect of the list to −3.2 points (−7.9 to 0.7). So part of the harm came from agents with the list
+not using the example they had been given.
 
-Of the 120 levels claimed, one was a proof for all inputs. It was made with CrossHair in Python, for a function with only 16 possible inputs. Another 88
-were checked for all inputs up to a stated size, 30 on samples and one while running. CrossHair did not complete proofs where the code loops over text or
-lists. Blood proves only ranges of numbers, which no agent managed to apply here.
+What the agents did suggests why the list did not help. Several who had it checked the six properties and stopped. One noted that a wrong constant in a formula would pass all its
+checks, and left it, because this was outside the list. Each of the 20 agents without the list wrote its own reference version of the program from the task sheet and compared
+the two, usually on every small input and then on random larger ones.
 
-In both languages the work was done by simple means: trying every small input, trying many random larger ones, and comparing with a second, simpler version of the
-program. On reading the claims we found one that was wrong: a check that split a sequence over two lines, where the property concerned two records.
+### 3.4 The agents found errors in our own programs
 
-### 3.5 BioBlood: a case study in checking a port
+We had treated the programs as correct, because they passed all 274 hidden tests. The agents found two faults that those tests had missed.
+
+One was a silent error. Python's `upper()` turns the letter `ß` into `SS`, so the Python programs accept a protein file containing `ß`, which the task sheet says to refuse, and
+report on two serines that are not there. The Blood programs refuse it. The other was that whole numbers of 19 digits or more were refused in both languages, though the task sheets set no limit.
+
+### 3.5 Hardly any behaviour was proved
+
+Agents stated how strong each check was. With the list, one of 120 claims was a proof for all inputs, made with CrossHair in Python for a function with 16 possible inputs. Without it,
+agents made 192 claims and called 15 of them proofs, but 12 of those said only that the types were consistent. Two were CrossHair proofs about small functions, and one was a comparison of two tables.
+
+CrossHair did not complete proofs where the code loops over text or lists. Blood proves only ranges of numbers, which no agent managed to
+apply here. In both languages the work was done by simple means: trying every small input, trying many random larger ones, and comparing with a second
+version. On reading the claims made with the list we found one that was wrong: a check that split a sequence over two lines, where the property concerned two records.
+
+### 3.6 BioBlood: a case study in checking a port
 
 The same approach was used to build BioBlood, which has modules for sequences, FASTA and FASTQ, sequence and protein measurements,
 melting temperature and pairwise alignment. The original library supplied the expected answers. For alignment, about 27,000 random cases agreed with the original in
@@ -206,54 +222,54 @@ than calling that C aligner in a loop, and 1.2 to 2 times slower than parasail, 
 
 ## 4. Discussion
 
-We set out expecting a strict new language to prevent errors that Python lets through. For these programs it did not do so clearly. A mature type
-checker gave Python much the same protection before running. What changed the outcome was a second kind of information: a statement, in
-plain language, of what must be true.
+We began with two expectations, and the results supported neither. A strict new language did not clearly prevent silent errors that Python with a mature type checker let through. A
+list of properties, written by an author who knew the programs well, made the agents' checks weaker.
 
-This fits how these mistakes work. A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge
-belongs to the problem, not the program, and someone has to supply it.
+The first result fits how these mistakes work. A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge belongs to the
+problem, and must come from a description of it.
 
-It suggests a division of labour. Agents wrote effective checks at modest cost, about 80,000–90,000 tokens each, in a familiar language and an unfamiliar one. Choosing the
-properties took knowledge of the science: that a primer and its reverse complement melt together, or that fragments must sum to the whole. Many such
-facts are known to any working biologist and are rarely written into software. We suggest writing them down as part of commissioning a program.
+The second result surprised us. The task sheets were already a good description, with numbered requirements, formulas and tables. Against that background, six properties said little that
+was new, and may have told the agents when to stop. We do not conclude that properties are useless. We conclude that a partial list can take the place of a whole specification in an agent's
+attention, and that this costs something.
 
-Three practical points follow.
+What worked was a second version, written by a different agent from the same specification, and compared with the first on many inputs. Comparing independent versions is an old idea, and
+it was once expensive. Here it cost about 85,000 tokens for each program. It is also how we checked BioBlood, with the original library as the second version.
 
-- **State what must be refused.** Most of the mistakes that survived let bad input in.
-- **Use the examples you have.** In one program, a single worked example caught 12 mistakes that the agent's property checks had missed.
-- **Say how strong a check is.** Tools use the word "proved" for different things. In Blood's `verify` package it means proved for a model that the
-  user defines, which may cover only small inputs.
+Four practical points follow.
+
+- **Write a complete specification, including what must be refused.** It served both to write the programs and to check them.
+- **Ask another agent for a second version, and compare.** Ask it to establish that the program is correct, not only that certain things are true of it.
+- **If you give a list, say that it is not complete.** We have not tested whether this is enough.
+- **Do not take "all tests pass" as proof.** Our own hidden tests missed a silent error.
 
 ### Limitations
 
-- **There was no comparison without properties.** We did not ask agents to write checks from the task sheet alone. We therefore cannot say how much of the
-  effect came from the properties and how much from asking for thorough checks at all. Several agents went beyond the properties and compared the program with a second
-  version written from the task sheet. **[This is the most important gap. See the note below.]**
+- **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page. A list of properties may help when the task is vague. That is the next
+  experiment to do.
+- **A second version shares misunderstandings.** If the specification is wrong, or both agents read it the same way, both versions will be wrong together. Our planted mistakes cannot show this.
 - **One author.** The same AI model wrote the programs, tests, properties and analysis, with an interest in Blood's success. The properties were written after
-  seeing the overall results of experiment A and some examples. **[No human expert has yet reviewed the tasks or properties.]**
-- **Planted mistakes are not real ones.** They are small and random. Agents and people also misunderstand the task, which no
-  planted mistake represents.
-- **Small scale.** There were ten short programs, and one agent for each program and language. All agents used one model.
+  seeing the overall results of experiment A and some examples. No human expert has yet reviewed the tasks or properties.
+- **Planted mistakes are not real ones.** They are small and random. The agents knew that mistakes would be planted.
+- **Small scale.** There were ten short programs, and one agent for each program, language and set of instructions. All agents used one model. The two sets ran at different times.
 - **One young language.** Blood 0.0.25 is weeks old in public. The result says nothing about languages with stronger provers, such as Dafny or Lean, where models already
   satisfy many formal specifications \[10\].
 
 ## 5. Conclusion
 
-For ten small bioinformatics programs, changing the language made little difference to how many mistakes passed silently. Checks written by AI agents from a
-short list of stated properties exposed most of them, in either language. Before asking which language an AI should write in, it is worth asking what must
-be true of the answer, and writing it down.
+For ten small bioinformatics programs, changing the language made little difference to how many mistakes passed silently, and a list of properties to check made matters worse. A second agent, given
+a complete specification and asked to establish that the program was correct, exposed 99% of them. Before asking which language an AI should write in, it is worth writing down fully what
+the program should do, and having it checked twice.
 
 ## Availability
 
-- BioBlood 0.2.0: <https://github.com/BioAGI-org/bioblood>
+- BioBlood, with this study's protocol, programs, tests, planted mistakes, agents' checks and analysis in the folder `study`: <https://github.com/BioAGI-org/bioblood>
 - biop-ai: <https://github.com/BioAGI-org/biop-ai>
-- Protocol, programs, tests, planted mistakes, agents' checks and analysis: **[not yet public; needs a repository and a DOI]**
 
 ## Use of AI
 
 Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial and wrote the checks in
-experiment B. Dan Bolser proposed comparing Blood and Python on pipelines written by agents and assessing formal verification, chose the direction at each stage, and approved
-each experiment. **[Dan: please correct this so that it describes your part accurately, and add your review of the results.]**
+experiment B. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the direction at each stage, and approved
+each experiment.
 
 ## References
 
@@ -276,11 +292,3 @@ each experiment. **[Dan: please correct this so that it describes your part accu
 17. Jia Y, Harman M. An analysis and survey of the development of mutation testing. *IEEE Transactions on Software Engineering* 2011; 37(5): 649–678. [doi:10.1109/TSE.2010.62](https://doi.org/10.1109/TSE.2010.62)
 18. Just R, Jalali D, Inozemtseva L, Ernst MD, Holmes R, Fraser G. Are mutants a valid substitute for real faults in software testing? *FSE* 2014: 654–665. [doi:10.1145/2635868.2635929](https://doi.org/10.1145/2635868.2635929)
 
----
-
-## Notes for Dan (remove before sharing)
-
-**The gap to close first.** The title claims that writing properties down is what helps. To support it we need 20 more agents who get
-the same job *without* the property list. If they catch as many mistakes, the honest title is "ask the AI for thorough checks". If they catch fewer, the title stands.
-
-**Then:** a human expert should review the ten task sheets and 60 properties, and ideally add one or two of their own.

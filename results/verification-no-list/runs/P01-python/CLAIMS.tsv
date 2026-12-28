@@ -1,0 +1,12 @@
+C1	all	mypy --strict on app.py and common.py: types only, says nothing about results
+C2	bounded	R2 trimming: every quality list up to length 6 with values 0-3, MIN_QUALITY 0-4, against an independent trim
+C3	samples	R2 trimming: 500 random quality lists (0-93) and MIN_QUALITY values, hypothesis
+C4	bounded	R3-R6 summary: every read of length 1-3 over ACGTN, qualities 0/20/40, on a grid of MIN_QUALITY and MIN_LENGTH; every pair of reads of length 1-2 (ACGN, qualities 0/40) on 3 settings; mean and GC within 0.005 of exact, 2 decimals
+C5	bounded	R5-R7 division: every top and bottom from 0 to 200; NA iff bottom is 0, else 2 decimals within 0.005 of exact
+C6	bounded	R1 arguments: every text of up to 3 characters from a 17-character alphabet (no leading zeros), and every argument count 0-5
+C7	samples	G4 and FASTQ rules: 300 random valid files, LF or CRLF, no final line end, or one final blank line, mixed case; output checked against reference
+C8	samples	FASTQ refusals: 400 random files with one of 15 kinds of invalid edit each (bad letter, bad quality, cut short, empty sequence, blank line, missing @ or +, empty file); must raise Refuse
+C9	samples	command line as a process: example output byte-equal; CRLF and no-final-newline copies same output; 13 bad command lines give nonzero exit, empty stdout, a stderr message, no traceback
+C10	none	./run wrapper from TASK.md (G1): not present in the folder, not checked
+C11	none	leading zeros such as 007 in MIN_QUALITY or MIN_LENGTH: not checked, the task does not settle them
+C12	none	MIN_LENGTH of 10^18 or more: program refuses it, task would accept it; not checked
