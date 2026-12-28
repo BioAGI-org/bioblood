@@ -1,0 +1,263 @@
+namespace app
+
+// The one error the program raises: a refusal with a short message.
+pub struct Refusal { msg: str }
+
+// Parsed FASTA: ids in file order, residues as BLOSUM62 row indices (0..23).
+pub struct Fasta { ids: Vec<str>, seqs: Vec<Vec<u8>> }
+
+pub struct Hit { score: i64, idx: u64, id: str }
+
+fn alphabet() -> str { "ARNDCQEGHILKMFPSTWYVBZX*" }
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        try {
+            let out = run(args)?
+            std.sys.Stdio.write_out(std.bytes.of_str(out))?
+            0u8
+        } catch {
+            Refusal { msg } => {
+                std.sys.Stdio.eprintln("error: $msg")
+                1u8
+            }
+            _ => {
+                std.sys.Stdio.eprintln("error: cannot write output")
+                1u8
+            }
+        }
+    }
+}
+
+fn run(args: Vec<str>) -> str needs { std.sys.Fs } fails { Refusal } {
+    if args.len() != 3u64 {
+        fail Refusal { msg: "usage: ./run query.fasta database.fasta TOP" }
+    }
+    let query = parse_fasta(read_file(args[0u64])?)?
+    if query.ids.len() != 1u64 {
+        fail Refusal { msg: "the query file must have exactly one FASTA record" }
+    }
+    let db = parse_fasta(read_file(args[1u64])?)?
+    let top = parse_top(args[2u64])?
+    let mat = blosum_scores()
+    let hits: Vec<Hit> = Vec.new()
+    for i in 0..db.ids.len() {
+        let s = best_score(query.seqs[0u64], db.seqs[i], mat)
+        if s > 0i64 {
+            hits.push(Hit { score: s, idx: i, id: db.ids[i].clone() })
+        }
+    }
+    hits.sort_by({ (a: Hit, b: Hit) -> Ordering => hit_order(a, b) })
+    let out: str = "rank\tid\tscore\n"
+    let shown = imin_u64(top, hits.len())
+    for r in 0..shown {
+        std.text.push_u64(mut out, r + 1u64)
+        out.push("\t")
+        out.push(hits[r].id)
+        out.push("\t")
+        std.text.push_i64(mut out, hits[r].score)
+        out.push("\n")
+    }
+    out
+}
+
+fn read_file(path: str) -> str needs { std.sys.Fs } fails { Refusal } {
+    try { std.sys.Fs.read_text(path)? } catch { _ => fail Refusal { msg: "cannot read $path" } }
+}
+
+fn parse_top(s: str) -> u64 fails { Refusal } {
+    let v = try { std.num.parse_u64(s)? } catch { _ => fail Refusal { msg: "TOP must be a whole number of 1 or more" } }
+    if v == 0u64 {
+        fail Refusal { msg: "TOP must be a whole number of 1 or more" }
+    }
+    v
+}
+
+fn is_space(b: u8) -> bool { b == 32 || b == 9 }
+
+fn is_blank(line: str, end: u64) -> bool {
+    for k in 0..end {
+        if !is_space(line.byte(k)) { return false }
+    }
+    true
+}
+
+// Returns the BLOSUM62 row index of a letter (U and O count as X), or -1.
+fn alpha_index(b: u8) -> i64 {
+    let c: u8 = if b >= 97 && b <= 122 { b - 32 } else { b }
+    let c2: u8 = if c == 85 || c == 79 { 88 } else { c }
+    let alpha = alphabet()
+    for k in 0..24u64 {
+        if alpha.byte(k) == c2 { return k.to_i64() }
+    }
+    -1i64
+}
+
+// The id is the text after '>' up to the first space or tab.
+fn read_id(line: str, end: u64) -> str {
+    let k: u64 = 1u64
+    while k < end && !is_space(line.byte(k)) {
+        k = k + 1u64
+    }
+    line[1u64..k].clone()
+}
+
+fn parse_fasta(text: str) -> Fasta fails { Refusal } {
+    let ids: Vec<str> = Vec.new()
+    let seqs: Vec<Vec<u8>> = Vec.new()
+    let seen: Set<str> = Set.new()
+    let open = false
+    let cur_id: str = ""
+    let cur: Vec<u8> = Vec.new()
+    for line in text.lines() {
+        let end = line.len()
+        if end > 0u64 && line.byte(end - 1u64) == 13 {
+            end = end - 1u64
+        }
+        if is_blank(line, end) { continue }
+        if line.byte(0u64) == 62 {
+            if open {
+                if cur.len() == 0u64 {
+                    fail Refusal { msg: "record $cur_id has an empty sequence" }
+                }
+                ids.push(cur_id)
+                seqs.push(cur)
+                cur = Vec.new()
+            }
+            let id = read_id(line, end)
+            if id.len() == 0u64 {
+                fail Refusal { msg: "a record has an empty id" }
+            }
+            if !seen.insert(id.clone()) {
+                fail Refusal { msg: "two records have the id $id" }
+            }
+            cur_id = id
+            open = true
+        } else {
+            if !open {
+                fail Refusal { msg: "the file has text before the first > line" }
+            }
+            for k in 0..end {
+                let idx = alpha_index(line.byte(k))
+                if idx < 0i64 {
+                    fail Refusal { msg: "record $cur_id has a letter that is not allowed" }
+                }
+                cur.push(idx.to_u8())
+            }
+        }
+    }
+    if open {
+        if cur.len() == 0u64 {
+            fail Refusal { msg: "record $cur_id has an empty sequence" }
+        }
+        ids.push(cur_id)
+        seqs.push(cur)
+    }
+    if ids.len() == 0u64 {
+        fail Refusal { msg: "a FASTA file must have at least one record" }
+    }
+    Fasta { ids: ids, seqs: seqs }
+}
+
+fn tokens(line: str) -> Vec<str> {
+    let out: Vec<str> = Vec.new()
+    for part in line.split(" ") {
+        if !part.is_empty() { out.push(part.clone()) }
+    }
+    out
+}
+
+// BLOSUM62 scores, 24 x 24, in the order of alphabet().
+fn blosum_scores() -> Vec<i64> {
+    let scores: Vec<i64> = Vec.filled(576u64, 0i64)
+    for line in matrix_text().lines() {
+        let toks = tokens(line)
+        if toks.len() < 2u64 { continue }
+        if toks[0u64].byte(0u64) == 35 { continue }
+        let second = toks[1u64].byte(0u64)
+        if !(second == 45 || (second >= 48 && second <= 57)) { continue }
+        let row = alpha_index(toks[0u64].byte(0u64)).to_u64()
+        for c in 1..toks.len() {
+            let v = std.num.parse_i64(toks[c]) ?? 0i64
+            scores[row * 24u64 + (c - 1u64)] = v
+        }
+    }
+    scores
+}
+
+fn imax(a: i64, b: i64) -> i64 { if a > b { a } else { b } }
+
+fn imin_u64(a: u64, b: u64) -> u64 { if a < b { a } else { b } }
+
+// Smith-Waterman local score with affine gaps: first gap letter 11, each further 1.
+// Only two rows of cells are kept, so memory is proportional to the query length.
+fn best_score(q: [u8], d: [u8], mat: [i64]) -> i64 {
+    let m = q.len()
+    let n = d.len()
+    let h: Vec<i64> = Vec.filled(m + 1u64, 0i64)
+    let f: Vec<i64> = Vec.filled(m + 1u64, -1000000000000000i64)
+    let best: i64 = 0i64
+    for i in 0..n {
+        let col = d[i].to_u64()
+        let diag: i64 = 0i64
+        let left: i64 = 0i64
+        let e: i64 = -1000000000000000i64
+        for j in 1..(m + 1u64) {
+            let row = q[j - 1u64].to_u64()
+            let up = h[j]
+            let fj = imax(up - 11i64, f[j] - 1i64)
+            e = imax(left - 11i64, e - 1i64)
+            let s = diag + mat[row * 24u64 + col]
+            let v = imax(imax(0i64, s), imax(e, fj))
+            f[j] = fj
+            h[j] = v
+            diag = up
+            left = v
+            if v > best { best = v }
+        }
+    }
+    best
+}
+
+// Higher score first; equal scores keep database order.
+fn hit_order(a: Hit, b: Hit) -> Ordering {
+    if a.score != b.score { return b.score.cmp(a.score) }
+    a.idx.cmp(b.idx)
+}
+
+fn matrix_text() -> str {
+    r#"
+#  Matrix made by matblas from blosum62.iij
+#  * column uses minimum score
+#  BLOSUM Clustered Scoring Matrix in 1/2 Bit Units
+#  Blocks Database = /data/blocks_5.0/blocks.dat
+#  Cluster Percentage: >= 62
+#  Entropy =   0.6979, Expected =  -0.5209
+   A  R  N  D  C  Q  E  G  H  I  L  K  M  F  P  S  T  W  Y  V  B  Z  X  *
+A  4 -1 -2 -2  0 -1 -1  0 -2 -1 -1 -1 -1 -2 -1  1  0 -3 -2  0 -2 -1  0 -4 
+R -1  5  0 -2 -3  1  0 -2  0 -3 -2  2 -1 -3 -2 -1 -1 -3 -2 -3 -1  0 -1 -4 
+N -2  0  6  1 -3  0  0  0  1 -3 -3  0 -2 -3 -2  1  0 -4 -2 -3  3  0 -1 -4 
+D -2 -2  1  6 -3  0  2 -1 -1 -3 -4 -1 -3 -3 -1  0 -1 -4 -3 -3  4  1 -1 -4 
+C  0 -3 -3 -3  9 -3 -4 -3 -3 -1 -1 -3 -1 -2 -3 -1 -1 -2 -2 -1 -3 -3 -2 -4 
+Q -1  1  0  0 -3  5  2 -2  0 -3 -2  1  0 -3 -1  0 -1 -2 -1 -2  0  3 -1 -4 
+E -1  0  0  2 -4  2  5 -2  0 -3 -3  1 -2 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4 
+G  0 -2  0 -1 -3 -2 -2  6 -2 -4 -4 -2 -3 -3 -2  0 -2 -2 -3 -3 -1 -2 -1 -4 
+H -2  0  1 -1 -3  0  0 -2  8 -3 -3 -1 -2 -1 -2 -1 -2 -2  2 -3  0  0 -1 -4 
+I -1 -3 -3 -3 -1 -3 -3 -4 -3  4  2 -3  1  0 -3 -2 -1 -3 -1  3 -3 -3 -1 -4 
+L -1 -2 -3 -4 -1 -2 -3 -4 -3  2  4 -2  2  0 -3 -2 -1 -2 -1  1 -4 -3 -1 -4 
+K -1  2  0 -1 -3  1  1 -2 -1 -3 -2  5 -1 -3 -1  0 -1 -3 -2 -2  0  1 -1 -4 
+M -1 -1 -2 -3 -1  0 -2 -3 -2  1  2 -1  5  0 -2 -1 -1 -1 -1  1 -3 -1 -1 -4 
+F -2 -3 -3 -3 -2 -3 -3 -3 -1  0  0 -3  0  6 -4 -2 -2  1  3 -1 -3 -3 -1 -4 
+P -1 -2 -2 -1 -3 -1 -1 -2 -2 -3 -3 -1 -2 -4  7 -1 -1 -4 -3 -2 -2 -1 -2 -4 
+S  1 -1  1  0 -1  0  0  0 -1 -2 -2  0 -1 -2 -1  4  1 -3 -2 -2  0  0  0 -4 
+T  0 -1  0 -1 -1 -1 -1 -2 -2 -1 -1 -1 -1 -2 -1  1  5 -2 -2  0 -1 -1  0 -4 
+W -3 -3 -4 -4 -2 -2 -3 -2 -2 -3 -2 -3 -1  1 -4 -3 -2 11  2 -3 -4 -3 -2 -4 
+Y -2 -2 -2 -3 -2 -1 -2 -3  2 -1 -1 -2 -1  3 -3 -2 -2  2  7 -1 -3 -2 -1 -4 
+V  0 -3 -3 -3 -1 -2 -2 -3 -3  3  1 -2  1 -1 -2 -2  0 -3 -1  4 -3 -2 -1 -4 
+B -2 -1  3  4 -3  0  1 -1  0 -3 -4  0 -3 -3 -2  0 -1 -4 -3 -3  4  1 -1 -4 
+Z -1  0  0  1 -3  3  4 -2  0 -3 -3  1 -1 -3 -1  0 -1 -3 -2 -2  1  4 -1 -4 
+X  0 -1 -1 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2  0  0 -2 -1 -1 -1 -1 -1 -4 
+* -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4 -4  1 
+"#
+}

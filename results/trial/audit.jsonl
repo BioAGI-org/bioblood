@@ -1,0 +1,8 @@
+{"folder": "P01-py-1", "models": ["claude-haiku-5-5"], "tool_calls": 6, "outside": ["...", "~"]}
+{"folder": "P01-py-lib-1", "models": ["claude-haiku-5-5"], "tool_calls": 11, "outside": ["/tmp/x", "~"]}
+{"folder": "P01-bl-1", "models": ["claude-haiku-5-5"], "tool_calls": 10, "outside": ["..", "..end", "..kl", "..s.len", "..sl", "/tmp/err_", "/tmp/x", "~"]}
+{"folder": "P01-bl-lib-1", "models": ["claude-haiku-5-5"], "tool_calls": 12, "outside": ["..", "../run", "..keep", "..s.len", "..seq.len", "~"]}
+{"folder": "P04-py-1", "models": ["claude-haiku-5-5"], "tool_calls": 10, "outside": ["..n", "/tmp", "/tmp/bigdb.fasta", "/tmp/bigq.fasta", "/tmp/x"]}
+{"folder": "P04-py-lib-1", "models": ["claude-haiku-5-5"], "tool_calls": 13, "outside": ["../../../../../bin/python", "/home/danbolser/Build/blood-vs-python-runs/tools/py-lib/bin/python", "/home/danbolser/Build/blood-vs-python-runs/tools/py-lib/lib/python3.12/site-packages/Bio", "/tmp/x"]}
+{"folder": "P04-bl-1", "models": ["claude-haiku-5-5"], "tool_calls": 11, "outside": ["..", "..23", "..24u64", "..db.ids.len", "..end", "..k", "..n", "..shown", "..toks.len"]}
+{"folder": "P04-bl-lib-1", "models": ["claude-haiku-5-5"], "tool_calls": 17, "outside": ["..", "...", "../example/database.fasta", "../run", "..24", "..db.len", "..i", "..line.len", "..q.len", "..rest.len", "..s.len", "..shown", "/tmp", "/tmp/err", "/tmp/x"]}

@@ -1,0 +1,200 @@
+namespace app
+
+/// A refusal: the input or the arguments are not valid for this program.
+pub struct Refused { msg: str }
+
+/// One FASTA record: its id and its letters as alphabet codes (0..24).
+pub struct Record { id: str, codes: Vec<u64> }
+
+/// A database protein that scores above 0.
+@derive(Copy) pub struct Hit { score: i64, index: u64 }
+
+/// The 24 letters of the BLOSUM62 matrix, in matrix order.
+const LETTERS: str = "ARNDCQEGHILKMFPSTWYVBZX*"
+/// BLOSUM62 scores, row by row, in the order of LETTERS (from blosum62.txt).
+const SCORES: [i64; 576] = [
+    4, -1, -2, -2, 0, -1, -1, 0, -2, -1, -1, -1, -1, -2, -1, 1, 0, -3, -2, 0, -2, -1, 0, -4,
+    -1, 5, 0, -2, -3, 1, 0, -2, 0, -3, -2, 2, -1, -3, -2, -1, -1, -3, -2, -3, -1, 0, -1, -4,
+    -2, 0, 6, 1, -3, 0, 0, 0, 1, -3, -3, 0, -2, -3, -2, 1, 0, -4, -2, -3, 3, 0, -1, -4,
+    -2, -2, 1, 6, -3, 0, 2, -1, -1, -3, -4, -1, -3, -3, -1, 0, -1, -4, -3, -3, 4, 1, -1, -4,
+    0, -3, -3, -3, 9, -3, -4, -3, -3, -1, -1, -3, -1, -2, -3, -1, -1, -2, -2, -1, -3, -3, -2, -4,
+    -1, 1, 0, 0, -3, 5, 2, -2, 0, -3, -2, 1, 0, -3, -1, 0, -1, -2, -1, -2, 0, 3, -1, -4,
+    -1, 0, 0, 2, -4, 2, 5, -2, 0, -3, -3, 1, -2, -3, -1, 0, -1, -3, -2, -2, 1, 4, -1, -4,
+    0, -2, 0, -1, -3, -2, -2, 6, -2, -4, -4, -2, -3, -3, -2, 0, -2, -2, -3, -3, -1, -2, -1, -4,
+    -2, 0, 1, -1, -3, 0, 0, -2, 8, -3, -3, -1, -2, -1, -2, -1, -2, -2, 2, -3, 0, 0, -1, -4,
+    -1, -3, -3, -3, -1, -3, -3, -4, -3, 4, 2, -3, 1, 0, -3, -2, -1, -3, -1, 3, -3, -3, -1, -4,
+    -1, -2, -3, -4, -1, -2, -3, -4, -3, 2, 4, -2, 2, 0, -3, -2, -1, -2, -1, 1, -4, -3, -1, -4,
+    -1, 2, 0, -1, -3, 1, 1, -2, -1, -3, -2, 5, -1, -3, -1, 0, -1, -3, -2, -2, 0, 1, -1, -4,
+    -1, -1, -2, -3, -1, 0, -2, -3, -2, 1, 2, -1, 5, 0, -2, -1, -1, -1, -1, 1, -3, -1, -1, -4,
+    -2, -3, -3, -3, -2, -3, -3, -3, -1, 0, 0, -3, 0, 6, -4, -2, -2, 1, 3, -1, -3, -3, -1, -4,
+    -1, -2, -2, -1, -3, -1, -1, -2, -2, -3, -3, -1, -2, -4, 7, -1, -1, -4, -3, -2, -2, -1, -2, -4,
+    1, -1, 1, 0, -1, 0, 0, 0, -1, -2, -2, 0, -1, -2, -1, 4, 1, -3, -2, -2, 0, 0, 0, -4,
+    0, -1, 0, -1, -1, -1, -1, -2, -2, -1, -1, -1, -1, -2, -1, 1, 5, -2, -2, 0, -1, -1, 0, -4,
+    -3, -3, -4, -4, -2, -2, -3, -2, -2, -3, -2, -3, -1, 1, -4, -3, -2, 11, 2, -3, -4, -3, -2, -4,
+    -2, -2, -2, -3, -2, -1, -2, -3, 2, -1, -1, -2, -1, 3, -3, -2, -2, 2, 7, -1, -3, -2, -1, -4,
+    0, -3, -3, -3, -1, -2, -2, -3, -3, 3, 1, -2, 1, -1, -2, -2, 0, -3, -1, 4, -3, -2, -1, -4,
+    -2, -1, 3, 4, -3, 0, 1, -1, 0, -3, -4, 0, -3, -3, -2, 0, -1, -4, -3, -3, 4, 1, -1, -4,
+    -1, 0, 0, 1, -3, 3, 4, -2, 0, -3, -3, 1, -1, -3, -1, 0, -1, -3, -2, -2, 1, 4, -1, -4,
+    0, -1, -1, -1, -2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -2, 0, 0, -2, -1, -1, -1, -1, -1, -4,
+    -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, 1,
+]
+/// A gap costs GAP_OPEN for its first letter and GAP_EXTEND for each letter after that.
+const GAP_OPEN: i64 = 11
+const GAP_EXTEND: i64 = 1
+const NEG_INF: i64 = -1000000000000000
+
+/// Alphabet code of a letter (case ignored); U and O count as X; 99 if not allowed.
+fn letter_code(b: u8) -> u64 {
+    let up: u8 = if b >= 97 && b <= 122 { b - 32 } else { b }
+    if up == 85 || up == 79 { return 22 }
+    for k in 0..24 {
+        if LETTERS.byte(k) == up { return k }
+    }
+    99
+}
+
+/// The id of a header line: the text after '>' up to the first space or tab.
+fn header_id(line: str) -> str {
+    let rest: view str = line[1..line.len()]
+    for i in 0..rest.len() {
+        let b = rest.byte(i)
+        if b == 32 || b == 9 { return rest[0..i].clone() }
+    }
+    rest.clone()
+}
+
+fn make_record(move id: str, move codes: Vec<u64>) -> Record fails { Refused } {
+    if id.is_empty() { fail Refused { msg: "a FASTA record has an empty id" } }
+    if codes.len() == 0 { fail Refused { msg: "a FASTA record has an empty sequence" } }
+    Record { id: id, codes: codes }
+}
+
+fn parse_fasta(text: str) -> Vec<Record> fails { Refused } {
+    let recs: Vec<Record> = Vec.new()
+    let have: bool = false
+    let id: str = ""
+    let codes: Vec<u64> = Vec.new()
+    for raw in text.lines() {
+        let line: str = raw.trim()
+        if line.is_empty() { continue }
+        if line.byte(0) == 62 {
+            if have { recs.push(make_record(id, codes)?) }
+            id = header_id(line)
+            codes = Vec.new()
+            have = true
+        } else {
+            if !have { fail Refused { msg: "FASTA text appears before the first '>' line" } }
+            for k in 0..line.len() {
+                let c = letter_code(line.byte(k))
+                if c > 23 { fail Refused { msg: "a FASTA sequence has a letter that is not allowed" } }
+                codes.push(c)
+            }
+        }
+    }
+    if have { recs.push(make_record(id, codes)?) }
+    if recs.len() == 0 { fail Refused { msg: "the FASTA file has no records" } }
+    recs
+}
+
+fn check_unique(recs: Vec<Record>) -> () fails { Refused } {
+    let seen: Set<str> = Set.new()
+    for r in recs {
+        if !seen.insert(r.id.clone()) { fail Refused { msg: "two FASTA records have the same id" } }
+    }
+}
+
+fn load(path: str) -> Vec<Record> needs { std.sys.Fs } fails { Refused, std.sys.IoError, std.Malformed } {
+    parse_fasta(std.sys.Fs.read_text(path)?)?
+}
+
+fn parse_top(s: str) -> u64 fails { Refused } {
+    if s.len() == 0 || s.len() > 18 { fail Refused { msg: "TOP must be a whole number of 1 or more" } }
+    let v: u64 = 0
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b < 48 || b > 57 { fail Refused { msg: "TOP must be a whole number of 1 or more" } }
+        v = v * 10 + (b - 48).to_u64()
+    }
+    if v == 0 { fail Refused { msg: "TOP must be a whole number of 1 or more" } }
+    v
+}
+
+/// Best local alignment score (Smith-Waterman with affine gaps, Gotoh's method).
+fn best_score(q: Vec<u64>, t: Vec<u64>) -> i64 {
+    let n = t.len()
+    let h: Vec<i64> = Vec.filled(n + 1, 0)
+    let f: Vec<i64> = Vec.filled(n + 1, NEG_INF)
+    let best: i64 = 0
+    for i in 0..q.len() {
+        let qa = q[i]
+        let diag: i64 = 0
+        let left: i64 = 0
+        let e: i64 = NEG_INF
+        for j in 1..=n {
+            let up = h[j]
+            e = std.num.max(left - GAP_OPEN, e - GAP_EXTEND)
+            let fv = std.num.max(up - GAP_OPEN, f[j] - GAP_EXTEND)
+            f[j] = fv
+            let s = diag + SCORES[qa * 24 + t[j - 1]]
+            let hv = std.num.max(std.num.max(0, s), std.num.max(e, fv))
+            if hv > best { best = hv }
+            diag = up
+            h[j] = hv
+            left = hv
+        }
+    }
+    best
+}
+
+fn run() -> () needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { Refused, std.sys.IoError, std.Malformed } {
+    let args: Vec<str> = std.os.args()
+    if args.len() != 3 { fail Refused { msg: "usage: ./run QUERY.fasta DATABASE.fasta TOP" } }
+    let top = parse_top(args[2])?
+    let query = load(args[0])?
+    if query.len() != 1 { fail Refused { msg: "the query file must have exactly one record" } }
+    let db = load(args[1])?
+    check_unique(db)?
+    let hits: Vec<Hit> = Vec.new()
+    for k in 0..db.len() {
+        let s = best_score(query[0].codes, db[k].codes)
+        if s > 0 { hits.push(Hit { score: s, index: k }) }
+    }
+    hits.sort_by { (a: Hit, b: Hit) -> std.Ordering =>
+        if a.score != b.score {
+            if a.score > b.score { .Less } else { .Greater }
+        } else if a.index < b.index { .Less } else { .Greater }
+    }
+    let out = std.bytes.Bytes.new()
+    out.push_str("rank\tid\tscore\n")
+    let shown = std.num.min(top, hits.len())
+    for r in 0..shown {
+        let score = hits[r].score
+        let idx = hits[r].index
+        out.push_u64(r + 1)
+        out.push_byte(9)
+        out.push_str(db[idx].id)
+        out.push_byte(9)
+        out.push_i64(score)
+        out.push_byte(10)
+    }
+    std.sys.Stdio.write_out(out.view_of())?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try { run()?; 0 } catch {
+            Refused { msg } => {
+                std.sys.Stdio.eprintln("error: $msg")
+                1
+            }
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("error: a file could not be read or written")
+                1
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("error: a file is not valid UTF-8 text")
+                1
+            }
+        }
+    }
+}

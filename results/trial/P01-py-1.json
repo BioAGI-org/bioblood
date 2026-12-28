@@ -1,0 +1,230 @@
+{
+ "task": "P01",
+ "build": "no build script",
+ "tests": [
+  {
+   "name": "mixed reads",
+   "covers": "R2 R3 R4 R5 R6",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "random reads",
+   "covers": "R2 R3 R4 R5 R6",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "no trimming",
+   "covers": "R1 R2 R3",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "highest quality",
+   "covers": "R1 R2",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "nothing kept",
+   "covers": "R3 R7",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "only N kept",
+   "covers": "R6 R7",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "lower case",
+   "covers": "FASTQ R6",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "Windows line ends",
+   "covers": "G4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "no final line end",
+   "covers": "G4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "one blank line at the end",
+   "covers": "FASTQ",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "empty reads file",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "qualities cut short",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "too many qualities",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "no plus line",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "name without @",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "bad base",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "space in qualities",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "empty read",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "blank line between reads",
+   "covers": "G3 FASTQ",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '-1'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '94'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument 'x'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '2.5'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument ''",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '0'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '-3'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument 'five'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "missing file",
+   "covers": "G3",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "too few arguments",
+   "covers": "G3",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "too many arguments",
+   "covers": "G3",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  }
+ ]
+}

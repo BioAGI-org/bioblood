@@ -1,0 +1,230 @@
+{
+ "task": "P04",
+ "build": "built",
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "covers": "R3 R4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "only the top 3",
+   "covers": "R5",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "equal scores",
+   "covers": "R4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "no hits",
+   "covers": "R5",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "one hit scores 0",
+   "covers": "R5",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "one long gap",
+   "covers": "R3",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "gap of one",
+   "covers": "R3",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "U and O",
+   "covers": "R2",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "B, Z, X and *",
+   "covers": "R2",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "score above 32767",
+   "covers": "R6",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "400 letters against 50",
+   "covers": "R7",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "lower case",
+   "covers": "FASTA",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "Windows line ends",
+   "covers": "G4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "no final line end",
+   "covers": "G4",
+   "input": "valid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "empty file",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "only blank lines",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "text before first record",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "empty id",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "record with no sequence",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "same id twice",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "letter not allowed",
+   "covers": "R1",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "digit in sequence",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "space inside sequence",
+   "covers": "G3 FASTA",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "two queries",
+   "covers": "R1",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "empty query file",
+   "covers": "R1",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '0'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '-1'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument 'all'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "argument '2.0'",
+   "covers": "G3 arguments",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "missing database",
+   "covers": "G3",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  },
+  {
+   "name": "too few arguments",
+   "covers": "G3",
+   "input": "invalid",
+   "outcome": "pass",
+   "detail": ""
+  }
+ ]
+}
