@@ -125,16 +125,22 @@ priv fn complement_letter(c: u8) -> u8 {
     }
 }
 
-/// Swap letters one for one. Only ASCII letters are passed to `swap`.
+/// Swap letters one for one. Only ASCII letters are passed to `swap`, and it must return ASCII.
+/// Other letters take several bytes, all of them 128 or more, and are left alone.
 priv fn map_letters(sequence: str, swap: u8 -> u8) -> str {
-    let result = std.text.with_capacity(sequence.len())
-    for c in sequence.chars() {
-        result.push_scalar(if c < 128 { swap(c.to_u8()).to_u32() } else { c })
+    let bytes = std.bytes.of_str(sequence)
+    for byte in mut bytes {
+        if byte < 128 { byte = swap(byte) }
     }
-    result
+    std.bytes.Bytes.from_vec(move bytes).into_str_lossy()
 }
 
 priv fn reverse(sequence: str) -> str {
+    if sequence.is_ascii() {
+        let bytes = std.bytes.of_str(sequence)
+        bytes.reverse()
+        return std.bytes.Bytes.from_vec(move bytes).into_str_lossy()
+    }
     let letters: Vec<std.text.Char> = []
     for c in sequence.chars() { letters.push(c) }
     letters.reverse()

@@ -45,6 +45,7 @@ pub fn CodonTable.is_stop(table: CodonTable, codon: [u8]) -> bool {
 /// The amino acid for an upper case codon, `*` for a stop, or `X` if the codon is too vague.
 /// `.None` means the codon holds something that is not a nucleotide.
 pub fn CodonTable.translate_codon(table: CodonTable, codon: [u8]) -> Option<u8> {
+    if plain_codon(codon) is .Some(i) { return .Some(table.amino[i]) }
     let amino: Option<u8> = .None
     for i in possible_codons(codon) {
         amino = match amino {
@@ -64,6 +65,17 @@ priv fn merge(a: u8, b: u8) -> u8 {
         ('E', 'Q') | ('Q', 'E') | ('Z', 'E') | ('Z', 'Q') => 'Z'
         _ => 'X'
     }
+}
+
+/// The position in the table of a codon spelled with only T, C, A and G, as nearly all are.
+priv fn plain_codon(codon: [u8]) -> Option<u64> {
+    if codon.len() != 3 { return .None }
+    let position: u64 = 0
+    for letter in codon {
+        let base: u64 = match letter { 'T' => 0, 'C' => 1, 'A' => 2, 'G' => 3, _ => return .None }
+        position = position * 4 + base
+    }
+    .Some(position)
 }
 
 /// Positions in the table of every plain codon that `codon` could be: `TAR` is TAA and TAG.
