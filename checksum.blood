@@ -1,0 +1,37 @@
+/// Short fingerprints of a sequence. Port of `Bio.SeqUtils.CheckSum`.
+namespace bio.checksum
+
+/// The CRC-32 used by gzip and PNG. Case matters.
+pub fn crc32(sequence: str) -> u32 { std.hash.crc32(std.bytes.of_str(sequence)) }
+
+/// The 64-bit checksum found in Swiss-Prot files, such as `CRC-C4FBB762C4A87EBD`. Case matters.
+/// Real proteins are known that share one, so do not use it as an identifier.
+pub fn crc64(sequence: str) -> str {
+    let crc: u64 = 0
+    for letter in sequence.chars() {
+        crc ^= letter.to_u64() & 0xFF
+        for _ in 0..8 {
+            let low_bit = crc & 1
+            crc >>= 1
+            if low_bit == 1 { crc ^= 0xD800_0000_0000_0000 }
+        }
+    }
+    "CRC-${std.text.fmt_hex_u64_upper(crc, 16)}"
+}
+
+/// The checksum of the GCG program, from 0 to 9999. Case does not matter.
+pub fn gcg(sequence: str) -> u64 {
+    let sum: u64 = 0
+    let weight: u64 = 0
+    for letter in std.text.upper(sequence).chars() {
+        weight = weight % 57 + 1
+        sum += weight * letter.to_u64()
+    }
+    sum % 10000
+}
+
+/// The SEGUID: a SHA-1 hash in base 64, without the `=` at the end. Case does not matter.
+pub fn seguid(sequence: str) -> str {
+    let upper = std.text.ascii_upper_str(sequence)
+    std.enc.base64_str(std.crypto.sha1(std.bytes.of_str(upper)), .StandardNoPad)
+}

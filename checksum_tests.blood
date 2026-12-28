@@ -1,0 +1,25 @@
+namespace bio.checksum.tests
+
+test "the examples in the Biopython manual" {
+    assert bio.checksum.crc32("ACGTACGTACGT") == 20049947
+    assert bio.checksum.crc64("ACGTACGTACGT") == "CRC-C4FBB762C4A87EBD"
+    assert bio.checksum.gcg("ACGTACGTACGT") == 5688
+    assert bio.checksum.seguid("ACGTACGTACGT") == "If6HIvcnRSQDVNiAoefAzySc6i4"
+}
+
+test "only gcg and seguid ignore case" {
+    assert bio.checksum.crc32("acgtACGTacgt") == 1688586483
+    assert bio.checksum.crc64("acgtACGTacgt") == "CRC-DA4509DC64A87EBD"
+    assert bio.checksum.gcg("acgtACGTacgt") == 5688
+    assert bio.checksum.seguid("acgtACGTacgt") == "If6HIvcnRSQDVNiAoefAzySc6i4"
+}
+
+test "two antibody light chains share a crc64" {
+    let start = "QSALTQPASVSGSPGQSITISCTGTSSDVGSYNLVSWYQQHPGKAPKLMIYEGSKRPSGV"
+    let middle = "SNRFSGSKSGNTASLTISGLQAEDEADYYC"
+    let one = "${start}${middle}SSYAGSSTLVFGGGTKLTVL"
+    let two = "${start}${middle}CSYAGSSTWVFGGGTKLTVL"
+    assert bio.checksum.crc64(one) == "CRC-44CAAD88706CC153"
+    assert bio.checksum.crc64(two) == "CRC-44CAAD88706CC153"
+    assert bio.checksum.seguid(one) != bio.checksum.seguid(two)
+}
