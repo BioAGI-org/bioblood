@@ -146,6 +146,8 @@ test "FASTA is read as biop-ai reads it" {
 test "FASTA is written as biop-ai writes it" {
     for i in 0..WRITTEN.len() {
         let (text, wrap, expected) = WRITTEN[i]
-        assert bio.fasta.write(bio.fasta.parse(text)?, wrap: wrap)? == expected
+        let records = bio.fasta.parse(text)?
+        assert bio.fasta.write(records, wrap: wrap)? == expected
+        if wrap == 60 { assert bio.fasta.write(records, .{})? == expected }
     }
 }

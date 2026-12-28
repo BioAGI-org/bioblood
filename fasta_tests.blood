@@ -13,11 +13,14 @@ test "write with and without wrapping" {
     let records = [bio.seq_record.SeqRecord { id: "one", description: "first", seq: "ACGTAC" }]
     assert bio.fasta.write(records, .{})? == ">one first\nACGTAC\n"
     assert bio.fasta.write(records, wrap: 4)? == ">one first\nACGT\nAC\n"
+    assert bio.fasta.write(records, wrap: std.u64.MAX)? == ">one first\nACGTAC\n"
 }
 
 test "text that is not FASTA is refused" {
     assert (try bio.fasta.parse("; note\n>one\nA\n")) == .Err(.NoTitleLine { line: "; note" })
     assert (try bio.fasta.parse(">one\nACé\n")) == .Err(.NotAscii { title: "one" })
+    let accented = [bio.seq_record.SeqRecord { id: "one", seq: "ACé" }]
+    assert (try bio.fasta.write(accented, .{})) == .Err(.NotAscii { title: "one" })
     let broken = [bio.seq_record.SeqRecord { id: "one", seq: "AC\nGT" }]
     assert (try bio.fasta.write(broken, .{})) == .Err(.LineBreakInSequence { id: "one" })
 }
