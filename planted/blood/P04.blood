@@ -1,0 +1,96 @@
+namespace app
+
+const BIGGEST: u64 = 1_000_000_000_000_000_000
+const LETTERS: str = "ARNDCQEGHILKMFPSTWYVBZX*"
+const BLOSUM62: [[i64; 24]; 24] = [
+    [4, -1, -2, -2, 0, -1, -1, 0, -2, -1, -1, -1, -1, -2, -1, 1, 0, -3, -2, 0, -2, -1, 0, -4],
+    [-1, 5, 0, -2, -3, 1, 0, -2, 0, -3, -2, 2, -1, -3, -2, -1, -1, -3, -2, -3, -1, 0, -1, -4],
+    [-2, 0, 6, 1, -3, 0, 0, 0, 1, -3, -3, 0, -2, -3, -2, 1, 0, -4, -2, -3, 3, 0, -1, -4],
+    [-2, -2, 1, 6, -3, 0, 2, -1, -1, -3, -4, -1, -3, -3, -1, 0, -1, -4, -3, -3, 4, 1, -1, -4],
+    [0, -3, -3, -3, 9, -3, -4, -3, -3, -1, -1, -3, -1, -2, -3, -1, -1, -2, -2, -1, -3, -3, -2, -4],
+    [-1, 1, 0, 0, -3, 5, 2, -2, 0, -3, -2, 1, 0, -3, -1, 0, -1, -2, -1, -2, 0, 3, -1, -4],
+    [-1, 0, 0, 2, -4, 2, 5, -2, 0, -3, -3, 1, -2, -3, -1, 0, -1, -3, -2, -2, 1, 4, -1, -4],
+    [0, -2, 0, -1, -3, -2, -2, 6, -2, -4, -4, -2, -3, -3, -2, 0, -2, -2, -3, -3, -1, -2, -1, -4],
+    [-2, 0, 1, -1, -3, 0, 0, -2, 8, -3, -3, -1, -2, -1, -2, -1, -2, -2, 2, -3, 0, 0, -1, -4],
+    [-1, -3, -3, -3, -1, -3, -3, -4, -3, 4, 2, -3, 1, 0, -3, -2, -1, -3, -1, 3, -3, -3, -1, -4],
+    [-1, -2, -3, -4, -1, -2, -3, -4, -3, 2, 4, -2, 2, 0, -3, -2, -1, -2, -1, 1, -4, -3, -1, -4],
+    [-1, 2, 0, -1, -3, 1, 1, -2, -1, -3, -2, 5, -1, -3, -1, 0, -1, -3, -2, -2, 0, 1, -1, -4],
+    [-1, -1, -2, -3, -1, 0, -2, -3, -2, 1, 2, -1, 5, 0, -2, -1, -1, -1, -1, 1, -3, -1, -1, -4],
+    [-2, -3, -3, -3, -2, -3, -3, -3, -1, 0, 0, -3, 0, 6, -4, -2, -2, 1, 3, -1, -3, -3, -1, -4],
+    [-1, -2, -2, -1, -3, -1, -1, -2, -2, -3, -3, -1, -2, -4, 7, -1, -1, -4, -3, -2, -2, -1, -2, -4],
+    [1, -1, 1, 0, -1, 0, 0, 0, -1, -2, -2, 0, -1, -2, -1, 4, 1, -3, -2, -2, 0, 0, 0, -4],
+    [0, -1, 0, -1, -1, -1, -1, -2, -2, -1, -1, -1, -1, -2, -1, 1, 5, -2, -2, 0, -1, -1, 0, -4],
+    [-3, -3, -4, -4, -2, -2, -3, -2, -2, -3, -2, -3, -1, 1, -4, -3, -2, 11, 2, -3, -4, -3, -2, -4],
+    [-2, -2, -2, -3, -2, -1, -2, -3, 2, -1, -1, -2, -1, 3, -3, -2, -2, 2, 7, -1, -3, -2, -1, -4],
+    [0, -3, -3, -3, -1, -2, -2, -3, -3, 3, 1, -2, 1, -1, -2, -2, 0, -3, -1, 4, -3, -2, -1, -4],
+    [-2, -1, 3, 4, -3, 0, 1, -1, 0, -3, -4, 0, -3, -3, -2, 0, -1, -4, -3, -3, 4, 1, -1, -4],
+    [-1, 0, 0, 1, -3, 3, 4, -2, 0, -3, -3, 1, -1, -3, -1, 0, -1, -3, -2, -2, 1, 4, -1, -4],
+    [0, -1, -1, -1, -2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -2, 0, 0, -2, -1, -1, -1, -1, -1, -4],
+    [-4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, 1],
+]
+
+struct Hit { id: str, score: i64 }
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 3)?
+    let top = common.whole(args[2], 1, BIGGEST)?
+    let queries = common.read_fasta(args[0], "${LETTERS}UO")?
+    let database = common.read_fasta(args[1], "${LETTERS}UO")?
+    if queries.len() != 1 { fail common.Refuse { why: "the query file must have one record" } }
+    let query = encode(queries[0].seq)
+    let hits: Vec<Hit> = []
+    for record in database {
+        let score = best_score(query, encode(record.seq))
+        if score > 0 { hits.push(Hit { id: record.id.clone(), score }) }
+    }
+    hits.sort_by { a, b => b.score.cmp(a.score) }
+    let text = "rank\tid\tscore\n"
+    for place in 0..std.num.min(top, hits.len()) {
+        text.push("${place + 1}\t${hits[place].id}\t${hits[place].score}\n")
+    }
+    text
+}
+
+/// Each letter as its row in the matrix. U and O count as X.
+fn encode(seq: str) -> Vec<u64> {
+    let numbers: Vec<u64> = []
+    for letter in std.bytes.of_str(seq) {
+        let known = if letter == 'U' || letter == 'O' { 'X' } else { letter }
+        numbers.push(common.known_place(LETTERS, known))
+    }
+    numbers
+}
+
+/// Smith-Waterman, with 11 for the first letter of a gap and 1 for each after.
+fn best_score(query: Vec<u64>, target: Vec<u64>) -> i64 {
+    let best: i64 = 0
+    let ends: Vec<i64> = Vec.filled(target.len() + 1, 0)
+    let gaps_down: Vec<i64> = Vec.filled(target.len() + 1, -1000000)
+    for letter in query {
+        let scores = BLOSUM62[letter]
+        let diagonal: i64 = 0
+        let gap_across: i64 = -1000000
+        for j in 1..target.len() + 1 {
+            gap_across = std.num.max(gap_across - 1, ends[j - 1] - 11)
+            gaps_down[j] = std.num.max(gaps_down[j] - 1, ends[j] - 11)
+            let score = std.num.max(diagonal + scores[target[j - 1]], 0)
+            score = std.num.max(score, std.num.max(gap_across, gaps_down[j]))
+            diagonal = ends[j]
+            ends[j] = score
+            best = std.num.max(best, score)
+        }
+    }
+    best
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

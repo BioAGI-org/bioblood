@@ -1,0 +1,58 @@
+namespace app
+
+const LETTERS: str = "ACDEFGHIKLMNPQRSTVWY"
+const WEIGHTS: [f64; 20] = [
+    89.0932, 121.1582, 133.1027, 147.1293, 165.1891, 75.0666, 155.1546, 131.1729, 146.1876, 131.1729,
+    149.2113, 132.1179, 115.1305, 146.1445, 174.201, 105.0926, 119.1192, 117.1463, 204.2252, 181.1885,
+]
+const HYDROPATHY: [f64; 20] = [
+    1.8, 2.5, -3.5, -3.5, 2.8, -0.4, -3.2, 4.5, -3.9, 3.8, 1.9, -3.5, -1.6, -3.5, -4.5, -0.8, -0.7, 4.2, -0.9, -1.3,
+]
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 1)?
+    let text = "id\tlength\tweight\tgravy\taromaticity\textinction\n"
+    for record in common.read_fasta(args[0], "${LETTERS}*")? {
+        let protein = without_stop(record.seq)
+        if protein == "" || !common.all_in(protein, LETTERS) {
+            fail common.Refuse { why: "bad protein: ${record.id}" }
+        }
+        let size = protein.len()
+        let weight = 0.0
+        let water = 0.0
+        for letter in std.bytes.of_str(protein) {
+            let place = common.known_place(LETTERS, letter)
+            weight += WEIGHTS[place]
+            water += HYDROPATHY[place]
+        }
+        weight -= 18.0153 * (size - 1).to_f64()
+        let aromatic = common.count_of(protein, "FWY").to_f64() / size.to_f64()
+        text.push("${record.id}\t$size\t${common.fixed(weight, 2)}\t${common.fixed(water / size.to_f64(), 4)}")
+        text.push("\t${common.fixed(aromatic, 4)}\t${extinction(protein)}\n")
+    }
+    text
+}
+
+fn without_stop(seq: str) -> str {
+    if seq.ends_with("*") { return seq[0..seq.len() - 1].clone() }
+    seq.clone()
+}
+
+fn extinction(protein: str) -> u64 {
+    let tyrosines = common.count_of(protein, "Y")
+    let tryptophans = common.count_of(protein, "W")
+    let bridges = common.count_of(protein, "C") / 2
+    1490 * tyrosines + 5500 * tryptophans + 125 * bridges
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}

@@ -1,6 +1,10 @@
 # Does Blood stop wrong answers slipping through?
 
-Version 1, written before any agent ran. Later changes are listed at the end, with reasons.
+Version 2. Version 1 was committed before any agent ran, and version 2 before any mistake was planted.
+Changes and their reasons are at the end.
+
+The study has three experiments. **A** plants mistakes, **B** tests formal verification, and **C** has agents
+write pipelines. A runs first.
 
 ## Question
 
@@ -8,7 +12,56 @@ When an AI agent writes a bioinformatics pipeline, do the language (Blood or Pyt
 library (BioBlood, biop-ai or none) change how often it is right, and **how it fails when it is
 wrong**?
 
-## Design
+## Experiment A: planted mistakes
+
+**Question.** When a correct program gets a small mistake, does the language stop it, or does the program carry on
+and give a wrong answer?
+
+**Programs.** The ten pipelines, each written once in Python and once in Blood by the same author (Claude Opus), with the
+same functions doing the same steps, plus one shared file for each language. Both use only the standard library. All
+pass every hidden test. The Python has complete type hints and passes `mypy --strict`. The Blood passes `blood check` and
+`blood lint`.
+
+**Mistakes.** `planted/mutate.py` makes one at a time, by the same rules in both languages: a comparison changed (`<` to
+`<=`, `==` to `!=`), arithmetic changed (`+` to `-`, `*` to `/`), a whole number out by one, `and` swapped with `or`, a
+`not` missing, a line missing, two arguments swapped, and one variable used in place of another. For each file and kind,
+10 places are picked at random, or all of them if there are fewer. No mistake is chosen or dropped by hand.
+
+**Outcome.** Each planted program gets the first of these that fits:
+
+| Outcome | Meaning |
+|---|---|
+| `before running` | the checker refuses it |
+| `no effect` | every hidden test still passes. The mistake may be harmless, or our tests may miss it |
+| `stops` | at least one hidden test goes wrong, and none of them silently: it crashes, refuses or hangs |
+| `silent` | at least one hidden test gets exit 0 with a wrong answer, or exit 0 for input it should refuse |
+
+**Three columns.** Python as it comes (`py_compile` only), Python with `mypy --strict`, and Blood (`blood check`). Many
+Python programs are written without `mypy`, but it is the fair rival.
+
+**Main measure.** The share of all planted mistakes that end `silent`. Each kind of mistake counts equally, and each file
+counts equally within a kind. Fewer is better. We give 95% intervals by resampling the 11 files, because mistakes in
+one file are alike.
+
+**Also given:** the same by kind of mistake; the share that are silent *on valid input*; and the main measure with
+`no effect` left out.
+
+**What would count against Blood:** an interval for (Python with `mypy`) minus (Blood) that includes zero or lies below it.
+
+**Limits.** One author wrote both sets, and has an interest in Blood. Eleven files is few. Random small mistakes are not
+the same as the mistakes people or agents make. The mistakes do not touch code inside text such as `f"{x + 1}"` in either
+language. A mistake refused before running might have been harmless.
+
+## Experiment B: formal verification (not started)
+
+Agents get a correct program and a list of properties in plain words, such as "the trimmed read is never longer than the
+read", and are asked to establish each one with the strongest tool their language has. For each property we record whether
+the claim covers all inputs (a proof), all inputs up to a size, or samples only; and whether it is true, by planting
+mistakes that break it. The properties will be fixed and committed first.
+
+## Experiment C: pipelines written by agents
+
+### Design
 
 Ten pipelines, each written in four versions ("arms"), with three separate tries: 120 runs.
 
@@ -22,12 +75,16 @@ Ten pipelines, each written in four versions ("arms"), with three separate tries
 Python arms also have `pytest` and `hypothesis`. Blood arms also have `verify`, Blood's testing
 package. So both languages can make up test input automatically.
 
+**On hold.** The trial, below, showed that these tasks are too easy. Before the full study the task sheets will be
+replaced by short, realistic requests that do not list the traps; each agent will then be asked for a change to its
+program; and the library arms will have to use their library.
+
 **Trial.** Before the full study, one try of two pipelines (P01 and P04) in all four arms: 8 runs.
 It checks that the tasks are clear, the tools work and the scoring is fair. Trial results are
 reported but are **not** part of the final results, and one try per cell cannot show a difference
 between arms.
 
-## Method
+### Method
 
 1. Each run is a new agent (Claude Haiku) with an empty folder, the task sheet, one worked example
    and a short note on its tools. The four notes differ only in the language and library.
@@ -39,7 +96,7 @@ between arms.
 5. We check each transcript for forbidden reading: the hidden tests, other runs, or the
    library in an arm that should not have it. A run that did this is reported and left out.
 
-## Criteria
+### Criteria
 
 **Validation: does it meet the requirements?** Every numbered requirement has at least one hidden
 test. Each test has one outcome:
@@ -72,10 +129,6 @@ Numbers printed with decimals may differ by 0.011 for two decimals and 0.00011 f
 We do not call a program "formally verified" unless a stated property was proved for all inputs. A
 passing property test is evidence from samples, not a proof.
 
-**Planted mistakes** (full study only). We put the same mistake, such as a position out by one or a
-missing case, into correct Blood and Python programs, and record what notices first: the compiler, the
-language at run time, the agent's own tests, or nothing.
-
 **Quality.** Secondary, because a reader can see which language it is. Lines of code and lint
 findings are counted by machine.
 
@@ -97,6 +150,8 @@ missing any facts.
   agents are pointed to, but may still be in Blood's package cache. The transcript check looks for this.
 - One model. The result may not hold for others, or for people.
 
-## Changes since version 1
+## Changes
 
-None.
+**Version 2, 28 December 2026, after the trial and before any mistake was planted.** All eight trial programs passed every
+hidden test, so experiment C as designed could not tell the arms apart. Planted mistakes became the main experiment,
+formal verification became an experiment of its own, and C is on hold until it is harder.

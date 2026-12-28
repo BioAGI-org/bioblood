@@ -1,0 +1,97 @@
+namespace app
+
+const LETTERS: str = "ACGTRYSWKMBDHVN"
+const STANDS_FOR: [str; 15] = [
+    "A", "C", "G", "T", "AG", "CT", "CG", "AT", "GT", "AC", "CGT", "AGT", "ACT", "ACG", "ACGT",
+]
+
+@derive(Copy, Eq)
+enum Shape { Linear, Circular }
+
+fn answer(args: Vec<str>) -> str needs { std.sys.Fs } fails { common.Refuse } {
+    common.expect_arguments(args, 4)?
+    let site = std.text.ascii_upper_str(args[1])
+    if site == "" || !common.all_in(site, LETTERS) { fail common.Refuse { why: "bad site" } }
+    let offset = common.whole(args[2], 0, site.len())?
+    let shape = read_shape(args[3])?
+    let text = "id\tsites\tcuts\tfragments\n"
+    for record in common.read_fasta(args[0], LETTERS)? {
+        let size = record.seq.len()
+        let sites = find_sites(record.seq, site, shape)
+        let cuts = cut_places(sites, offset, size, shape)
+        let fragments = fragment_lengths(cuts, size, shape)
+        let shown = if cuts.is_empty() { "-" } else { std.text.join(["$cut" for cut in cuts], ",") }
+        let lengths = std.text.join(["$length" for length in fragments], ",")
+        text.push("${record.id}\t${sites.len()}\t$shown\t$lengths\n")
+    }
+    text
+}
+
+fn read_shape(word: str) -> Shape fails { common.Refuse } {
+    if word == "linear" { return .Linear }
+    if word == "circular" { return .Circular }
+    fail common.Refuse { why: "unknown shape: $word" }
+}
+
+fn find_sites(seq: str, site: str, shape: Shape) -> Vec<u64> {
+    let size = seq.len()
+    if site.len() > size { return [] }
+    let starts = match shape {
+        .Linear => size - site.len() + 1
+        .Circular => size
+    }
+    [start for start in 0..starts if matches(seq, site, start)]
+}
+
+fn matches(seq: str, site: str, start: u64) -> bool {
+    for k in 0..site.len() {
+        let letter = seq.byte((start + k) % seq.len())
+        if !common.all_in(bases(letter), bases(site.byte(k))) { return false }
+    }
+    true
+}
+
+fn bases(letter: u8) -> str { STANDS_FOR[common.known_place(LETTERS, letter)].clone() }
+
+fn cut_places(sites: Vec<u64>, offset: u64, size: u64, shape: Shape) -> Vec<u64> {
+    let cuts: Vec<u64> = []
+    for start in sites {
+        let cut = start + offset
+        match shape {
+            .Circular => { cut = cut % size }
+            .Linear => { if cut == 0 || cut == size { continue } }
+        }
+        if !cuts.contains(cut) { cuts.push(cut) }
+    }
+    cuts.sort()
+    cuts
+}
+
+fn fragment_lengths(cuts: Vec<u64>, size: u64, shape: Shape) -> Vec<u64> {
+    if cuts.is_empty() { return [size] }
+    let lengths: Vec<u64> = []
+    for k in 1..cuts.len() { lengths.push(cuts[k] - cuts[k - 1]) }
+    let first = cuts[0]
+    let last = size - cuts[cuts.len() - 1]
+    match shape {
+        .Circular => { lengths.push(first + last) }
+        .Linear => {
+            lengths.push(first)
+            lengths.push(last)
+        }
+    }
+    lengths.sort_by { a, b => b.cmp(a) }
+    lengths
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            std.sys.Stdio.write_out(answer(std.os.args())?)?
+            0
+        } catch {
+            common.Refuse { why } => { std.sys.Stdio.eprintln("refused: $why"); 1 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("refused: cannot write"); 1 }
+        }
+    }
+}
