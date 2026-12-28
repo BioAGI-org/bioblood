@@ -100,6 +100,12 @@ def main():
             # Number 0 has no mistake, to show that the method itself raises no alarm.
             mistakes = [None, *sample(code, language, MOST, f"{SEED} {language} {unit}")]
             jobs += [(language, unit, n, m, tools, work) for n, m in enumerate(mistakes)]
+    # Work these out first: they are slow, and would hold up the timing of the programs.
+    for task, cases in CASES.items():
+        names = [case.name for case in cases]
+        assert len(set(names)) == len(names), task
+        for case in cases:
+            score.WANTED[task, case.name] = score.answer(task, case.args, case.files)
     out = ROOT / "results" / "planted"
     out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(workers) as pool, open(out / "mistakes.jsonl", "w") as file:

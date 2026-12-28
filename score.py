@@ -14,6 +14,7 @@ from cases import F, build
 from check_cases import answer
 
 SECONDS = 20
+WANTED = {}  # The right answers, each worked out once.
 CRASH = re.compile(r"Traceback \(most recent|blood trap|blood failure:|Segmentation|core dumped")
 
 
@@ -40,7 +41,10 @@ def same(got, want):
 
 
 def run(case, task, folder):
-    want = answer(task, case.args, case.files)
+    key = (task, case.name)
+    if key not in WANTED:
+        WANTED[key] = answer(task, case.args, case.files)
+    want = WANTED[key]
     with tempfile.TemporaryDirectory() as name:
         for file, text in case.files.items():
             pathlib.Path(name, file).write_bytes(text.encode())
