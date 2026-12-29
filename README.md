@@ -1,8 +1,10 @@
 # BioBlood
 
-[biop-ai](https://github.com/BioAGI-org/biop-ai), written again in
-[Blood](https://blood-lang.org). biop-ai is itself a fork of
-[Biopython](https://biopython.org). This is not the official Biopython.
+**A bioinformatics library, written in [Blood](https://blood-lang.org).** Robust, fast, and
+checked against known answers, for humans and agents to rely on.
+
+Read sequences, translate genes, align proteins, search databases. Every function says how it can
+fail, and nothing touches your files or network behind your back.
 
 ```blood
 let gene = "GTGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"
@@ -80,11 +82,16 @@ cabi/build.sh python && python3 cabi/bioblood.py                 # the Python mo
 cabi/build.sh                                                    # that and the web page; needs lld
 ```
 
+## Where it comes from
+
+BioBlood follows [biop-ai](https://github.com/BioAGI-org/biop-ai), a fork of
+[Biopython](https://biopython.org). The design, data and behaviour come from the Biopython
+contributors, and more than twenty years of their work. This is not the official Biopython.
+
 ## Contribute
 
 Everyone may: humans, AIs, chimps. Read [AGENTS.md](AGENTS.md) first; it is short.
 
 ## Licence
 
-The same as Biopython; see [LICENSE.rst](LICENSE.rst). The design, data and behaviour come from
-the Biopython contributors.
+The same as Biopython; see [LICENSE.rst](LICENSE.rst).
