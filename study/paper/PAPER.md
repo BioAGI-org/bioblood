@@ -1,6 +1,6 @@
 # Silent errors in small bioinformatics programs written by AI agents: what to ask for, and what to check
 
-*Draft 7, 29 December 2026. Not peer reviewed. Revised after seven internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
+*Draft 7, 29 December 2026. Not peer reviewed. Revised after eight internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see "Use of AI".
 
@@ -10,7 +10,7 @@
 
 **Methods.** Twenty AI agents wrote programs for ten sequence-analysis tasks, each from a short request and one worked example. Half the requests had one more sentence: "Stop if the file is damaged, and tell me about anything odd." Separately, we planted 1,226 small mistakes in matched programs in Python and in Blood, a strict compiled language, and measured which checks caught the silent ones. Main measures and decision rules were committed before each experiment. Results marked † were not planned.
 
-**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files. On damaged or suspect files, an average of 43% of tests passed in silence. All of these were files that Biopython's own reader accepts.† The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004). Leaving out kinds of damage that are open to argument, it was 30% against 0%.† The sentence had a cost: these programs gave no results for 12 of 26 valid but unusual files, such as proteins with an unknown residue, against 1 of 26 without it.† Of the planted mistakes, 43% were silent in type-checked Python and 40% in Blood, with no clear difference. One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Checks that agents wrote from a full specification caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
+**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files. On damaged files, an average of 43% of tests passed in silence. Every file that did so was one that Biopython's own reader accepts.† The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004). Leaving out kinds of damage that are open to argument, it was 30% against 0%.† The sentence had a cost: on 26 valid but unusual files, which we chose after refusals had been seen, these programs gave no results for 12, against 1 without it.† Planted mistakes were silent about as often in type-checked Python (43%) as in Blood (40%). One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Agents' checks, written from a full specification, caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
 
 **Conclusions.** In small programs written from short requests, silence about suspect files was the main fault. One sentence removed most of it, but made programs too strict. A request should say what to do with damaged files *and* with unusual valid ones; we have not tested the second part. The results come from ten tasks, one small model and one run in each cell.
 
@@ -81,7 +81,7 @@ A result was *silent* if the program finished with a wrong answer, or accepted a
 
 The main measure was the share of damaged-file tests that were silent. We compared it task by task, with an exact two-sided sign-flip test and a 95% *t* interval on the ten differences. Shares given as averages are means over the ten tasks.
 
-**Valid but unusual files (not planned).** Two reviewers of an earlier draft ran some of the programs on valid files of unusual kinds, and found that the sentence had made them refuse some. We then listed 26 such files, two or three for each task, before running all twenty programs on them. They hold, for example, an ambiguous base, selenocysteine, a read over several lines, or a blank line between records. We counted how often a program gave no results, and did not judge the results. Since we knew that there would be refusals, the list is not a sample of real files.
+**Valid but unusual files (not planned).** Two reviewers of an earlier draft ran some of the programs on valid files of unusual kinds, and found that the sentence had made them refuse some. We then listed 26 such files, two or three for each task, before running all twenty programs on them. They hold, for example, an ambiguous base, selenocysteine, a read over several lines, or a blank line between records. We counted how often a program stopped with an error and printed no results, and did not judge the results. Since we knew that there would be refusals, the list is not a sample of real files.
 
 ### 2.4 Planted mistakes (experiment A)
 
@@ -157,9 +157,11 @@ The share of damaged-file tests that passed in silence fell from 43.0% to 2.4%, 
 | *Valid but unusual files, 26 files*† | | |
 | No results | 1 | 12 |
 
-The sentence says "stop", but 13 of 82 damaged files were still processed, 11 of them with a message. Repeated names were usually mentioned and not refused. Both silent failures were spaces inside a sequence, in programs that used the library's reader, which had already removed the space. Only four of the ten programs with the sentence used that reader, against nine without; the others read the file themselves.
+Five of the 35 failures also printed some output. The sentence says "stop", but 13 of 82 damaged files were still processed, 11 of them with a message. Repeated names were usually mentioned and not refused. Both silent failures were spaces inside a sequence, in programs that used the library's reader, which had already removed the space. Only four of the ten programs with the sentence used that reader, against nine without; the others read the file themselves.
 
-**How firm is this?** The direction held under every rule we tried. The size did not.† (Shares are averages over tasks, without and with the sentence.)
+**How firm is this?** The direction held under every rule we tried. The size did not (Table 4).†
+
+**Table 4. The main result under other rules.**† *Silent share of damaged-file tests, averaged over tasks, without and with the sentence.*
 
 | What we changed | Without | With | p |
 |---|---|---|---|
@@ -172,15 +174,15 @@ The sentence says "stop", but 13 of 82 damaged files were still processed, 11 of
 | In that task, refusals that do not name the damage count as silent | 43.0% | 7.9% | 0.016 |
 | In that task, the warning about two records counts as telling the user | 39.7% | 2.4% | 0.008 |
 
-- *Kinds open to argument.* The expert would have the program fail on all of these. Others may not. An empty file can be a true result, trimming can leave a read with no bases, and sequence printed in blocks has spaces. Our tests of repeated names repeat an identical record, which in the task on duplicates is what the request is about. The silent results that remain are 11 records with no sequence and 5 with a digit in it.
+- *Kinds open to argument.* The expert would have the program fail on all of these. Others may not, and the expert said that no results would also be logical for an empty file. An empty file can be a true result, trimming can leave a read with no bases, and sequence printed in blocks has spaces. Our tests of repeated names repeat an identical record, which in the task on duplicates is what the request is about. The silent results that remain are 11 records with no sequence and 5 with a digit in it.
 - *The task on mutations.* This was a fault in our design. The damaged files held two records where the program wants one, so they tested that instead. With the sentence, the program refused five files for that reason. Without it, the program warned about two records and went on, and we had scored three of those results as silent.
 - *The sentence names what we measured*, and its author knew the tests. A gain was expected.
 
 ### 3.3 The cost: valid files refused, and many messages
 
-**Unusual valid files.**† None of the 88 ordinary files was refused. But of the 26 valid but unusual files, the programs with the sentence gave no results for 12, in seven of the ten tasks. Those without it gave none for 1. Refused files, often called "damaged", included proteins with selenocysteine or an unknown residue, reads written over several lines, and a mitochondrial gene whose stop codon is completed after transcription. For the proteins, the program without the sentence did what our expert wanted in general: it skipped the odd one, said so, and reported the rest. In three other tasks the sentence made programs mention an ambiguous base and carry on, which is what we had hoped for. The programs without it often accepted unusual letters in silence, so neither group was right.
+**Unusual valid files.**† None of the 88 ordinary files was refused. But of the 26 valid but unusual files, the programs with the sentence gave no results for 12, in seven of the ten tasks. Those without it gave none for 1, and in two more cases gave partial results and an error code. All the refusals were among 19 files; the other seven only had a blank line, which no program refused. So the figure depends on our mix. Refused files, often called "damaged", included proteins with selenocysteine or an unknown residue, reads written over several lines, and a mitochondrial gene whose stop codon is completed after transcription. For the proteins, the program without the sentence came closer to what our expert wanted: it skipped the odd one, said so, and reported the rest. For an unknown residue the expert would have used average values. In three other tasks the sentence made programs mention an ambiguous base and carry on, which is what we had hoped for. The programs without it often accepted unusual letters in silence, so neither group was right.
 
-Some of these refusals can be defended. The expert would refuse a gene whose length does not divide by three, and some tools do not read multi-line FASTQ. But a user with real data would often have been stopped.
+Some of these refusals can be defended. The expert would refuse a gene whose length does not divide by three, and Section 3.2 counts that refusal as right. We count it here as a cost, because the request mentions mitochondria, where such genes are normal. Some tools do not read multi-line FASTQ. But a user with real data would often have been stopped.
 
 **Messages.** Two thirds of right answers came with a message. Some would help, such as a warning about an odd number of cysteines, or a count of the copies found. Others would not, such as one that always prints the names of the two records. At least one was false: a program said that it counted certain reads as ambiguous when it rightly did not. We did not check every message. A user may learn to ignore them.
 
@@ -192,9 +194,9 @@ Of the mistakes planted in correct programs, 43% were silent in Python with `myp
 
 ### 3.5 One worked example caught the obvious mistakes, and agents' checks caught most of the rest
 
-We ran each altered program on its worked example and compared the output, with no agent involved.† This caught 330 of the 433 silent mistakes in the ten programs, or 76% with each program weighted equally (71 to 82%). It caught the obvious ones (Table 4). Of the 53 mistakes that broke a quarter or fewer of our tests on good input, or only affected bad input, it caught 6. These subtle ones are the harder problem in practice, because a scientist is likely to notice when nearly every answer is wrong.
+We ran each altered program on its worked example and compared the output, with no agent involved.† This caught 330 of the 433 silent mistakes in the ten programs, or 76% with each program weighted equally (71 to 82%). It caught the obvious ones (Table 5). Of the 53 mistakes that broke a quarter or fewer of our tests on good input, or only affected bad input, it caught 6. These subtle ones are the harder problem in practice, because a scientist is likely to notice when nearly every answer is wrong.
 
-**Table 4. Silent mistakes caught, by how much each mistake breaks.**† *Both languages together. The list is a list of six properties that must hold.*
+**Table 5. Silent mistakes caught, by how much each mistake breaks.**† *Both languages together. The list is a list of six properties that must hold.*
 
 | The mistake breaks | Mistakes | One worked example | Agents with the list | Agents without the list |
 |---|---|---|---|---|
@@ -219,17 +221,17 @@ The other known faults are listed in `ERRATA.md`, and one of them in the supplem
 
 ## 4. Discussion
 
-The silence had an ordinary cause. A general-purpose reader accepts files that a careful scientist would question, and a program built on it says nothing, because nobody asked it to. When asked, the same small model wrote the missing checks. This fits what others report, that code from language models lacks conditions more than it lacks method \[9\].
+The likely cause of the silence is ordinary. A general-purpose reader accepts files that a careful scientist would question, and a program built on it says nothing unless someone asks for more. When asked, the same small model wrote the missing checks. This fits what others report, that code from language models lacks conditions more than it lacks method \[9\].
 
-But the model then drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged one fault for a smaller and louder one. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
+But the model then drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged much of one fault for another. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
 
-The two halves of the study deal with different faults. A request can deal with bad *input*. It does nothing for a mistake in the *method*, where a trusted example catches what is obvious and further checks catch what is subtle. None of these helps when the specification itself is wrong. A compiler can tell that a program is consistent, and a test can tell that it agrees with the specification. Whether the specification is right must come from someone who knows the subject.
+The two halves of the study deal with different faults. A request can deal with bad *input*. We did not test whether it helps with a mistake in the *method*, where a trusted example catches what is obvious and further checks catch what is subtle. None of these helps when the specification itself is wrong. A compiler can tell that a program is consistent, and a test can tell that it agrees with the specification. Whether the specification is right must come from someone who knows the subject.
 
 ### What we suggest for small utilities like these
 
 **When asking**
 
-1. **Say what to do with damaged files, and with unusual ones.** We tested "Stop if the file is damaged, and tell me about anything odd." We would now add something like: "Unusual but valid data, such as N, X or U, is not damage: carry on, and tell me." *We have not tested the addition.*
+1. **Say what to do with damaged files, and with unusual ones.** We tested "Stop if the file is damaged, and tell me about anything odd." We would now add something like: "Unusual but valid data, such as an ambiguous base, an unknown residue or a read over several lines, is not damage: carry on, and tell me." *We have not tested the addition.*
 2. **Give one worked example whose answer you trust**, and compare the output with it. A pass is not proof: ours missed 47 of 53 subtle mistakes.
 
 **When checking**
@@ -248,7 +250,7 @@ Points 3, 5 and 6 follow from the faults that we found, and are advice, not resu
 
 - **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors arise in those.
 - **One small model, and one run in each cell.** Only large effects could be seen. A larger model might check files without being asked. The pilot gave a similar result for the request alone, but nothing has repeated the result with the sentence.
-- **Our damage was simple and made by hand.** The 43% describes our mix of tests, not how often real damaged files pass in silence. Kinds of damage recur across tasks, so the 82 tests are not 82 separate facts. That is why we compared tasks and not tests. We did not test compressed files, or pairs of files out of step.
+- **Our damage was simple and made by hand.** The 43% describes our mix of tests, not how often real damaged files pass in silence. Kinds of damage recur across tasks, so the 82 tests are not 82 separate facts. That is why we compared tasks and not tests. We did not test compressed files, pairs of files out of step, or a FASTA file cut off inside its last sequence, which no program could notice.
 - **The valid but unusual files were chosen after the fact**, by an author who knew that refusals would be found. The direction is clear; the figure of 12 in 26 should not be used as a rate.
 - **One author with an interest.** An AI model wrote the tasks, tests, programs, analysis and BioBlood, and read the unclear results. The one human expert is an author, answered 34 questions and did not read the full materials. Another expert might differ.
 - **The worked examples were written by us**, and their answers came from the same reference as the hidden tests. In practice someone has to establish the right answer first, and a careless example would catch less.

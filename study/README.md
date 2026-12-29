@@ -23,7 +23,7 @@ We committed each part's criteria before it ran. The history of this folder came
 - Agents' checks from a full specification catch 92 to 99%, and the subtle ones too (52 of 53 without a list). We have no evidence that giving them a list of properties helps.
 - None of these checks found an error in the science of one task. A reviewer did.
 - From a short request and one example, 1 of 10 programs gave a silent wrong answer on good input, but 9 of 10 did on damaged files.
-- Adding "Stop if the file is damaged, and tell me about anything odd." cut the share of damaged-file tests passed in silence from 43% to 2%. The cost: these programs gave no results for 12 of 26 valid but unusual files, against 1 without the sentence, and two thirds of right answers now came with a message.
+- Adding "Stop if the file is damaged, and tell me about anything odd." cut the share of damaged-file tests passed in silence from 43% to 2%, averaged over tasks. The cost: these programs gave no results for 12 of 26 valid but unusual files (chosen after refusals had been seen), against 1 without the sentence, and two thirds of right answers now came with a message.
 - A bioinformatician agreed with 20 of 34 rules in our task sheets, and disagreed with 10 ([summary](vague/EXPERT_SUMMARY.md)).
 
 The tasks, programs, tests, checks and reviews were all made by AI models. The one human expert so far is an author.

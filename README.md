@@ -74,9 +74,10 @@ check](study/paper/PAPER.md)** is a draft paper, not yet peer reviewed. A silent
 answer from a program that seems to work.
 
 - AI agents wrote ten small programs from short requests. They were nearly always right on ordinary
-  files, but 43% of tests with damaged files passed in silence.
+  files, but on average 43% of tests with damaged files passed in silence.
 - One more sentence in the request, "Stop if the file is damaged, and tell me about anything odd",
-  cut that to 2%. But it also made programs refuse 12 of 26 valid but unusual files, against 1 without.
+  cut that to 2%. But it also made programs refuse 12 of 26 valid but
+  unusual files, against 1 without. We chose those files after seeing refusals, so this is not a rate.
 - We planted 1,226 small mistakes in matching Blood and Python programs. We found no clear difference
   between the languages: 40% were silent in Blood, and 43% in Python with a type checker.
 - One worked example caught 76% of the silent mistakes, but only 6 of the 53 subtle ones. Checks

@@ -4,7 +4,7 @@
 
 **Yes, clearly, with this model and these tasks. The share of damaged-file tests that passed in silence fell from 43.0% to 2.4%** (−40.6 points, 95% interval −59.1 to −22.2, exact sign-flip p = 0.004). Nine tasks improved. The tenth, P03, had no silent tests in either arm.
 
-**Correction, later the same day.** The sentence has a cost that this page first missed. On 26 valid but unusual files, listed after reviewers found the problem, the `asked` programs gave no results for 12, and `plain` for 1 ([valid_files.md](valid_files.md)). So "no good file was refused" is true only of our 88 ordinary files. Other rules for the main measure are in [RECHECK.md](RECHECK.md). The [paper](../../paper/PAPER.md) has the full account.
+**Correction, later the same day.** The sentence has a cost that this page first missed. On 26 valid but unusual files, listed after reviewers found the problem and so not a sample of real files, the `asked` programs gave no results for 12, and `plain` for 1 ([valid_files.md](valid_files.md)). So "no good file was refused" is true only of our 88 ordinary files. Other rules for the main measure are in [RECHECK.md](RECHECK.md). The [paper](../../paper/PAPER.md) has the full account.
 
 | | `plain` | `asked` |
 |---|---|---|
@@ -31,7 +31,7 @@
 
 ## Read with care
 
-- **The sentence names what we measure**, and someone who knew the tests wrote it. A gain was expected. The size of it, and that no good file was refused, were not known.
+- **The sentence names what we measure**, and someone who knew the tests wrote it. A gain was expected. The size of it, and that no ordinary file was refused, were not known.
 - **P05 tests the wrong thing.** Its damaged files hold two records where the program wants one. The `asked` program refused five for that reason, not for the damage. Counting those as silent gives 43.0% and 7.9%, p = 0.016.
 - **The hand verdicts matter somewhat** ([sentence_robust.py](../../vague/sentence_robust.py), not planned; [output](ROBUST.md)). The result stays clear if any message counts as telling the user (35.2% to 0.0%, p = 0.016), or if only stopping counts (48.6% to 14.9%, p = 0.031). It is not clear if we take the kinder rule for `plain` and the stricter for `asked` (35.2% to 14.9%, p = 0.125).
 - **An AI model read the 86 results**, in random order and without the arm. The style of a message often gives the arm away.

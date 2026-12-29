@@ -4,7 +4,7 @@
 
 Added after two reviewers ran some of the programs on such files and found refusals. So the list was made by someone
 who knew that there would be some, and it is not a sample of real files. It was fixed before this script first ran.
-Every file is one that a common tool writes or that a public database holds. Each has a clean record as well.
+We think every file is one that a scientist could really have, but we give no source for each. Each has a clean record as well.
 We only ask if the program gives any results. We do not judge if they are right.
 """
 

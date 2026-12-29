@@ -74,3 +74,7 @@ A fourth agent, who had not seen the first round, reviewed the revision at commi
 | A `git log` command in the README fails (facts) | Correct. The last round's fix was wrong | Fixed |
 
 **Not done.** *Moving the comparison of languages out of the paper*: it is now one paragraph, and we keep it because it is a planned null result. *A second run with the sentence, a control sentence, or a larger model*: these need new agents. *A second reader for the 86 unclear results*: worth doing with a person.
+
+## Fourth round
+
+A new agent reviewed the revision at commit `1454fb2` and asked for a minor revision. It recomputed the new numbers and reran all twenty programs on the 26 files, with the same result. We accepted all nine of its points. The main ones: partial results with an error code are now explained in both places; the 12 of 26 carries its warning wherever it appears; the mitochondrial gene is scored as right in one section and as a cost in the next, and we now say so; and three sentences in the discussion claimed more than we tested.
