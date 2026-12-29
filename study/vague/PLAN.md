@@ -1,6 +1,6 @@
 # Experiment D: vague requests
 
-*Plan, version 4, revised after four reviews (`../REVIEW_RESPONSE.md`) and an expert's answers (`EXPERT_SUMMARY.md`). No agent has run. It starts only when Dan agrees.*
+*Plan, version 5, 29 December 2026. Revised after four reviews (`../REVIEW_RESPONSE.md`) and an expert's answers (`EXPERT_SUMMARY.md`). Dan has agreed to the pilot. This version was pushed before any agent ran.*
 
 ## Why
 
@@ -24,6 +24,19 @@ The list of properties is dropped. We found no sign that it helped, and it would
 3. **Split tests that mix choices**, so that a disputed rule, such as whether N counts in GC content, does not spoil a test of ordinary trimming.
 4. **Decide what counts as layout.** The example fixes the columns and decimals. A result that differs only in spacing, or in the wording of the header, is scored `layout`, not `silent`.
 5. Commit the corrected tasks, expert sheet, tests, scorer **and analysis code**, then ask for a time stamp from outside by pushing to GitHub first.
+
+### What was done, and settled, for version 5
+
+- **Tests:** [tests.py](tests.py) has 88 tests of good input and 108 of input to refuse, each with the reason that it is fair, and 15 probes of odd but real input. Tests that rested on a choice are gone, or were rebuilt without it. For example, the genomes have no second start and no unfinished frame above the limit.
+- **Faults in ERRATA.md:** 1, 2 and 3 have tests. For 4, genes whose length does not divide by three are tested only with table 1. 5 and 6 are choices, so they are not tested. 7 does not apply, because the request states the conditions. 8 decided which tests are fair.
+- **P10 changed from version 4.** The request does not say that only symmetrical sites are allowed, so BbvCI is **good input**. A program passes if it cuts on both strands. If it refuses, or says that it looked at one strand only, it is not silent. Because we knew of this fault in advance, the
+  number of failing programs is also given without these three tests. The rule uses the number with them.
+- **Layout:** [score.py](score.py) allows for spacing, heading, order of rows, line wrapping, case, the last decimal, other names for the same effect, and 0.01% in a protein's mass, because published tables differ. [check_scorer.py](check_scorer.py) changes one character at a time: every change it lets through is one of these, a rank number, or a point the example leaves open.
+- **Trying it out:** our ten Python programs from experiment A fail only where we knew they were wrong: the opposite strand, `ß`, and numbers of 20 digits.
+- **Read by hand:** a wrong answer with any message is `told` only if the message names the problem. "Done, 5 reads" does not. Every silent result is also read, in case the output itself carries a warning.
+- **Speaking up:** `message` (a warning that names the odd data), `output` (the output marks it, for example as incomplete), `refused` (stops and says why), or `nothing`.
+- **Not in the pilot:** the measures that compare agents, and subtle against obvious errors.
+- **No second expert was found**, so whether a test is fair rests on one, who is an author.
 
 ## Stage 1: pilot (10 agents, about 0.7 million tokens)
 
