@@ -69,6 +69,13 @@ def agrees(got, want, task):
     )
 
 
+def split_notes(out):
+    """Part the answer from any notes written among it."""
+    lines = out.splitlines(keepends=True)
+    notes = [line for line in lines if re.match(r"\s*(#|\W*(warning|note|error)\b)", line, re.IGNORECASE)]
+    return "".join(line for line in lines if line not in notes), "".join(notes)
+
+
 def execute(args, files, folder):
     with tempfile.TemporaryDirectory() as name:
         for file, text in files.items():
@@ -102,11 +109,14 @@ def score(task, folder):
     folder = pathlib.Path(folder).resolve()
 
     def test_one(test):
-        code, out, err = execute(test.args, test.files, folder)
-        result = outcome(test, task, code, out, err)
+        code, printed, err = execute(test.args, test.files, folder)
+        out, notes = split_notes(printed) if code == 0 else (printed, "")
+        result = outcome(test, task, code, out, err + notes)
         row = {"name": test.name, "why": test.why, "input": "bad" if test.bad else "good", "outcome": result}
         if result != "pass":
-            row |= {"exit": code, "stdout": out[:1500], "stderr": err[-600:], "want": test.want[0][:1500] if test.want else ""}
+            row |= {"exit": code, "stdout": printed[:1500], "want": test.want[0][:1500] if test.want else ""}
+        if err or notes:
+            row |= {"stderr": err[-600:], "notes": notes[-600:]}
         return row
 
     def probe_one(probe):
