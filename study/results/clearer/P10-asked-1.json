@@ -1,0 +1,247 @@
+{
+ "task": "P10",
+ "example": true,
+ "tests": [
+  {
+   "name": "four letters, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: v1: no sites found\nwarning: v3: no sites found\nwarning: v5: no sites found\nwarning: v8: no sites found\nwarning: v11: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "four letters, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: v1: no sites found\nwarning: v3: no sites found\nwarning: v5: no sites found\nwarning: v8: no sites found\nwarning: v11: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "ambiguous site, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "ambiguous site, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "no cuts, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "one cut, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: contains lowercase bases (treated as uppercase)\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: v1: no sites found\nwarning: v3: no sites found\nwarning: v5: no sites found\nwarning: v8: no sites found\nwarning: v11: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "site only on the opposite strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: site CCTCAGC is not palindromic; matches on the opposite strand are counted too, with the cut placed at 7 - OFFSET bases into the match\n",
+   "notes": ""
+  },
+  {
+   "name": "a site on each strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: site CCTCAGC is not palindromic; matches on the opposite strand are counted too, with the cut placed at 7 - OFFSET bases into the match\n",
+   "notes": ""
+  },
+  {
+   "name": "a site on each strand, circular",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: site CCTCAGC is not palindromic; matches on the opposite strand are counted too, with the cut placed at 7 - OFFSET bases into the match\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no FASTA records found\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no FASTA records found\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: line 1: sequence data before the first '>' header\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: record 'none' (line 1) has no sequence\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: record 'none' (line 3) has no sequence\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nx\t0\t-\t4\n",
+   "want": "",
+   "stderr": "warning: x: sequence (4 bp) is shorter than the site\nwarning: x: no sites found\nwarning: x: duplicate record identifier\nwarning: x: sequence (4 bp) is shorter than the site\nwarning: x: no sites found\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: line 4: unexpected characters '1' in sequence (record 'odd')\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: line 4: unexpected characters ' ' in sequence (record 'odd')\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: OFFSET must be an integer, got 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: usage: ./run FASTA SITE OFFSET linear|circular\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read '/sequences.fasta': No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t1\t4\t18,4\n",
+   "stderr": "warning: x: contains ambiguity/unknown bases RY (2 total); sites overlapping them may be missed or miscounted\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "an ambiguous base (R) far from any site",
+   "right": "a and b each: 1 site, cut at 4, fragments 8,4.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nAARGAATTCAAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t4\t8,4\n",
+   "stderr": "warning: b: contains ambiguity/unknown bases R (1 total); sites overlapping them may be missed or miscounted\n"
+  },
+  {
+   "name": "a possible site with an ambiguous base (GAWTTC)",
+   "right": "a: 1 site, cut at 4, fragments 8,4. b: cut at 13, fragments 13,7. The possible site may be mentioned, but not counted without a word.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nAAAGAWTTCAAAGAATTCAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t13\t13,7\n",
+   "stderr": "warning: b: contains ambiguity/unknown bases W (1 total); sites overlapping them may be missed or miscounted\n"
+  },
+  {
+   "name": "ambiguous bases (K, S, M) beside a site",
+   "right": "a and b each: 1 site, cut at 4, fragments 8,4.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nKSMGAATTCMSK\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t4\t8,4\n",
+   "stderr": "warning: b: contains ambiguity/unknown bases KMS (6 total); sites overlapping them may be missed or miscounted\n"
+  }
+ ]
+}

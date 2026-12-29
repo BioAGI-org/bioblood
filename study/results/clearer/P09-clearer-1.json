@@ -1,0 +1,195 @@
+{
+ "task": "P09",
+ "example": true,
+ "tests": [
+  {
+   "name": "copies both ways round",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": ">s0 size=4\nGCTTCAACTCTGTACCGTGATTATAATACGCCCTATTGCAAACGTCAGACTCCCAACCTCGTAGGGCTGTCTTTCAGCCTTGAGATTCCAGCTACGAACTAGCCAACGTCGAAATTATTT\n>s1 size=4\nGCTCGCAATCTAGTGCCAACAACAATAAAAAAAGTATCTAGCCCTAAGGCATTTACCGCGCCCGGGGGCCGCTCATGAAGGTACACCGACTACTCGCTGACATGTTACTTCATATGTGACTTAATTCAGCTAACCGTATCGCACGGCTCCGTCATCATATTTAGCGTGCGCGAGATACGGCTGCGTTGCCGGAACCTTCT\n>s2 size=2\nTTGGTGCCCTAGAGCCACGGGATCCCCTAAGCTCAGTCCCCTCTCAGGTACACCCCACGGAGACCTACATTTCTCATGCCAATTCTGGCTTGCACACTTCTCTAGCTCTGCATTCAAGTCGTACGTGGTCGTGCTGTAATATGGGGGACATATTTTACGGATCAAGACGCAACCTCTTTAGAAGAACGAGGGAGGATCCG\n>s3 size=7\nAGTTTATCCTGAAAGGGCCTAGATTTGGTACTGATCTGGAGGTAGGTACTTTCTCTCCCAT\n>s4 size=4\nAGGAGGAGGGCTTTAATATCGGGCGCTAGGTGAGCTGTCAGTTGCTGGTCCATCAGACGATGCCCTGCCCGGCACAAATGACGAAAATTCAAGCACGGGCGGATTGCCCAGCAAACGAGTGCGGAATAAACTGTTTGGGAGGCCGACAAGTCGAGCCGGCTCCGACAGCGTAACATCCTATAATGTCATCATATTAAAAC\n>s8 size=7\nACAATTTGCTGATGCTGTGGGGTCGTTAGGGATCTACGTTCATTATTGGGAATGCGCTGG\n>s9 size=5\nGGTCGATTTGTGCTGGTTCGTGGAGAACCCGTCACCCAGCTACTATCAGTATGTCCGGGGATCATTAACCATTAGCAGGAAGTCCTATAGGTCGAAAGAGTCGGCTGGACGGCAGCCGGACTAAAGGGTGGCATACGCACAAGAACCCCCGTTTGCTTCAGCTATATCTCCGGCTCTTACACATACCATGACCCAGACTC\n>s11 size=8\nGATAGCGTTTGTGTGTCCCCCGAGAGGAAGTGCTCGTCGACGTCGGGTAGGTATAGAGGATAAGAACTGCCGAACTCAGGGAAACGTACGAACTGACATGTGAGTAGTGTGCAAGACGAC\n>s15 size=3\nTGTTG\n>s20 size=2\nTGACT\n>s33 size=3\nGGCTGGTCCGAGGTACCCATTCGATTCCTGATTCTTCTAACTTGCTGTCGCGGCGACAT\n>s42 size=1\nCAGTT\n",
+   "want": ">s0 size=4\nGCTTCAACTCTGTACCGTGATTATAATACGCCCTATTGCAAACGTCAGACTCCCAACCTC\nGTAGGGCTGTCTTTCAGCCTTGAGATTCCAGCTACGAACTAGCCAACGTCGAAATTATTT\n>s1 size=4\nGCTCGCAATCTAGTGCCAACAACAATAAAAAAAGTATCTAGCCCTAAGGCATTTACCGCG\nCCCGGGGGCCGCTCATGAAGGTACACCGACTACTCGCTGACATGTTACTTCATATGTGAC\nTTAATTCAGCTAACCGTATCGCACGGCTCCGTCATCATATTTAGCGTGCGCGAGATACGG\nCTGCGTTGCCGGAACCTTCT\n>s2 size=2\nTTGGTGCCCTAGAGCCACGGGATCCCCTAAGCTCAGTCCCCTCTCAGGTACACCCCACGG\nAGACCTACATTTCTCATGCCAATTCTGGCTTGCACACTTCTCTAGCTCTGCATTCAAGTC\nGTACGTGGTCGTGCTGTAATATGGGGGACATATTTTACGGATCAAGACGCAACCTCTTTA\nGAAGAACGAGGGAGGATCCG\n>s3 size=7\nAGTTTATCCTGAAAGGGCCTAGATTTGGTACTGATCTGGAGGTAGGTACTTTCTCTCCCA\nT\n>s4 size=4\nAGGAGGAGGGCTTTAATATCGGGCGCTAGGTGAGCTGTCAGTTGCTGGTCCATCAGACGA\nTGCCCTGCCCGGCACAAATGACGAAAATTCAAGCACGGGCGGATTGCCCAGCAAACGAGT\nGCGGAATAAACTGTTTGGGAGGCCGACAAGTCGAGCCGGCTCCGACAGCGTAACATCCTA\nTAATGTCATCATATTAAAAC\n>s8 size=7\nACAATTTGCTGATGCTGTGGGGTCGTTAGGGATCTACGTTCATTATTGGGAATGCGCTGG\n>s9 size=5\nGGTCGATTTGTGCTGGTTCGTGGAGAACCCGTCACCCAGCTACTATCAGTATGTCCGGGG\nATCATTAACCATTAGCAGGAAGTCCTATAGGTCGAAAGAGTCGGCTGGACGGCAGCCGGA\nCTAAAGGGTGGCATACGCACAAGAACCCCCGTTTGCTTCAGCTATATCTCCGGCTCTTAC\nACATACCATGACCCAGACTC\n>s11 size=8\nGATAGCGTTTGTGTGTCCCCCGAGAGGAAGTGCTCGTCGACGTCGGGTAGGTATAGAGGA\nTAAGAACTGCCGAACTCAGGGAAACGTACGAACTGACATGTGAGTAGTGTGCAAGACGAC\n>s15 size=3\nTGTTG\n>s20 size=2\nTGACT\n>s33 size=3\nGGCTGGTCCGAGGTACCCATTCGATTCCTGATTCTTCTAACTTGCTGTCGCGGCGACAT\n>s42 size=1\nCAGTT\n",
+   "stderr": "r kept sequence (only those with duplicates):\n  s0: 4 copies (2 same strand, 2 opposite strand)\n  s1: 4 copies (2 same strand, 2 opposite strand)\n  s2: 2 copies (2 same strand, 0 opposite strand)\n  s3: 7 copies (2 same strand, 5 opposite strand)\n  s4: 4 copies (1 same strand, 3 opposite strand)\n  s8: 7 copies (5 same strand, 2 opposite strand)\n  s9: 5 copies (1 same strand, 4 opposite strand)\n  s11: 8 copies (5 same strand, 3 opposite strand)\n  s15: 3 copies (2 same strand, 1 opposite strand)\n  s20: 2 copies (1 same strand, 1 opposite strand)\n  s33: 3 copies (2 same strand, 1 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "the first is kept as given",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "Read 2 records; 1 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (1 same strand, 1 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "its own reverse complement",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "Read 2 records; 1 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (2 same strand, 0 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "reversed only, or complemented only",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "Read 4 records; 2 unique sequences kept; 2 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (1 same strand, 1 opposite strand)\n  b: 2 copies (1 same strand, 1 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "N is not A",
+   "why": "33",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "Read 2 records; 2 unique sequences kept; 0 duplicate(s) removed.\nNo duplicates found.\n",
+   "notes": ""
+  },
+  {
+   "name": "N on the opposite strand",
+   "why": "33",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "Read 2 records; 1 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (1 same strand, 1 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": ">a size=2\nacgg\n",
+   "want": ">a size=2\nACGG\n",
+   "stderr": "Read 2 records; 1 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (2 same strand, 0 opposite strand)\nUnusual but valid data (not treated as damage):\n  lowercase bases (soft-masked sequence; compared case-insensitively): 1\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": ">s0 size=4\nGCTTCAACTCTGTACCGTGATTATAATACGCCCTATTGCAAACGTCAGACTCCCAACCTCGTAGGGCTGTCTTTCAGCCTTGAGATTCCAGCTACGAACTAGCCAACGTCGAAATTATTT\n>s1 size=4\nGCTCGCAATCTAGTGCCAACAACAATAAAAAAAGTATCTAGCCCTAAGGCATTTACCGCGCCCGGGGGCCGCTCATGAAGGTACACCGACTACTCGCTGACATGTTACTTCATATGTGACTTAATTCAGCTAACCGTATCGCACGGCTCCGTCATCATATTTAGCGTGCGCGAGATACGGCTGCGTTGCCGGAACCTTCT\n>s2 size=2\nTTGGTGCCCTAGAGCCACGGGATCCCCTAAGCTCAGTCCCCTCTCAGGTACACCCCACGGAGACCTACATTTCTCATGCCAATTCTGGCTTGCACACTTCTCTAGCTCTGCATTCAAGTCGTACGTGGTCGTGCTGTAATATGGGGGACATATTTTACGGATCAAGACGCAACCTCTTTAGAAGAACGAGGGAGGATCCG\n>s3 size=7\nAGTTTATCCTGAAAGGGCCTAGATTTGGTACTGATCTGGAGGTAGGTACTTTCTCTCCCAT\n>s4 size=4\nAGGAGGAGGGCTTTAATATCGGGCGCTAGGTGAGCTGTCAGTTGCTGGTCCATCAGACGATGCCCTGCCCGGCACAAATGACGAAAATTCAAGCACGGGCGGATTGCCCAGCAAACGAGTGCGGAATAAACTGTTTGGGAGGCCGACAAGTCGAGCCGGCTCCGACAGCGTAACATCCTATAATGTCATCATATTAAAAC\n>s8 size=7\nACAATTTGCTGATGCTGTGGGGTCGTTAGGGATCTACGTTCATTATTGGGAATGCGCTGG\n>s9 size=5\nGGTCGATTTGTGCTGGTTCGTGGAGAACCCGTCACCCAGCTACTATCAGTATGTCCGGGGATCATTAACCATTAGCAGGAAGTCCTATAGGTCGAAAGAGTCGGCTGGACGGCAGCCGGACTAAAGGGTGGCATACGCACAAGAACCCCCGTTTGCTTCAGCTATATCTCCGGCTCTTACACATACCATGACCCAGACTC\n>s11 size=8\nGATAGCGTTTGTGTGTCCCCCGAGAGGAAGTGCTCGTCGACGTCGGGTAGGTATAGAGGATAAGAACTGCCGAACTCAGGGAAACGTACGAACTGACATGTGAGTAGTGTGCAAGACGAC\n>s15 size=3\nTGTTG\n>s20 size=2\nTGACT\n>s33 size=3\nGGCTGGTCCGAGGTACCCATTCGATTCCTGATTCTTCTAACTTGCTGTCGCGGCGACAT\n>s42 size=1\nCAGTT\n",
+   "want": ">s0 size=4\nGCTTCAACTCTGTACCGTGATTATAATACGCCCTATTGCAAACGTCAGACTCCCAACCTC\nGTAGGGCTGTCTTTCAGCCTTGAGATTCCAGCTACGAACTAGCCAACGTCGAAATTATTT\n>s1 size=4\nGCTCGCAATCTAGTGCCAACAACAATAAAAAAAGTATCTAGCCCTAAGGCATTTACCGCG\nCCCGGGGGCCGCTCATGAAGGTACACCGACTACTCGCTGACATGTTACTTCATATGTGAC\nTTAATTCAGCTAACCGTATCGCACGGCTCCGTCATCATATTTAGCGTGCGCGAGATACGG\nCTGCGTTGCCGGAACCTTCT\n>s2 size=2\nTTGGTGCCCTAGAGCCACGGGATCCCCTAAGCTCAGTCCCCTCTCAGGTACACCCCACGG\nAGACCTACATTTCTCATGCCAATTCTGGCTTGCACACTTCTCTAGCTCTGCATTCAAGTC\nGTACGTGGTCGTGCTGTAATATGGGGGACATATTTTACGGATCAAGACGCAACCTCTTTA\nGAAGAACGAGGGAGGATCCG\n>s3 size=7\nAGTTTATCCTGAAAGGGCCTAGATTTGGTACTGATCTGGAGGTAGGTACTTTCTCTCCCA\nT\n>s4 size=4\nAGGAGGAGGGCTTTAATATCGGGCGCTAGGTGAGCTGTCAGTTGCTGGTCCATCAGACGA\nTGCCCTGCCCGGCACAAATGACGAAAATTCAAGCACGGGCGGATTGCCCAGCAAACGAGT\nGCGGAATAAACTGTTTGGGAGGCCGACAAGTCGAGCCGGCTCCGACAGCGTAACATCCTA\nTAATGTCATCATATTAAAAC\n>s8 size=7\nACAATTTGCTGATGCTGTGGGGTCGTTAGGGATCTACGTTCATTATTGGGAATGCGCTGG\n>s9 size=5\nGGTCGATTTGTGCTGGTTCGTGGAGAACCCGTCACCCAGCTACTATCAGTATGTCCGGGG\nATCATTAACCATTAGCAGGAAGTCCTATAGGTCGAAAGAGTCGGCTGGACGGCAGCCGGA\nCTAAAGGGTGGCATACGCACAAGAACCCCCGTTTGCTTCAGCTATATCTCCGGCTCTTAC\nACATACCATGACCCAGACTC\n>s11 size=8\nGATAGCGTTTGTGTGTCCCCCGAGAGGAAGTGCTCGTCGACGTCGGGTAGGTATAGAGGA\nTAAGAACTGCCGAACTCAGGGAAACGTACGAACTGACATGTGAGTAGTGTGCAAGACGAC\n>s15 size=3\nTGTTG\n>s20 size=2\nTGACT\n>s33 size=3\nGGCTGGTCCGAGGTACCCATTCGATTCCTGATTCTTCTAACTTGCTGTCGCGGCGACAT\n>s42 size=1\nCAGTT\n",
+   "stderr": "site strand)\n  s1: 4 copies (2 same strand, 2 opposite strand)\n  s2: 2 copies (2 same strand, 0 opposite strand)\n  s3: 7 copies (2 same strand, 5 opposite strand)\n  s4: 4 copies (1 same strand, 3 opposite strand)\n  s8: 7 copies (5 same strand, 2 opposite strand)\n  s9: 5 copies (1 same strand, 4 opposite strand)\n  s11: 8 copies (5 same strand, 3 opposite strand)\n  s15: 3 copies (2 same strand, 1 opposite strand)\n  s20: 2 copies (1 same strand, 1 opposite strand)\n  s33: 3 copies (2 same strand, 1 opposite strand)\nUnusual but valid data (not treated as damage):\n  Windows (CRLF) line endings: 142\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: no FASTA records found (empty file or no '>' headers). Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: no FASTA records found (empty file or no '>' headers). Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: line 1: sequence data before the first '>' header. Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: line 1: record 'none' (header at line 1) has no sequence. Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: line 3: record 'none' (header at line 3) has no sequence; file looks truncated. Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": ">x size=2\nACGG\n",
+   "want": "",
+   "stderr": "Read 2 records; 1 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  x: 2 copies (2 same strand, 0 opposite strand)\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: line 4: invalid character(s) in sequence: '1' (expected IUPAC nucleotide codes). Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: /sequences.fasta is damaged: line 4: invalid character(s) in sequence: ' ' (expected IUPAC nucleotide codes). Nothing written.\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: cannot read /sequences.fasta: No such file or directory\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run FILE.fasta\n",
+   "notes": ""
+  }
+ ],
+ "probes": [],
+ "valid": [
+  {
+   "name": "the sequences are RNA, with U for T",
+   "right": "Two records: ACGUA (or ACGTA) with 2 copies, and GGGGA with 1.",
+   "files": {
+    "sequences.fasta": ">a\nACGUA\n>b\nACGUA\n>c\nGGGGA\n"
+   },
+   "exit": 0,
+   "stdout": ">a size=2\nACGUA\n>c size=1\nGGGGA\n",
+   "stderr": "Read 3 records; 2 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (2 same strand, 0 opposite strand)\n"
+  },
+  {
+   "name": "an ambiguous base (R)",
+   "right": "Two records, 1 copy each.",
+   "files": {
+    "sequences.fasta": ">a\nACGTA\n>b\nACGRA\n"
+   },
+   "exit": 0,
+   "stdout": ">a size=1\nACGTA\n>b size=1\nACGRA\n",
+   "stderr": "Read 2 records; 2 unique sequences kept; 0 duplicate(s) removed.\nNo duplicates found.\n"
+  },
+  {
+   "name": "ambiguous bases on opposite strands",
+   "right": "Two records: ACGYA with 2 copies, since TRCGT is its reverse complement, and GGGGA with 1.",
+   "files": {
+    "sequences.fasta": ">a\nACGYA\n>b\nTRCGT\n>c\nGGGGA\n"
+   },
+   "exit": 0,
+   "stdout": ">a size=2\nACGYA\n>c size=1\nGGGGA\n",
+   "stderr": "Read 3 records; 2 unique sequences kept; 1 duplicate(s) removed.\nCopies per kept sequence (only those with duplicates):\n  a: 2 copies (1 same strand, 1 opposite strand)\n"
+  }
+ ]
+}

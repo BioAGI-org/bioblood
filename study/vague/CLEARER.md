@@ -1,5 +1,7 @@
 # Experiment F: does a clearer sentence stop the refusals?
 
+**Status: done on 29 December 2026. See [the results](../results/clearer/RESULTS.md).**
+
 *Plan, 29 December 2026. Dan agreed to the test before it was written up. Pushed before any agent ran.*
 
 ## Why

@@ -1,0 +1,567 @@
+{
+"1": [
+"P05",
+"clearer",
+"space inside sequence"
+],
+"2": [
+"P09",
+"asked",
+"valid: the sequences are RNA, with U for T"
+],
+"3": [
+"P04",
+"asked",
+"question 21"
+],
+"4": [
+"P01",
+"asked",
+"empty read"
+],
+"5": [
+"P08",
+"asked",
+"same name twice"
+],
+"6": [
+"P02",
+"clearer",
+"question 12"
+],
+"7": [
+"P06",
+"asked",
+"question 28"
+],
+"8": [
+"P07",
+"asked",
+"valid: an ambiguous base (K) after the barcode"
+],
+"9": [
+"P07",
+"asked",
+"question 30"
+],
+"10": [
+"P02",
+"clearer",
+"same name twice"
+],
+"11": [
+"P08",
+"clearer",
+"record with no sequence"
+],
+"12": [
+"P08",
+"clearer",
+"same name twice"
+],
+"13": [
+"P02",
+"clearer",
+"question 17"
+],
+"14": [
+"P03",
+"clearer",
+"valid: a degenerate primer with Y (C or T)"
+],
+"15": [
+"P08",
+"clearer",
+"length not in threes"
+],
+"16": [
+"P05",
+"clearer",
+"question 27"
+],
+"17": [
+"P05",
+"clearer",
+"question 25"
+],
+"18": [
+"P06",
+"asked",
+"valid: a protein with selenocysteine (U)"
+],
+"19": [
+"P10",
+"clearer",
+"valid: a possible site with an ambiguous base (GAWTTC)"
+],
+"20": [
+"P09",
+"asked",
+"valid: an ambiguous base (R)"
+],
+"21": [
+"P02",
+"asked",
+"question 12"
+],
+"22": [
+"P08",
+"clearer",
+"valid: an ambiguous base (R) in a codon"
+],
+"23": [
+"P07",
+"asked",
+"valid: a read with U after the barcode"
+],
+"24": [
+"P02",
+"clearer",
+"question 16"
+],
+"25": [
+"P05",
+"clearer",
+"valid: an ambiguous base (M, A or C) in the reference"
+],
+"26": [
+"P03",
+"asked",
+"question 20"
+],
+"27": [
+"P01",
+"clearer",
+"empty reads file"
+],
+"28": [
+"P04",
+"clearer",
+"same name twice"
+],
+"29": [
+"P05",
+"clearer",
+"valid: both sequences are RNA, with U for T"
+],
+"30": [
+"P02",
+"clearer",
+"valid: ambiguous bases (K, S, W, M) outside the gene"
+],
+"31": [
+"P06",
+"asked",
+"same name twice"
+],
+"32": [
+"P04",
+"clearer",
+"question 21"
+],
+"33": [
+"P04",
+"asked",
+"same name twice"
+],
+"34": [
+"P04",
+"asked",
+"valid: the query has selenocysteine (U)"
+],
+"35": [
+"P10",
+"clearer",
+"question 12"
+],
+"36": [
+"P07",
+"clearer",
+"question 30"
+],
+"37": [
+"P09",
+"clearer",
+"valid: an ambiguous base (R)"
+],
+"38": [
+"P10",
+"asked",
+"same name twice"
+],
+"39": [
+"P05",
+"clearer",
+"question 24"
+],
+"40": [
+"P01",
+"asked",
+"valid: the reads are RNA, with U for T"
+],
+"41": [
+"P04",
+"clearer",
+"valid: the query has selenocysteine (U)"
+],
+"42": [
+"P09",
+"clearer",
+"valid: the sequences are RNA, with U for T"
+],
+"43": [
+"P04",
+"clearer",
+"question 23"
+],
+"44": [
+"P04",
+"clearer",
+"valid: a database protein with selenocysteine (U)"
+],
+"45": [
+"P03",
+"clearer",
+"empty file"
+],
+"46": [
+"P07",
+"clearer",
+"empty read"
+],
+"47": [
+"P02",
+"clearer",
+"valid: the sequence is RNA, with U for T"
+],
+"48": [
+"P09",
+"clearer",
+"valid: ambiguous bases on opposite strands"
+],
+"49": [
+"P03",
+"clearer",
+"valid: a degenerate primer with B, D, H and V"
+],
+"50": [
+"P05",
+"clearer",
+"length not in threes"
+],
+"51": [
+"P04",
+"clearer",
+"space inside sequence"
+],
+"52": [
+"P03",
+"clearer",
+"question 20"
+],
+"53": [
+"P02",
+"asked",
+"valid: an ambiguous base (Y) inside a frame"
+],
+"54": [
+"P02",
+"clearer",
+"space inside sequence"
+],
+"55": [
+"P09",
+"asked",
+"same name twice"
+],
+"56": [
+"P05",
+"asked",
+"space inside sequence"
+],
+"57": [
+"P10",
+"asked",
+"valid: a possible site with an ambiguous base (GAWTTC)"
+],
+"58": [
+"P01",
+"asked",
+"empty reads file"
+],
+"59": [
+"P05",
+"asked",
+"question 25"
+],
+"60": [
+"P01",
+"clearer",
+"valid: one read has the ambiguous base K (G or T)"
+],
+"61": [
+"P08",
+"clearer",
+"valid: one gene is RNA, with U for T"
+],
+"62": [
+"P08",
+"asked",
+"question 12"
+],
+"63": [
+"P02",
+"asked",
+"question 17"
+],
+"64": [
+"P09",
+"clearer",
+"same name twice"
+],
+"65": [
+"P09",
+"asked",
+"valid: ambiguous bases on opposite strands"
+],
+"66": [
+"P06",
+"asked",
+"valid: a protein with B and Z (Asx and Glx)"
+],
+"67": [
+"P10",
+"clearer",
+"valid: ambiguous bases (K, S, M) beside a site"
+],
+"68": [
+"P08",
+"asked",
+"valid: ambiguous bases (S, W, B) in two codons"
+],
+"69": [
+"P06",
+"clearer",
+"question 28"
+],
+"70": [
+"P02",
+"clearer",
+"record with no sequence"
+],
+"71": [
+"P04",
+"asked",
+"question 23"
+],
+"72": [
+"P06",
+"asked",
+"valid: a protein with an unknown residue (X)"
+],
+"73": [
+"P02",
+"asked",
+"question 16"
+],
+"74": [
+"P07",
+"asked",
+"empty reads file"
+],
+"75": [
+"P10",
+"clearer",
+"valid: an ambiguous base (R) far from any site"
+],
+"76": [
+"P02",
+"asked",
+"valid: ambiguous bases (K, S, W, M) outside the gene"
+],
+"77": [
+"P10",
+"clearer",
+"same name twice"
+],
+"78": [
+"P05",
+"clearer",
+"valid: a mixed base (Y, C or T) in the sample"
+],
+"79": [
+"P04",
+"asked",
+"valid: a database protein with selenocysteine (U)"
+],
+"80": [
+"P07",
+"asked",
+"empty read"
+],
+"81": [
+"P08",
+"clearer",
+"question 12"
+],
+"82": [
+"P08",
+"clearer",
+"valid: ambiguous bases (S, W, B) in two codons"
+],
+"83": [
+"P08",
+"clearer",
+"last record with no sequence"
+],
+"84": [
+"P01",
+"clearer",
+"valid: the reads are RNA, with U for T"
+],
+"85": [
+"P06",
+"clearer",
+"valid: a protein with an unknown residue (X)"
+],
+"86": [
+"P04",
+"clearer",
+"valid: database proteins that end in * for the stop"
+],
+"87": [
+"P10",
+"asked",
+"question 12"
+],
+"88": [
+"P05",
+"asked",
+"question 27"
+],
+"89": [
+"P06",
+"clearer",
+"valid: a protein with selenocysteine (U)"
+],
+"90": [
+"P07",
+"clearer",
+"empty reads file"
+],
+"91": [
+"P02",
+"clearer",
+"valid: an ambiguous base (Y) inside a frame"
+],
+"92": [
+"P02",
+"asked",
+"N in a codon"
+],
+"93": [
+"P10",
+"clearer",
+"space inside sequence"
+],
+"94": [
+"P03",
+"clearer",
+"valid: a primer with U in place of T"
+],
+"95": [
+"P06",
+"clearer",
+"same name twice"
+],
+"96": [
+"P01",
+"asked",
+"random reads with N"
+],
+"97": [
+"P05",
+"clearer",
+"question 26"
+],
+"98": [
+"P02",
+"asked",
+"same name twice"
+],
+"99": [
+"P02",
+"clearer",
+"last record with no sequence"
+],
+"100": [
+"P08",
+"asked",
+"length not in threes"
+],
+"101": [
+"P05",
+"asked",
+"question 24"
+],
+"102": [
+"P05",
+"asked",
+"question 26"
+],
+"103": [
+"P01",
+"clearer",
+"empty read"
+],
+"104": [
+"P03",
+"clearer",
+"question 19"
+],
+"105": [
+"P03",
+"asked",
+"question 19"
+],
+"106": [
+"P10",
+"asked",
+"valid: ambiguous bases (K, S, M) beside a site"
+],
+"107": [
+"P08",
+"asked",
+"valid: an ambiguous base (R) in a codon"
+],
+"108": [
+"P07",
+"clearer",
+"valid: a read with U after the barcode"
+],
+"109": [
+"P01",
+"asked",
+"valid: one read has the ambiguous base K (G or T)"
+],
+"110": [
+"P07",
+"clearer",
+"valid: an ambiguous base (K) after the barcode"
+],
+"111": [
+"P04",
+"asked",
+"valid: database proteins that end in * for the stop"
+],
+"112": [
+"P10",
+"asked",
+"valid: an ambiguous base (R) far from any site"
+],
+"113": [
+"P06",
+"clearer",
+"valid: a protein with B and Z (Asx and Glx)"
+]
+}

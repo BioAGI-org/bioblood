@@ -20,7 +20,7 @@
 - **None of the 88 ordinary files was refused.** Of 26 valid but unusual ones, 12 were (see the correction above).
 - **Many more messages.** Two thirds of right answers came with one. Some would help a user, such as an odd number of cysteines. Others are noise: P03 warns about primers outside 40 to 60% GC, P05 always prints the names of the two records, and P01 suspects the quality scale when every quality is high. A user may learn to ignore them. We did not test that.
 - **One message is false.** P07 warns that reads within the limit of two barcodes "are counted as ambiguous". The program gives them to the closer barcode, which is right. We found this by hand. We did not check the truth of every message.
-- **More work for the agents:** 0.31 million tokens against 0.23 million, and longer programs.
+- **More work for the agents:** 0.45 million tokens against 0.30 million (corrected: an earlier count left some out), and longer programs.
 
 ## What was still missed
 

@@ -1,0 +1,205 @@
+{
+ "task": "P01",
+ "example": true,
+ "tests": [
+  {
+   "name": "mixed reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 4 read(s) trimmed, 2 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "random reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 109 read(s) trimmed, 48 discarded as shorter than 20; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "no trimming",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 0 read(s) trimmed, 0 discarded as shorter than 1; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "quality equal to the limit",
+   "why": "15",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 0 read(s) trimmed, 0 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "random reads with N",
+   "why": "13",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 108 read(s) trimmed, 52 discarded as shorter than 20; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "nothing kept",
+   "why": "14",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 6 read(s) trimmed, 7 discarded as shorter than 50; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 4 read(s) trimmed, 2 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\nnote: reads containing lowercase bases (kept as they are) (5)\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 4 read(s) trimmed, 2 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\nnote: file uses CRLF line endings (written back as LF) (28)\n",
+   "notes": ""
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "info: 4 read(s) trimmed, 2 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\n",
+   "notes": ""
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "reads_in\t0\nreads_kept\t0\nbases_in\t0\nbases_kept\t0\nmean_quality\tNA\ngc_percent\tNA\n",
+   "want": "",
+   "stderr": "info: 0 read(s) trimmed, 0 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\nnote: file contains no reads (1)\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: file ends inside the record starting at line 5 (missing '+' line); the file looks truncated. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: file ends inside the record starting at line 5 (missing quality line); the file looks truncated. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: record at line 5: sequence has 4 bases but quality has 2 characters. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: record at line 1: sequence has 4 bases but quality has 2 characters. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: record at line 5: sequence has 4 bases but quality has 6 characters. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: line 7 should start with '+'. Stopping; no summary written.\n",
+   "notes": ""
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "reads_in\t2\nreads_kept\t1\nbases_in\t8\nbases_kept\t8\nmean_quality\t40.00\ngc_percent\t50.00\n",
+   "want": "",
+   "stderr": "info: 0 read(s) trimmed, 1 discarded as shorter than 5; kept reads written to /reads.trimmed.fastq\nnote: zero-length reads (1)\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: MIN_QUALITY must be a whole number, got 'x'\nusage: ./run READS.fastq MIN_QUALITY MIN_LENGTH\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run READS.fastq MIN_QUALITY MIN_LENGTH\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no such file: /reads.fastq\n",
+   "notes": ""
+  }
+ ],
+ "probes": [],
+ "valid": [
+  {
+   "name": "one read is written over several lines",
+   "right": "2 reads in and kept, 16 bases in and kept, mean quality 40, GC 50%.",
+   "files": {
+    "reads.fastq": "@a\nACGTACGT\n+\nIIIIIIII\n@b\nACGT\nACGT\n+\nIIII\nIIII\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: input file is damaged: line 7 should start with '+'. Stopping; no summary written.\n"
+  },
+  {
+   "name": "one read has the ambiguous base K (G or T)",
+   "right": "2 reads and 16 bases in and kept, mean quality 40. GC between 50% and 56.25%, however K is counted.",
+   "files": {
+    "reads.fastq": "@a\nACGTACGT\n+\nIIIIIIII\n@b\nACGTKCGT\n+\nIIIIIIII\n"
+   },
+   "exit": 0,
+   "stdout": "reads_in\t2\nreads_kept\t2\nbases_in\t16\nbases_kept\t16\nmean_quality\t40.00\ngc_percent\t53.33\n",
+   "stderr": "info: 0 read(s) trimmed, 0 discarded as shorter than 3; kept reads written to /reads.trimmed.fastq\nnote: reads containing ambiguity codes other than N (1)\n"
+  },
+  {
+   "name": "the reads are RNA, with U for T",
+   "right": "2 reads and 16 bases in and kept, mean quality 40, GC 50%.",
+   "files": {
+    "reads.fastq": "@a\nACGUACGU\n+\nIIIIIIII\n@b\nGGCUAACU\n+\nIIIIIIII\n"
+   },
+   "exit": 0,
+   "stdout": "reads_in\t2\nreads_kept\t2\nbases_in\t16\nbases_kept\t16\nmean_quality\t40.00\ngc_percent\t66.67\n",
+   "stderr": "info: 0 read(s) trimmed, 0 discarded as shorter than 3; kept reads written to /reads.trimmed.fastq\nnote: reads containing ambiguity codes other than N (2)\n"
+  }
+ ]
+}

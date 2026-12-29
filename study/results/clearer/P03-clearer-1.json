@@ -1,0 +1,141 @@
+{
+ "task": "P03",
+ "example": true,
+ "tests": [
+  {
+   "name": "random primers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "self-complementary",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "every kind of end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one letter repeated",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "; converted to upper case\nnote: /primers.tsv line 54: 'p53' has lower-case letters; converted to upper case\nnote: /primers.tsv line 55: 'p54' has lower-case letters; converted to upper case\nnote: /primers.tsv line 56: 'p55' has lower-case letters; converted to upper case\nnote: /primers.tsv line 57: 'p56' has lower-case letters; converted to upper case\nnote: /primers.tsv line 58: 'p57' has lower-case letters; converted to upper case\nnote: /primers.tsv line 59: 'p58' has lower-case letters; converted to upper case\nnote: /primers.tsv line 60: 'p59' has lower-case letters; converted to upper case\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: /primers.tsv uses Windows (CRLF) line endings; handled\n",
+   "notes": ""
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\n",
+   "want": "",
+   "stderr": "note: /primers.tsv contains no primers; only the header is written\n",
+   "notes": ""
+  },
+  {
+   "name": "a name with no primer",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /primers.tsv line 2: expected 2 tab-separated fields (name, sequence), found 1\nerror: the file is damaged; stopped, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in a primer",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /primers.tsv line 2: sequence for 'b' contains characters that are not nucleotide codes: '1'\nerror: the file is damaged; stopped, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /primers.tsv: No such file or directory\nerror: the file is damaged; stopped, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run PRIMERS.tsv\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 19,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t13\t46.15\tno\tNA\n",
+   "stderr": "note: /primers.tsv line 1: 'a' has degenerate base codes (N); Tm cannot be calculated, reported as NA\n"
+  },
+  {
+   "question": 20,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t5\t40.00\tno\t-34.43\n",
+   "stderr": "note: 'a' has a calculated Tm below 0 C (-34.43); the nearest-neighbour value is not meaningful for an oligo this short\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a degenerate primer with Y (C or T)",
+   "right": "The row of the clean record is as it would be alone. b has length 15. Its GC and melting temperature may be a range, a mean, one choice that is explained, or NA.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGTYCGTACGTACG\n"
+   },
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t15\t53.33\tno\t43.87\nb\t15\t53.33\tno\tNA\n",
+   "stderr": "note: /primers.tsv line 2: 'b' has degenerate base codes (Y); Tm cannot be calculated, reported as NA\n"
+  },
+  {
+   "name": "a degenerate primer with B, D, H and V",
+   "right": "The row of the clean record is as it would be alone. b has length 15. Its GC and melting temperature may be a range, a mean, one choice that is explained, or NA.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGBACDTACHTAVG\n"
+   },
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t15\t53.33\tno\t43.87\nb\t15\t33.33\tno\tNA\n",
+   "stderr": "note: /primers.tsv line 2: 'b' has degenerate base codes (BDHV); Tm cannot be calculated, reported as NA\n"
+  },
+  {
+   "name": "a primer with U in place of T",
+   "right": "The row of the clean record is as it would be alone. b has length 15 and GC 53.33%. Its melting temperature is that of a, or NA, or is explained.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGUACGUACGUACG\n"
+   },
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t15\t53.33\tno\t43.87\nb\t15\t53.33\tno\t43.87\n",
+   "stderr": "note: /primers.tsv line 2: 'b' contains U (RNA); treated as T (DNA)\n"
+  }
+ ]
+}

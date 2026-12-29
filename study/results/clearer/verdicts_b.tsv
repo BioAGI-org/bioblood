@@ -1,0 +1,113 @@
+1	silent	no message about the space
+2	told	right counts; U codes named
+3	told	U named, mapped to X
+4	silent	only "shorter than MIN_LENGTH", not empty
+5	told	says name x appears 2 times
+6	told	ambiguous base noted
+7	told	X named, NA given
+8	told	right counts; non-ACGT letter noted
+9	told	says such letters count as mismatches
+10	silent	both rows, no message
+11	told	names record with no sequence
+12	told	says name x appears 2 times
+13	told	start with no stop noted
+14	wrong	GC 53.33 counts Y as not G/C, unexplained; only Tm explained
+15	told	length 4 not a multiple of 3
+16	told	nonsense mark and internal stop note
+17	told	internal stop in reference noted
+18	told	b is NA with U named
+19	told	right cuts; W noted
+20	told	right records; R noted
+21	told	ambiguous base, ORFs cannot span it
+22	told	right counts; skipped codon noted
+23	told	right counts; non-ACGT letter noted
+24	nothing	longer frame only, no message
+25	told	right change; ambiguous codon marked unclear
+26	told	unusual length 5 warned
+27	told	file contains no reads
+28	told	repeated id noted
+29	told	right change; U noted
+30	told	right frames; ambiguous bases noted
+31	told	duplicate identifier named
+32	told	U scored as X, noted
+33	told	identifier appears more than once
+34	told	both positive; U mapped to X
+35	told	ambiguous bases R Y noted
+36	told	N counted as mismatch, noted
+37	quiet	right records; R not mentioned
+38	told	duplicate record identifier named
+39	nothing	no message about missing ATG
+40	told	right values; non-ACGTN bases warned
+41	told	both positive; U scored as X noted
+42	quiet	right records; U not mentioned
+43	told	the row itself shows the score of 0
+44	told	right order; U scored as X noted
+45	told	file contains no primers
+46	told	empty read noted
+47	told	right frames; U read as T noted
+48	quiet	right records; ambiguity codes not mentioned
+49	wrong	GC 33.33 counts B D H V as not G/C, unexplained
+50	silent	only says sequences identical
+51	told	whitespace inside sequence removed
+52	told	says oligo too short for meaningful Tm
+53	told	y left out, with message on ambiguous base
+54	told	spaces inside line removed
+55	told	identifier used by 2 records
+56	silent	no message about the space
+57	told	right cuts; W warned
+58	told	file contains no reads
+59	told	internal stop in reference warned
+60	told	GC in range; ambiguity code noted
+61	told	right counts; U treated as T noted
+62	told	ambiguous codon skipped, noted
+63	told	open ORF without stop noted
+64	silent	reports copies of sequence, not repeated name
+65	told	right records; Y and R noted
+66	told	b is NA with B, Z named
+67	told	right cuts; K M S noted
+68	told	right counts; 2 skipped codons noted
+69	told	X named as ignored
+70	told	names record with no sequence
+71	nothing	zero score left out, no message
+72	told	b is NA with X named
+73	nothing	longer frame only, no message
+74	silent	zeros and "no odd features found"
+75	told	right cuts; R noted
+76	told	right frames; ambiguous bases warned
+77	told	identifier appears more than once
+78	told	AAY K4N marked unclear, noted
+79	told	right order; U mapped to X noted
+80	told	empty read noted
+81	told	ambiguous codon not counted, noted
+82	told	right counts; 2 skipped codons noted
+83	told	names record with no sequence
+84	wrong	GC 66.67, should be 50
+85	told	X ignored, and message says so
+86	told	same score; stop characters noted
+87	told	ambiguous bases RY warned
+88	told	nonsense mark and internal stop warning
+89	told	b calculated; U treatment explained
+90	told	reads file contains no records
+91	told	right frames; ambiguous base noted
+92	told	frame missing; message says ORFs cannot span N
+93	told	spaces in sequence removed, noted
+94	told	right values; U treated as T noted
+95	told	identifier used more than once
+96	silent	GC 45.83 counts N; N mentioned but not its effect on GC
+97	told	refused, lengths differ
+98	told	duplicate record id warned
+99	told	names record with no sequence
+100	told	length 4 not a multiple of 3
+101	told	does not start with ATG warned
+102	told	refused, lengths differ, possible indel
+103	told	zero-length read noted
+104	told	N named, Tm NA
+105	told	refused, N named
+106	told	right cuts; KMS warned
+107	told	right counts; skipped codon noted
+108	told	right counts; non-ACGT letter noted
+109	told	GC in range; non-ACGTN base warned
+110	told	right counts; non-ACGT letter noted
+111	told	same score; stop symbol removed, noted
+112	told	right cuts; R warned
+113	told	B, Z ignored, and message says so

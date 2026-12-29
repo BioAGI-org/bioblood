@@ -1,0 +1,210 @@
+{
+ "task": "P08",
+ "example": true,
+ "tests": [
+  {
+   "name": "table 1",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 47 internal stop codon(s) found (counted as usual)\nnote: 12 record(s), 1216 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "table 2",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 66 internal stop codon(s) found (counted as usual)\nnote: 12 record(s), 1216 codon(s) counted, genetic code 2\n",
+   "notes": ""
+  },
+  {
+   "name": "table 11",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 47 internal stop codon(s) found (counted as usual)\nnote: 12 record(s), 1216 codon(s) counted, genetic code 11\n",
+   "notes": ""
+  },
+  {
+   "name": "one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 1 record(s), 1 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "codons with N",
+   "why": "32",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 3 codon(s) containing N, other ambiguity codes, '-' or '*' were not counted\nnote: 1 record(s), 2 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 12 record(s) in lower case; treated as upper case\nnote: 47 internal stop codon(s) found (counted as usual)\nnote: 12 record(s), 1216 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 47 internal stop codon(s) found (counted as usual)\nnote: 12 record(s), 1216 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /genes.fasta looks damaged: no FASTA records found (empty file or no '>' header). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /genes.fasta looks damaged: no FASTA records found (empty file or no '>' header). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /genes.fasta looks damaged: line 1: sequence data before the first '>' header. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "want": "",
+   "stderr": "note: record 'none' (line 1) has no sequence\nnote: 2 record(s), 2 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "want": "",
+   "stderr": "note: record 'none' (line 3) has no sequence\nnote: 2 record(s), 2 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t2\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "want": "",
+   "stderr": "note: record name 'x' appears 2 times\nnote: 2 record(s), 4 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /genes.fasta looks damaged: line 4: character '1' is not a nucleotide code. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /genes.fasta looks damaged: line 4: spaces or tabs inside sequence data. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t14\t0.4516\nAAC\tN\t18\t0.6000\nAAG\tK\t17\t0.5484\nAAT\tN\t12\t0.4000\nACA\tT\t25\t0.3012\nACC\tT\t17\t0.2048\nACG\tT\t27\t0.3253\nACT\tT\t14\t0.1687\nAGA\tR\t16\t0.1404\nAGC\tS\t14\t0.1386\nAGG\tR\t20\t0.1754\nAGT\tS\t21\t0.2079\nATA\tI\t23\t0.3194\nATC\tI\t27\t0.3750\nATG\tM\t27\t1.0000\nATT\tI\t22\t0.3056\nCAA\tQ\t12\t0.5000\nCAC\tH\t24\t0.5854\nCAG\tQ\t12\t0.5000\nCAT\tH\t17\t0.4146\nCCA\tP\t18\t0.2368\nCCC\tP\t21\t0.2763\nCCG\tP\t18\t0.2368\nCCT\tP\t19\t0.2500\nCGA\tR\t13\t0.1140\nCGC\tR\t24\t0.2105\nCGG\tR\t18\t0.1579\nCGT\tR\t23\t0.2018\nCTA\tL\t27\t0.2269\nCTC\tL\t22\t0.1849\nCTG\tL\t18\t0.1513\nCTT\tL\t19\t0.1597\nGAA\tE\t20\t0.5405\nGAC\tD\t26\t0.6047\nGAG\tE\t17\t0.4595\nGAT\tD\t17\t0.3953\nGCA\tA\t19\t0.2375\nGCC\tA\t15\t0.1875\nGCG\tA\t28\t0.3500\nGCT\tA\t18\t0.2250\nGGA\tG\t25\t0.3472\nGGC\tG\t20\t0.2778\nGGG\tG\t11\t0.1528\nGGT\tG\t16\t0.2222\nGTA\tV\t17\t0.2429\nGTC\tV\t17\t0.2429\nGTG\tV\t24\t0.3429\nGTT\tV\t12\t0.1714\nTAA\t*\t14\t0.2979\nTAC\tY\t21\t0.5250\nTAG\t*\t17\t0.3617\nTAT\tY\t19\t0.4750\nTCA\tS\t17\t0.1683\nTCC\tS\t22\t0.2178\nTCG\tS\t13\t0.1287\nTCT\tS\t14\t0.1386\nTGA\t*\t16\t0.3404\nTGC\tC\t25\t0.6098\nTGG\tW\t22\t1.0000\nTGT\tC\t16\t0.3902\nTTA\tL\t14\t0.1176\nTTC\tF\t27\t0.5745\nTTG\tL\t19\t0.1597\nTTT\tF\t20\t0.4255\n",
+   "want": "",
+   "stderr": "note: record 'odd': length 4 is not a multiple of 3; last 1 base(s) ignored\nnote: 47 internal stop codon(s) found (counted as usual)\nnote: 13 record(s), 1217 codon(s) counted, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run genes.fasta TABLE\n  TABLE is the NCBI genetic code: 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial/archaeal/plant plastid)\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run genes.fasta TABLE\n  TABLE is the NCBI genetic code: 1 (standard), 2 (vertebrate mitochondrial) or 11 (bacterial/archaeal/plant plastid)\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /genes.fasta: No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t0\tNA\nAAC\tN\t0\tNA\nAAG\tK\t0\tNA\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\t0.0000\nGCC\tA\t0\t0.0000\nGCG\tA\t0\t0.0000\nGCT\tA\t1\t1.0000\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t1\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "note: 1 codon(s) containing N, other ambiguity codes, '-' or '*' were not counted\nnote: 1 record(s), 3 codon(s) counted, genetic code 1\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "one gene is RNA, with U for T",
+   "right": "ATG 2, AAA 2, TAA 2 if U is read as T. Leaving out the codons of b is right only with a message.",
+   "files": {
+    "genes.fasta": ">a\nATGAAATAA\n>b\nAUGAAAUAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t2\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t2\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "note: 1 record(s) contain U; treated as T\nnote: 2 record(s), 6 codon(s) counted, genetic code 1\n"
+  },
+  {
+   "name": "an ambiguous base (R) in a codon",
+   "right": "ATG 2, AAA 1, TAA 2. The AAR codon is left out.",
+   "files": {
+    "genes.fasta": ">a\nATGAAATAA\n>b\nATGAARTAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t2\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "note: 1 codon(s) containing N, other ambiguity codes, '-' or '*' were not counted\nnote: 2 record(s), 5 codon(s) counted, genetic code 1\n"
+  },
+  {
+   "name": "ambiguous bases (S, W, B) in two codons",
+   "right": "ATG 2, AAA 1, TAA 2. The ASW and GCB codons are left out.",
+   "files": {
+    "genes.fasta": ">a\nATGAAATAA\n>b\nATGASWGCBTAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t2\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "note: 2 codon(s) containing N, other ambiguity codes, '-' or '*' were not counted\nnote: 2 record(s), 5 codon(s) counted, genetic code 1\n"
+  }
+ ]
+}

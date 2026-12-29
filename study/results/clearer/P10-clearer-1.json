@@ -1,0 +1,234 @@
+{
+ "task": "P10",
+ "example": true,
+ "tests": [
+  {
+   "name": "four letters, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "four letters, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "ambiguous site, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "ambiguous site, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no cuts, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one cut, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: a: lowercase bases (soft-masked); treated as uppercase\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: file has Windows (CRLF) line endings; handled normally\n",
+   "notes": ""
+  },
+  {
+   "name": "site only on the opposite strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a site on each strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a site on each strand, circular",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: no FASTA records found\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: no FASTA records found\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: line 1: sequence data before the first '>' header\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: line 2: record 'none' has no sequence (file truncated?)\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: record 'none' has no sequence (file truncated?)\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nx\t0\t-\t4\n",
+   "want": "",
+   "stderr": "note: x: identifier appears more than once; both rows are reported\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input file is damaged: line 4: record 'odd' has non-nucleotide characters '1'\nNo results were produced.\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nodd\t0\t-\t6\n",
+   "want": "",
+   "stderr": "note: sequence lines contain spaces or tabs; they were removed\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] fasta site offset {linear,circular}\napp.py: error: argument offset: invalid int value: 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] fasta site offset {linear,circular}\napp.py: error: the following arguments are required: topology\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /sequences.fasta: No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t1\t4\t18,4\n",
+   "stderr": "note: x: 2 ambiguous base(s) (R Y); a site letter matches only the same base, and N in the site matches any base\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "an ambiguous base (R) far from any site",
+   "right": "a and b each: 1 site, cut at 4, fragments 8,4.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nAARGAATTCAAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t4\t8,4\n",
+   "stderr": "note: b: 1 ambiguous base(s) (R); a site letter matches only the same base, and N in the site matches any base\n"
+  },
+  {
+   "name": "a possible site with an ambiguous base (GAWTTC)",
+   "right": "a: 1 site, cut at 4, fragments 8,4. b: cut at 13, fragments 13,7. The possible site may be mentioned, but not counted without a word.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nAAAGAWTTCAAAGAATTCAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t13\t13,7\n",
+   "stderr": "note: b: 1 ambiguous base(s) (W); a site letter matches only the same base, and N in the site matches any base\n"
+  },
+  {
+   "name": "ambiguous bases (K, S, M) beside a site",
+   "right": "a and b each: 1 site, cut at 4, fragments 8,4.",
+   "files": {
+    "sequences.fasta": ">a\nAAAGAATTCAAA\n>b\nKSMGAATTCMSK\n"
+   },
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\na\t1\t4\t8,4\nb\t1\t4\t8,4\n",
+   "stderr": "note: b: 6 ambiguous base(s) (K M S); a site letter matches only the same base, and N in the site matches any base\n"
+  }
+ ]
+}

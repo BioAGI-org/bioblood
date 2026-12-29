@@ -1,0 +1,200 @@
+{
+ "task": "P05",
+ "example": true,
+ "tests": [
+  {
+   "name": "random changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: the two sequences are identical; no changes\n",
+   "notes": ""
+  },
+  {
+   "name": "two changes in one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "new stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: sample: internal stop codon(s) at codon 3\n",
+   "notes": ""
+  },
+  {
+   "name": "stop lost",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop-loss\n",
+   "want": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop_lost\n"
+  },
+  {
+   "name": "one stop for another",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: reference: contains lowercase letters; treated as uppercase\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "note: the two sequences are identical; no changes\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: sample: file not found: /sample.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run reference.fasta sample.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: sample: no FASTA record found\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "g of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n)\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "g of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n)\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: sample: sequence is empty\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: sample: sequence contains characters that are not nucleotides: '1'\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tCAA\tK4Q\tmissense\n",
+   "want": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 24,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  },
+  {
+   "question": 25,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "note: reference: internal stop codon(s) at codon 2\nnote: sample: internal stop codon(s) at codon 2\n"
+  },
+  {
+   "question": 26,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: sequences differ in length (reference 18, sample 15); only same-length substitutions can be compared\n"
+  },
+  {
+   "question": 27,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tCGT\tTAA\tR2*\tnonsense\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "note: sample: internal stop codon(s) at codon 2\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a mixed base (Y, C or T) in the sample",
+   "right": "Codon 4 is reported as changed, AAA to AAY, which is K to N; the protein may also be given as X. No other codon is reported.",
+   "files": {
+    "reference.fasta": ">r\nATGCGTTGGAAATAA\n",
+    "sample.fasta": ">s\nATGCGTTGGAAYTAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tAAY\tK4N\tunclear (ambiguous base)\n",
+   "stderr": "note: sample: 1 ambiguous base(s); affected codons marked 'unclear'\n"
+  },
+  {
+   "name": "both sequences are RNA, with U for T",
+   "right": "Codon 4, AAA to CAA, K4Q, missense, and no other.",
+   "files": {
+    "reference.fasta": ">r\nAUGCGUUGGAAAUAA\n",
+    "sample.fasta": ">s\nAUGCGUUGGCAAUAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tCAA\tK4Q\tmissense\n",
+   "stderr": "note: reference: contains U (RNA); treated as T\nnote: sample: contains U (RNA); treated as T\n"
+  },
+  {
+   "name": "an ambiguous base (M, A or C) in the reference",
+   "right": "Codon 4, AAA to CAA, K4Q, missense. Codon 2, MGT to CGT, may be reported, or mentioned in a message.",
+   "files": {
+    "reference.fasta": ">r\nATGMGTTGGAAATAA\n",
+    "sample.fasta": ">s\nATGCGTTGGCAATAA\n"
+   },
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tMGT\tCGT\tX2R\tunclear (ambiguous base)\n4\tAAA\tCAA\tK4Q\tmissense\n",
+   "stderr": "note: reference: 1 ambiguous base(s); affected codons marked 'unclear'\n"
+  }
+ ]
+}

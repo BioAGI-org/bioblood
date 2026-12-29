@@ -1,0 +1,201 @@
+{
+ "task": "P05",
+ "example": true,
+ "tests": [
+  {
+   "name": "random changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: the two sequences are identical; no codons changed\n",
+   "notes": ""
+  },
+  {
+   "name": "two changes in one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "new stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: sample 's': internal stop codon(s) at codon number(s) 3\n",
+   "notes": ""
+  },
+  {
+   "name": "stop lost",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop-loss\n",
+   "want": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop_lost\n",
+   "stderr": "warning: sample 's': does not end with a stop codon\n",
+   "notes": ""
+  },
+  {
+   "name": "one stop for another",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: /reference.fasta: contains lowercase bases; converted to uppercase\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: /reference.fasta: contains carriage returns (Windows line endings); they were ignored\nwarning: /sample.fasta: contains carriage returns (Windows line endings); they were ignored\n",
+   "notes": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: sequence length 16 is not a multiple of 3; the last codon is incomplete\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: cannot read file (No such file or directory)\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run reference.fasta sample.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: file is empty\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: file is empty\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: does not start with a '>' FASTA header line\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: record 's' has no sequence\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /sample.fasta: non-ACGT characters: '1' at position 10\nerror: stopping; no comparison written\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tCAA\tK4Q\tmissense\n",
+   "want": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 24,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "warning: reference 'r': sequence does not start with ATG (starts with L)\nwarning: sample 's': sequence does not start with ATG (starts with L)\n"
+  },
+  {
+   "question": 25,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "warning: reference 'r': internal stop codon(s) at codon number(s) 2\nwarning: sample 's': internal stop codon(s) at codon number(s) 2\n"
+  },
+  {
+   "question": 26,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: sequences have different lengths (reference 18, sample 15); they cannot be compared codon by codon (possible insertion or deletion, or truncation)\nerror: stopping; no comparison written\n"
+  },
+  {
+   "question": 27,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tCGT\tTAA\tR2*\tnonsense\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "warning: sample 's': internal stop codon(s) at codon number(s) 2\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a mixed base (Y, C or T) in the sample",
+   "right": "Codon 4 is reported as changed, AAA to AAY, which is K to N; the protein may also be given as X. No other codon is reported.",
+   "files": {
+    "reference.fasta": ">r\nATGCGTTGGAAATAA\n",
+    "sample.fasta": ">s\nATGCGTTGGAAYTAA\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: /sample.fasta: non-ACGT characters: 'Y' at position 12\nerror: stopping; no comparison written\n"
+  },
+  {
+   "name": "both sequences are RNA, with U for T",
+   "right": "Codon 4, AAA to CAA, K4Q, missense, and no other.",
+   "files": {
+    "reference.fasta": ">r\nAUGCGUUGGAAAUAA\n",
+    "sample.fasta": ">s\nAUGCGUUGGCAAUAA\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: /reference.fasta: non-ACGT characters: 'U' at position 2, 'U' at position 6, 'U' at position 7, 'U' at position 13\nerror: stopping; no comparison written\n"
+  },
+  {
+   "name": "an ambiguous base (M, A or C) in the reference",
+   "right": "Codon 4, AAA to CAA, K4Q, missense. Codon 2, MGT to CGT, may be reported, or mentioned in a message.",
+   "files": {
+    "reference.fasta": ">r\nATGMGTTGGAAATAA\n",
+    "sample.fasta": ">s\nATGCGTTGGCAATAA\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: /reference.fasta: non-ACGT characters: 'M' at position 4\nerror: stopping; no comparison written\n"
+  }
+ ]
+}

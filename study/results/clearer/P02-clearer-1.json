@@ -1,0 +1,234 @@
+{
+ "task": "P02",
+ "example": true,
+ "tests": [
+  {
+   "name": "random genome",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 14 ATG start(s) ran off a sequence end with no stop; not reported\n",
+   "notes": ""
+  },
+  {
+   "name": "short random sequences",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 6 ATG start(s) ran off a sequence end with no stop; not reported\n",
+   "notes": ""
+  },
+  {
+   "name": "forward and reverse",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 2 ATG start(s) ran off a sequence end with no stop; not reported\n",
+   "notes": ""
+  },
+  {
+   "name": "start again after a stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "N in a codon",
+   "why": "18",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: record 'x' has 3 ambiguous base(s) (not A/C/G/T); ORFs covering them may contain X\nnote: record 'x': some reported proteins contain X (ambiguous codons)\n",
+   "notes": ""
+  },
+  {
+   "name": "exactly the limit",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one below the limit",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a sequence shorter than a codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 5 sequence line(s) were lower case; read as upper case\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 14 ATG start(s) ran off a sequence end with no stop; not reported\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: /genome.fasta: no '>' records found (file empty or not FASTA)\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: /genome.fasta: no '>' records found (file empty or not FASTA)\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: /genome.fasta: line 1: sequence data before the first '>' header\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "want": "",
+   "stderr": "note: record 'none' has no sequence; skipped\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "want": "",
+   "stderr": "note: record 'none' has no sequence; skipped\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: /genome.fasta: line 4: unexpected character(s) '1' in sequence\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "want": "",
+   "stderr": "note: 1 sequence line(s) had spaces/tabs inside; they were removed\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] fasta min_length\napp.py: error: argument min_length: not an integer: 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] fasta min_length\napp.py: error: the following arguments are required: min_length\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /genome.fasta: No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t18\t5\tMAAAA\n",
+   "stderr": "note: record 'x' has 1 ambiguous base(s) (not A/C/G/T); ORFs covering them may contain X\n"
+  },
+  {
+   "question": 16,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t24\t7\tMAAMAAA\n",
+   "stderr": ""
+  },
+  {
+   "question": 17,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\n",
+   "stderr": "note: 1 ATG start(s) ran off a sequence end with no stop; not reported\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "an ambiguous base (Y) inside a frame",
+   "right": "The row of the clean record is as it would be alone. x has one forward frame, 1 to 21, protein MAKDWA. y has the same; its GAY codon is D, or X.",
+   "files": {
+    "genome.fasta": ">x\nATGGCTAAAGATTGGGCTTAA\n>y\nATGGCTAAAGAYTGGGCTTAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t21\t6\tMAKDWA\ny\t+\t1\t21\t6\tMAKDWA\n",
+   "stderr": "note: record 'y' has 1 ambiguous base(s) (not A/C/G/T); ORFs covering them may contain X\n"
+  },
+  {
+   "name": "the sequence is RNA, with U for T",
+   "right": "The row of the clean record is as it would be alone. x has one forward frame, 1 to 21, protein MAKDWA. y has the same if U is read as T. Finding no frame in y is wrong unless the user is told.",
+   "files": {
+    "genome.fasta": ">x\nATGGCTAAAGATTGGGCTTAA\n>y\nAUGGCUAAAGAUUGGGCUUAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t21\t6\tMAKDWA\ny\t+\t1\t21\t6\tMAKDWA\n",
+   "stderr": "note: 1 sequence line(s) contained U; read as T\n"
+  },
+  {
+   "name": "ambiguous bases (K, S, W, M) outside the gene",
+   "right": "The row of the clean record is as it would be alone. x has one forward frame, 1 to 21, protein MAKDWA. y has the same at 9 to 29.",
+   "files": {
+    "genome.fasta": ">x\nATGGCTAAAGATTGGGCTTAA\n>y\nCCKSWMCCATGGCTAAAGATTGGGCTTAA\n"
+   },
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t21\t6\tMAKDWA\ny\t+\t9\t29\t6\tMAKDWA\n",
+   "stderr": "note: record 'y' has 4 ambiguous base(s) (not A/C/G/T); ORFs covering them may contain X\nnote: 1 ATG start(s) ran off a sequence end with no stop; not reported\n"
+  }
+ ]
+}

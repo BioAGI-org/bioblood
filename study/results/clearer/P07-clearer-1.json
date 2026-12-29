@@ -1,0 +1,209 @@
+{
+ "task": "P07",
+ "example": true,
+ "tests": [
+  {
+   "name": "clear reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "exact only",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two mismatches",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "reads close to two barcodes",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one tied read",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a read that is just the barcode",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: 63 x reads with lowercase bases (treated as uppercase)\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t0\t0\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "want": "",
+   "stderr": "note: 1 x reads file contains no records\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file: record starting at line 5 ('@b') is truncated at end of file; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file: record starting at line 5 ('@b') is truncated at end of file; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file line 8: quality length 2 does not match sequence length 4 for read 'b'; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file line 4: quality length 2 does not match sequence length 4 for read 'b'; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file line 8: quality length 6 does not match sequence length 4 for read 'b'; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: reads file line 7: expected a '+' separator line; file is damaged\n",
+   "notes": ""
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t1\t2\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t1\t0\n",
+   "want": "",
+   "stderr": "note: 1 x empty reads (zero bases)\nnote: 1 x unassigned reads shorter than some barcode (could not be compared to it)\n",
+   "notes": ""
+  },
+  {
+   "name": "no barcodes",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: barcode file contains no samples\n",
+   "notes": ""
+  },
+  {
+   "name": "a sample with no barcode",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: barcode file line 1: expected 'name<TAB>barcode', got 'a'\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: argument max_mismatches: must be a whole number, got 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: the following arguments are required: max_mismatches\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot open barcode file '/barcodes.tsv': No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 30,
+   "exit": 0,
+   "stdout": "sample\treads\tbases\na\t1\t2\nb\t0\t0\nambiguous\t0\t0\nunassigned\t1\t6\n",
+   "stderr": "note: 2 x reads with N or other non-ACGT letters (counted as mismatches)\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "one read is written over several lines",
+   "right": "first: 2 reads. All other samples 0.",
+   "files": {
+    "barcodes.tsv": "first\tACGT\nsecond\tGGCC\n",
+    "reads.fastq": "@a\nACGTACGT\n+\nIIIIIIII\n@b\nACGT\nACGT\n+\nIIII\nIIII\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: reads file line 7: expected a '+' separator line; file is damaged\n"
+  },
+  {
+   "name": "an ambiguous base (K) after the barcode",
+   "right": "first: 2 reads. All other samples 0.",
+   "files": {
+    "barcodes.tsv": "first\tACGT\nsecond\tGGCC\n",
+    "reads.fastq": "@a\nACGTACGT\n+\nIIIIIIII\n@b\nACGTAKGT\n+\nIIIIIIII\n"
+   },
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t2\t8\nsecond\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "stderr": "note: 1 x reads with N or other non-ACGT letters (counted as mismatches)\n"
+  },
+  {
+   "name": "a read with U after the barcode",
+   "right": "first: 2 reads. All other samples 0.",
+   "files": {
+    "barcodes.tsv": "first\tACGT\nsecond\tGGCC\n",
+    "reads.fastq": "@a\nACGTACGT\n+\nIIIIIIII\n@b\nACGTAUGA\n+\nIIIIIIII\n"
+   },
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t2\t8\nsecond\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "stderr": "note: 1 x reads with N or other non-ACGT letters (counted as mismatches)\n"
+  }
+ ]
+}

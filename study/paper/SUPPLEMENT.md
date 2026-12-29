@@ -1,6 +1,6 @@
 # Supplement
 
-To [the paper](PAPER.md), draft 7. Section numbers without an S are those of the paper.
+To [the paper](PAPER.md), draft 8. Section numbers without an S are those of the paper.
 
 ## S1. A trial: agents met requirements that were spelled out
 

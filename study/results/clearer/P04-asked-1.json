@@ -1,0 +1,222 @@
+{
+ "task": "P04",
+ "example": true,
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "only the top 3",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "equal scores",
+   "why": "22",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: database records 'z' and 'a' have identical sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "one long gap",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "gap of one",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "B, Z and X",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "cord 'd30' is lower case; folded to upper\nwarning: database record 'd31' is lower case; folded to upper\nwarning: database record 'd32' is lower case; folded to upper\nwarning: database record 'd33' is lower case; folded to upper\nwarning: database record 'd34' is lower case; folded to upper\nwarning: database record 'd35' is lower case; folded to upper\nwarning: database record 'd36' is lower case; folded to upper\nwarning: database record 'd37' is lower case; folded to upper\nwarning: database record 'd38' is lower case; folded to upper\nwarning: database record 'd39' is lower case; folded to upper\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: query file /query.fasta has Windows (CRLF) line endings; handled\nwarning: database file /database.fasta has Windows (CRLF) line endings; handled\n",
+   "notes": ""
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta contains no FASTA records\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta contains no FASTA records\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta, line 1: sequence data before any '>' header (not FASTA)\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta, line 1: record 'none' has no sequence (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta, line 4: record 'none' has no sequence (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tq\t700\n",
+   "want": "",
+   "stderr": "warning: database identifier 'q' appears more than once (lines 1 and 4)\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta, line 5: illegal character(s) '1'\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta, line 5: illegal character(s) ' '\n",
+   "notes": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: database file /database.fasta is not plain ASCII text: 'ascii' codec can't decode byte 0xc3 in position 134: ordinal not in range(128)\n",
+   "notes": ""
+  },
+  {
+   "name": "empty query file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: query file /query.fasta contains no FASTA records\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database top\napp.py: error: argument top: TOP must be a whole number, got 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database top\napp.py: error: the following arguments are required: top\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input is damaged: cannot read query file /query.fasta: [Errno 2] No such file or directory: '/query.fasta'\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 21,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t52\n2\tb\t51\n",
+   "stderr": "warning: query record 'q' has letters not in the BLOSUM62 table (U); mapped to X\nwarning: database record 'a' has letters not in the BLOSUM62 table (U); mapped to X\n"
+  },
+  {
+   "question": 23,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tb\t33\n",
+   "stderr": ""
+  }
+ ],
+ "valid": [
+  {
+   "name": "a database protein with selenocysteine (U)",
+   "right": "a is first with the full score of the query against itself. b is second with a lower score.",
+   "files": {
+    "query.fasta": ">q\nMKTAYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTUYIAK\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t39\n2\tb\t35\n",
+   "stderr": "warning: database record 'b' has letters not in the BLOSUM62 table (U); mapped to X\n"
+  },
+  {
+   "name": "the query has selenocysteine (U)",
+   "right": "Both a and b are listed, with positive scores.",
+   "files": {
+    "query.fasta": ">q\nMKTUYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTPYIAK\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t35\n2\tb\t33\n",
+   "stderr": "warning: query record 'q' has letters not in the BLOSUM62 table (U); mapped to X\n"
+  },
+  {
+   "name": "database proteins that end in * for the stop",
+   "right": "a and b have the same score.",
+   "files": {
+    "query.fasta": ">q\nMKTAYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTAYIAK*\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t39\n2\tb\t39\n",
+   "stderr": "warning: database record 'b' ends with a stop symbol '*'; removed\nwarning: database records 'a' and 'b' have identical sequences\n"
+  }
+ ]
+}

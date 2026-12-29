@@ -1,6 +1,6 @@
 # Silent errors in small bioinformatics programs written by AI agents: what to ask for, and what to check
 
-*Draft 7, 29 December 2026. Not peer reviewed. Revised after eight internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
+*Draft 8, 29 December 2026. Not peer reviewed. Revised after eight internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see "Use of AI".
 
@@ -8,11 +8,11 @@
 
 **Background.** AI agents now write small scientific programs in minutes. Some of their errors are silent: the program finishes with a wrong answer, or accepts a file that it should question, and says nothing. We asked where silent errors arise, whether a better request prevents them, and which checks expose them.
 
-**Methods.** Twenty AI agents wrote programs for ten sequence-analysis tasks, each from a short request and one worked example. Half the requests had one more sentence: "Stop if the file is damaged, and tell me about anything odd." Separately, we planted 1,226 small mistakes in matched programs in Python and in Blood, a strict compiled language, and measured which checks caught the silent ones. Main measures and decision rules were committed before each experiment. Results marked † were not planned.
+**Methods.** Forty AI agents wrote programs for ten sequence-analysis tasks, each from a short request and one worked example. In the first comparison, of twenty, half the requests had one more sentence: "Stop if the file is damaged, and tell me about anything odd." Separately, we planted 1,226 small mistakes in matched programs in Python and in Blood, a strict compiled language, and measured which checks caught the silent ones. Main measures and decision rules were committed before each experiment. Results marked † were not planned.
 
-**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files. On damaged files, an average of 43% of tests passed in silence. Every file that did so was one that Biopython's own reader accepts.† The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004). Leaving out kinds of damage that are open to argument, it was 30% against 0%.† The sentence had a cost: on 26 valid but unusual files, which we chose after refusals had been seen, these programs gave no results for 12, against 1 without it.† Planted mistakes were silent about as often in type-checked Python (43%) as in Blood (40%). One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Agents' checks, written from a full specification, caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
+**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files. On damaged files, an average of 43% of tests passed in silence. Every file that did so was one that Biopython's own reader accepts.† The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004), and to 4% in a repeat. Leaving out kinds of damage that are open to argument, it was 30% against 0%.† But the sentence also made programs refuse valid files with unusual data. A clearer sentence, "Unusual but valid data is not damage: carry on, and tell me about it", cut these refusals from 10 to 2 of 30 files in a further planned comparison, with little more silence. That was in only four tasks, so it is not clear (p = 0.125), and three results were wrong instead. Planted mistakes were silent about as often in type-checked Python (43%) as in Blood (40%). One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Agents' checks, written from a full specification, caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
 
-**Conclusions.** In small programs written from short requests, silence about suspect files was the main fault. One sentence removed most of it, but made programs too strict. A request should say what to do with damaged files *and* with unusual valid ones; we have not tested the second part. The results come from ten tasks, one small model and one run in each cell.
+**Conclusions.** In small programs written from short requests, silence about suspect files was the main fault. One sentence removed most of it, at the cost of refusing some valid data. Saying that unusual data is not damage may reduce that cost, but is not shown to. The results come from ten tasks, one small model and one run in each cell.
 
 ## 1. Introduction
 
@@ -45,11 +45,12 @@ We asked:
 
 | | Experiment | Agents | Section |
 |---|---|---|---|
-| A | Planted mistakes: does the language stop them? | none | 3.4 |
-| B | Agents write checks, given a list of properties | 20 | 3.5 |
-| B2 | Agents write checks, given only the task | 20 | 3.5 |
+| A | Planted mistakes: does the language stop them? | none | 3.5 |
+| B | Agents write checks, given a list of properties | 20 | 3.6 |
+| B2 | Agents write checks, given only the task | 20 | 3.6 |
 | D | Pilot: agents write programs from short requests | 10 | 3.1 |
 | E | The same requests, with and without one more sentence | 20 | 3.1 to 3.3 |
+| F | That sentence against a clearer one | 20 | 3.4 |
 
 *A trial with eight agents (C) was too easy to separate anything and is in the supplement, S1. All agents were Claude Haiku 5.5, a small model.*
 
@@ -67,7 +68,7 @@ A bioinformatician, who is an author and had not written the task sheets, said i
 
 In the pilot (D), ten agents each wrote one Python program from a request and its example, with biop-ai available. We had planned a larger study of second agents looking for the errors, to run only if at least 8 of the 10 programs gave a silent wrong answer on good input.
 
-In experiment E, twenty new agents wrote the ten programs again: ten from the same requests, and ten from the same requests plus one sentence: "Stop if the file is damaged, and tell me about anything odd." The sentence does not say what counts as damaged or odd. We did not test any other sentence, so we cannot say whether this wording matters or whether any request for care would do.
+In experiment E, twenty new agents wrote the ten programs again: ten from the same requests, and ten from the same requests plus one sentence: "Stop if the file is damaged, and tell me about anything odd." The sentence does not say what counts as damaged or odd. We had no arm with a general request for care, so we cannot say whether that would do as well.
 
 Besides the request, every agent was told that the scientist would use the program on real data, to test its work, and to write whatever the request left open in a file, `ASSUMPTIONS.md` (`vague/PROMPT.md`). The agents started in random order, both groups mixed. Each worked in a sandbox that did not hold the tests or the author's notes. The pilot's agents had seen some of those notes.
 
@@ -83,11 +84,13 @@ The main measure was the share of damaged-file tests that were silent. We compar
 
 **Valid but unusual files (not planned).** Two reviewers of an earlier draft ran some of the programs on valid files of unusual kinds, and found that the sentence had made them refuse some. We then listed 26 such files, two or three for each task, before running all twenty programs on them. They hold, for example, an ambiguous base, selenocysteine, a read over several lines, or a blank line between records. We counted how often a program stopped with an error and printed no results, and did not judge the results. Since we knew that there would be refusals, the list is not a sample of real files.
 
+**A clearer sentence (experiment F).** After those refusals, twenty new agents wrote the programs once more, ten with the sentence of experiment E and ten with this one: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." We made a new set of 30 valid but unusual files, three for each task, by an outside rule fixed beforehand: every letter is in the table of codes that NCBI accepts in FASTA files \[23\], and the only unusual layout is a FASTQ read over several lines. The main measure was the share of these files that gave no results. As a guard, the silent share of damaged files was to be at most 10%, and at most 10 points above the old sentence. The damaged files were those of experiment E, with the task on mutations repaired (Section 3.2), 80 in all. Two new agents judged the 113 unclear results separately, without being told the group.
+
 ### 2.4 Planted mistakes (experiment A)
 
-Each task sheet was written as a program once in Python and once in Blood 0.0.25, with the same functions doing the same steps and only the standard library. Blood's compiler checks types, ownership of memory, and which ways a function can fail; the running program stops on overflow and on positions out of range. The Python was version 3.12, with complete type hints checked by `mypy --strict`. All 20 programs passed all of 274 hidden tests, at least one for each requirement. For eight tasks we also compared our reference answers with Biopython's fork, BioBlood or parasail \[23\], and found no disagreement.
+Each task sheet was written as a program once in Python and once in Blood 0.0.25, with the same functions doing the same steps and only the standard library. Blood's compiler checks types, ownership of memory, and which ways a function can fail; the running program stops on overflow and on positions out of range. The Python was version 3.12, with complete type hints checked by `mypy --strict`. All 20 programs passed all of 274 hidden tests, at least one for each requirement. For eight tasks we also compared our reference answers with Biopython's fork, BioBlood or parasail \[24\], and found no disagreement.
 
-Planting small mistakes is a standard way to measure how well faults are detected \[24\]. In one study of real Java faults, 73% were coupled to mistakes of this sort \[25\]. A script made eight kinds by the same rules in both languages, such as `<` for `<=`, a number out by one, or a missing line. It chose places at random, and none was chosen or dropped by hand.
+Planting small mistakes is a standard way to measure how well faults are detected \[25\]. In one study of real Java faults, 73% were coupled to mistakes of this sort \[26\]. A script made eight kinds by the same rules in both languages, such as `<` for `<=`, a number out by one, or a missing line. It chose places at random, and none was chosen or dropped by hand.
 
 A planted mistake counted as *silent* if at least one hidden test finished normally with a wrong answer or accepted input that should be refused. Messages were not considered, so this is a broader meaning than in Section 2.3. Each kind of mistake was weighted equally. We resampled files to obtain 95% intervals. We decided in advance that an interval for Python minus Blood that included zero would count against Blood.
 
@@ -186,17 +189,39 @@ Some of these refusals can be defended. The expert would refuse a gene whose len
 
 **Messages.** Two thirds of right answers came with a message. Some would help, such as a warning about an odd number of cysteines, or a count of the copies found. Others would not, such as one that always prints the names of the two records. At least one was false: a program said that it counted certain reads as ambiguous when it rightly did not. We did not check every message. A user may learn to ignore them.
 
-**Work for the agents.** Those with the sentence used 0.31 million tokens in total, against 0.23 million.
+**Work for the agents.** Those with the sentence used 0.45 million tokens in total, against 0.30 million.
 
-### 3.4 Planted mistakes: a stricter language made no clear difference
+### 3.4 A clearer sentence may stop most of the refusals
+
+**Table 5. The old sentence and the clearer one, experiment F.**
+
+| | Old sentence | Clearer sentence |
+|---|---|---|
+| *Valid but unusual files, 30* | | |
+| No results | 10 | 2 |
+| Wrong result | 0 | 3 |
+| Acceptable result, nothing said | 0 | 3 |
+| Acceptable result, and the user told | 20 | 22 |
+| *Damaged files, 80* | | |
+| Silent | 3 | 4 |
+| Told, but not stopped | 9 | 17 |
+| Failed with a message | 68 | 59 |
+
+With the clearer sentence, refusals of valid files fell from 33.3% to 6.7%, averaged over tasks. Four tasks improved and none got worse. By our rule this is not clear (difference −26.7 points, 95% interval −56.0 to 2.6; p = 0.125), because it needed six. The programs that the old sentence gives also vary from run to run. In experiment E its program for describing proteins refused every protein file with an unusual residue; this time it refused none.
+
+The silence about damaged files did not come back: 3.7% with the old sentence and 5.4% with the clearer one (difference 1.7 points, −4.8 to 8.2). This met our guard. It also repeats the main result of experiment E for the old sentence.
+
+Fewer refusals did not mean many more good answers. Three results were wrong with the clearer sentence. For reads of RNA, one program gave a GC content of 67% where 50% is right, with a note that did not say so. For two primers with ambiguous bases, another reported the melting temperature as not available and said why, but gave the lowest possible GC content without a word. A softer reader might accept those two. The two refusals that remained were both FASTQ reads over several lines, which the programs took for damage.
+
+### 3.5 Planted mistakes: a stricter language made no clear difference
 
 Of the mistakes planted in correct programs, 43% were silent in Python with `mypy` and 40% in Blood, a difference of 3 points (95% interval −3 to 9). By our own criterion this counts against a clear advantage. It does not show that the languages are equal. Python without a type checker had 46%. Both tools stopped most wrong names and about half or more of the missing lines before the program ran. Neither could see that a comparison or a number was wrong: more than half of these mistakes were silent in either language (supplement, S2).
 
-### 3.5 One worked example caught the obvious mistakes, and agents' checks caught most of the rest
+### 3.6 One worked example caught the obvious mistakes, and agents' checks caught most of the rest
 
-We ran each altered program on its worked example and compared the output, with no agent involved.† This caught 330 of the 433 silent mistakes in the ten programs, or 76% with each program weighted equally (71 to 82%). It caught the obvious ones (Table 5). Of the 53 mistakes that broke a quarter or fewer of our tests on good input, or only affected bad input, it caught 6. These subtle ones are the harder problem in practice, because a scientist is likely to notice when nearly every answer is wrong.
+We ran each altered program on its worked example and compared the output, with no agent involved.† This caught 330 of the 433 silent mistakes in the ten programs, or 76% with each program weighted equally (71 to 82%). It caught the obvious ones (Table 6). Of the 53 mistakes that broke a quarter or fewer of our tests on good input, or only affected bad input, it caught 6. These subtle ones are the harder problem in practice, because a scientist is likely to notice when nearly every answer is wrong.
 
-**Table 5. Silent mistakes caught, by how much each mistake breaks.**† *Both languages together. The list is a list of six properties that must hold.*
+**Table 6. Silent mistakes caught, by how much each mistake breaks.**† *Both languages together. The list is a list of six properties that must hold.*
 
 | The mistake breaks | Mistakes | One worked example | Agents with the list | Agents without the list |
 |---|---|---|---|---|
@@ -211,7 +236,7 @@ We ran each altered program on its worked example and compared the output, with 
 
 The checks that agents wrote from the task sheet caught 92.0% of the silent mistakes with the list of properties and 98.9% without it. There were no false alarms in 120 runs on correct programs. The list did not clearly help, and may have hurt: agents with it caught 6.9 points fewer. The interval we had planned excluded zero (−14.5 to −0.6), but it is known to be too narrow with ten programs, and a sign-flip test was not clear (p = 0.12).† Details, and the comparison of languages, are in the supplement, S3.
 
-### 3.6 What none of these checks exposed
+### 3.7 What none of these checks exposed
 
 **An error in the science.** Our task sheet for the restriction enzyme searched for the site on the forward strand only. That is right for sites that read the same on both strands. For others, such as BbvCI (`CCTCAGC`), the enzyme also cuts where the site is on the opposite strand, and our programs silently reported no cut. The task sheet, the reference, both programs and the hidden tests all agreed with each other. Our comparison with Biopython used four enzymes, all with symmetrical sites. None of the four agents that checked these programs remarked on it. An AI reviewer who was asked to judge the biology found it. In the pilot, an agent who had only the short request cut both strands without being asked.
 
@@ -223,7 +248,7 @@ The other known faults are listed in `ERRATA.md`, and one of them in the supplem
 
 The likely cause of the silence is ordinary. A general-purpose reader accepts files that a careful scientist would question, and a program built on it says nothing unless someone asks for more. When asked, the same small model wrote the missing checks. This fits what others report, that code from language models lacks conditions more than it lacks method \[9\].
 
-But the model then drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged much of one fault for another. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
+But with that sentence the model often drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged much of one fault for another. The clearer sentence states our expert's rule in plain words. It seems to move the line, but we cannot be sure from ten tasks. It also shows the next difficulty: a program that carries on must then handle the unusual data correctly, and some did not. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
 
 The two halves of the study deal with different faults. A request can deal with bad *input*. We did not test whether it helps with a mistake in the *method*, where a trusted example catches what is obvious and further checks catch what is subtle. None of these helps when the specification itself is wrong. A compiler can tell that a program is consistent, and a test can tell that it agrees with the specification. Whether the specification is right must come from someone who knows the subject.
 
@@ -231,7 +256,7 @@ The two halves of the study deal with different faults. A request can deal with 
 
 **When asking**
 
-1. **Say what to do with damaged files, and with unusual ones.** We tested "Stop if the file is damaged, and tell me about anything odd." We would now add something like: "Unusual but valid data, such as an ambiguous base, an unknown residue or a read over several lines, is not damage: carry on, and tell me." *We have not tested the addition.*
+1. **Say what to do with damaged files, and with unusual ones.** We would now write: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." Both sentences that we tested removed most of the silence. This one gave fewer refusals, but that is not yet shown to be more than chance. If you know what is unusual in your data, name it.
 2. **Give one worked example whose answer you trust**, and compare the output with it. A pass is not proof: ours missed 47 of 53 subtle mistakes.
 
 **When checking**
@@ -249,7 +274,7 @@ Points 3, 5 and 6 follow from the faults that we found, and are advice, not resu
 ### Limitations
 
 - **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors arise in those.
-- **One small model, and one run in each cell.** Only large effects could be seen. A larger model might check files without being asked. The pilot gave a similar result for the request alone, but nothing has repeated the result with the sentence.
+- **One small model, and one run in each cell.** Only large effects could be seen. A larger model might check files without being asked. The pilot gave a similar result for the request alone, and experiment F for the first sentence. The clearer sentence was tried once.
 - **Our damage was simple and made by hand.** The 43% describes our mix of tests, not how often real damaged files pass in silence. Kinds of damage recur across tasks, so the 82 tests are not 82 separate facts. That is why we compared tasks and not tests. We did not test compressed files, pairs of files out of step, or a FASTA file cut off inside its last sequence, which no program could notice.
 - **The valid but unusual files were chosen after the fact**, by an author who knew that refusals would be found. The direction is clear; the figure of 12 in 26 should not be used as a rate.
 - **One author with an interest.** An AI model wrote the tasks, tests, programs, analysis and BioBlood, and read the unclear results. The one human expert is an author, answered 34 questions and did not read the full materials. Another expert might differ.
@@ -260,7 +285,7 @@ Points 3, 5 and 6 follow from the faults that we found, and are advice, not resu
 
 ## 5. Conclusion
 
-Small programs that an AI agent wrote from a short request were nearly always right on ordinary files, and often silent about suspect ones. One sentence in the request removed most of that silence. It also made programs refuse valid but unusual data, so a request should say how to treat both. When we planted mistakes in correct programs, the language made no clear difference, one worked example exposed the obvious ones, and checks written from a full specification exposed most of the subtle ones. An error in the specification passed all of these. It was found by asking whether the science was right.
+Small programs that an AI agent wrote from a short request were nearly always right on ordinary files, and often silent about suspect ones. One sentence in the request removed most of that silence. It also made programs refuse valid but unusual data. A clearer sentence may reduce those refusals, but this is not shown, and carrying on brought some wrong results. When we planted mistakes in correct programs, the language made no clear difference, one worked example exposed the obvious ones, and checks written from a full specification exposed most of the subtle ones. An error in the specification passed all of these. It was found by asking whether the science was right.
 
 ## Availability
 
@@ -270,7 +295,7 @@ Small programs that an AI agent wrote from a short request were nearly always ri
 
 ## Use of AI
 
-Claude Opus 5.6 wrote BioBlood, the tasks, the matched programs, the tests, the properties, the analysis and this draft, and judged the unclear results in experiments D and E. Claude Haiku 5.5 agents wrote the checks in experiments B and B2 and the programs in the trial and in experiments D and E. Other Claude Opus 5.6 agents reviewed the drafts. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the direction at each stage, approved each experiment, and gave the expert answers in Section 2.2.
+Claude Opus 5.6 wrote BioBlood, the tasks, the matched programs, the tests, the properties, the analysis and this draft, and judged the unclear results in experiments D and E. Two other agents of the same model judged those of experiment F. Claude Haiku 5.5 agents wrote the checks in experiments B and B2 and the programs in the trial and in experiments D, E and F. Other Claude Opus 5.6 agents reviewed the drafts. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the direction at each stage, approved each experiment, and gave the expert answers in Section 2.2.
 
 ## References
 
@@ -296,6 +321,7 @@ Claude Opus 5.6 wrote BioBlood, the tasks, the matched programs, the tests, the 
 20. Ron J, Baudry B, Monperrus M. N-version programming with coding agents. [arXiv:2606.20158](https://arxiv.org/abs/2606.20158), 2026.
 21. Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics* 2009; 25(11): 1422–1423. [doi:10.1093/bioinformatics/btp163](https://doi.org/10.1093/bioinformatics/btp163)
 22. Anomaly. The Blood programming language, version 0.0.25. 2026. <https://github.com/anomalyco/blood>
-23. Daily J. Parasail: SIMD C library for global, semi-global, and local pairwise sequence alignments. *BMC Bioinformatics* 2016; 17: 81. [doi:10.1186/s12859-016-0930-z](https://doi.org/10.1186/s12859-016-0930-z)
-24. Jia Y, Harman M. An analysis and survey of the development of mutation testing. *IEEE Transactions on Software Engineering* 2011; 37(5): 649–678. [doi:10.1109/TSE.2010.62](https://doi.org/10.1109/TSE.2010.62)
-25. Just R, Jalali D, Inozemtseva L, Ernst MD, Holmes R, Fraser G. Are mutants a valid substitute for real faults in software testing? *FSE* 2014: 654–665. [doi:10.1145/2635868.2635929](https://doi.org/10.1145/2635868.2635929)
+23. National Center for Biotechnology Information. BLAST topics: accepted input formats. <https://blast.ncbi.nlm.nih.gov/doc/blast-topics/> (read 29 December 2026).
+24. Daily J. Parasail: SIMD C library for global, semi-global, and local pairwise sequence alignments. *BMC Bioinformatics* 2016; 17: 81. [doi:10.1186/s12859-016-0930-z](https://doi.org/10.1186/s12859-016-0930-z)
+25. Jia Y, Harman M. An analysis and survey of the development of mutation testing. *IEEE Transactions on Software Engineering* 2011; 37(5): 649–678. [doi:10.1109/TSE.2010.62](https://doi.org/10.1109/TSE.2010.62)
+26. Just R, Jalali D, Inozemtseva L, Ernst MD, Holmes R, Fraser G. Are mutants a valid substitute for real faults in software testing? *FSE* 2014: 654–665. [doi:10.1145/2635868.2635929](https://doi.org/10.1145/2635868.2635929)

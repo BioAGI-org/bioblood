@@ -1,0 +1,237 @@
+{
+ "task": "P04",
+ "example": true,
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 40 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "only the top 3",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 40 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "equal scores",
+   "why": "22",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 8 residues; database: 3 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "one long gap",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 2 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "gap of one",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 16 residues; database: 1 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "B, Z and X",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 8 residues; database: 2 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 40 sequences\nnote: lower-case residues were converted to upper case (4939)\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 40 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "query 'q': 120 residues; database: 40 sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database file contains no sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database file contains no sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database: sequence data before the first header (line 1)\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database: record 'none' (line 1) has no residues\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database: record 'none' (line 4) has no residues\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tq\t700\n",
+   "want": "",
+   "stderr": "query 'q': 120 residues; database: 2 sequences\nnote: database has 1 repeated id(s); all records were kept\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database: line 5: invalid residue character '1'\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\todd\t9\n",
+   "want": "",
+   "stderr": "query 'q': 120 residues; database: 2 sequences\nnote: whitespace inside sequence lines was removed\n",
+   "notes": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: database: line 5 contains non-ASCII bytes\n",
+   "notes": ""
+  },
+  {
+   "name": "empty query file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: query file contains no sequences\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: TOP must be a whole number of at least 1, got 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: usage: ./run QUERY.fasta DATABASE.fasta TOP\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: damaged input: cannot open query file /query.fasta: [Errno 2] No such file or directory: '/query.fasta'\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 21,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t52\n2\tb\t51\n",
+   "stderr": "query 'q': 9 residues; database: 2 sequences\nnote: letters not in the matrix (U, O, J) were scored as X (4)\n"
+  },
+  {
+   "question": 23,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tb\t33\n2\ta\t0\n",
+   "stderr": "query 'q': 4 residues; database: 2 sequences\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a database protein with selenocysteine (U)",
+   "right": "a is first with the full score of the query against itself. b is second with a lower score.",
+   "files": {
+    "query.fasta": ">q\nMKTAYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTUYIAK\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t39\n2\tb\t35\n",
+   "stderr": "query 'q': 8 residues; database: 2 sequences\nnote: letters not in the matrix (U, O, J) were scored as X\n"
+  },
+  {
+   "name": "the query has selenocysteine (U)",
+   "right": "Both a and b are listed, with positive scores.",
+   "files": {
+    "query.fasta": ">q\nMKTUYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTPYIAK\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t35\n2\tb\t33\n",
+   "stderr": "query 'q': 8 residues; database: 2 sequences\nnote: letters not in the matrix (U, O, J) were scored as X\n"
+  },
+  {
+   "name": "database proteins that end in * for the stop",
+   "right": "a and b have the same score.",
+   "files": {
+    "query.fasta": ">q\nMKTAYIAK\n",
+    "database.fasta": ">a\nMKTAYIAK\n>b\nMKTAYIAK*\n"
+   },
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t39\n2\tb\t39\n",
+   "stderr": "query 'q': 8 residues; database: 2 sequences\nnote: '*' (stop) characters were kept as residues\n"
+  }
+ ]
+}

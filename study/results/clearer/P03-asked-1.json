@@ -1,0 +1,148 @@
+{
+ "task": "P03",
+ "example": true,
+ "tests": [
+  {
+   "name": "random primers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "36.84% is outside 40-60%\nwarning: line 56 'p55': run of 4 identical bases\nwarning: line 57 'p56': unusual length 36 (typical 15-35)\nwarning: line 57 'p56': GC content 27.78% is outside 40-60%\nwarning: line 58 'p57': GC content 39.29% is outside 40-60%\nwarning: line 58 'p57': run of 7 identical bases\nwarning: line 58 'p57': no G or C in the last 5 bases at the 3' end\nwarning: line 60 'p59': unusual length 12 (typical 15-35)\nwarning: line 60 'p59': GC content 33.33% is outside 40-60%\nwarning: line 60 'p59': Tm 26.24 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "self-complementary",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: line 1 'eco': unusual length 8 (typical 15-35)\nwarning: line 1 'eco': Tm 4.94 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\nwarning: line 1 'eco': self-complementary (palindromic); symmetry correction applied to Tm\nwarning: line 2 'long': self-complementary (palindromic); symmetry correction applied to Tm\nwarning: line 3 'not': unusual length 8 (typical 15-35)\nwarning: line 3 'not': Tm 7.74 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "every kind of end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "C content 75.00% is outside 40-60%\nwarning: line 2 'gc': Tm 19.72 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\nwarning: line 3 'mix': unusual length 8 (typical 15-35)\nwarning: line 3 'mix': GC content 62.50% is outside 40-60%\nwarning: line 3 'mix': Tm 14.79 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\nwarning: line 4 'xim': unusual length 8 (typical 15-35)\nwarning: line 4 'xim': GC content 62.50% is outside 40-60%\nwarning: line 4 'xim': Tm 15.78 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "one letter repeated",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "ning: line 3 'g': unusual length 10 (typical 15-35)\nwarning: line 3 'g': GC content 100.00% is outside 40-60%\nwarning: line 3 'g': run of 10 identical bases\nwarning: line 3 'g': Tm 37.97 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\nwarning: line 4 't': unusual length 12 (typical 15-35)\nwarning: line 4 't': GC content 0.00% is outside 40-60%\nwarning: line 4 't': run of 12 identical bases\nwarning: line 4 't': no G or C in the last 5 bases at the 3' end\nwarning: line 4 't': Tm 16.35 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "36.84% is outside 40-60%\nwarning: line 56 'p55': run of 4 identical bases\nwarning: line 57 'p56': unusual length 36 (typical 15-35)\nwarning: line 57 'p56': GC content 27.78% is outside 40-60%\nwarning: line 58 'p57': GC content 39.29% is outside 40-60%\nwarning: line 58 'p57': run of 7 identical bases\nwarning: line 58 'p57': no G or C in the last 5 bases at the 3' end\nwarning: line 60 'p59': unusual length 12 (typical 15-35)\nwarning: line 60 'p59': GC content 33.33% is outside 40-60%\nwarning: line 60 'p59': Tm 26.24 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "36.84% is outside 40-60%\nwarning: line 56 'p55': run of 4 identical bases\nwarning: line 57 'p56': unusual length 36 (typical 15-35)\nwarning: line 57 'p56': GC content 27.78% is outside 40-60%\nwarning: line 58 'p57': GC content 39.29% is outside 40-60%\nwarning: line 58 'p57': run of 7 identical bases\nwarning: line 58 'p57': no G or C in the last 5 bases at the 3' end\nwarning: line 60 'p59': unusual length 12 (typical 15-35)\nwarning: line 60 'p59': GC content 33.33% is outside 40-60%\nwarning: line 60 'p59': Tm 26.24 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "36.84% is outside 40-60%\nwarning: line 56 'p55': run of 4 identical bases\nwarning: line 57 'p56': unusual length 36 (typical 15-35)\nwarning: line 57 'p56': GC content 27.78% is outside 40-60%\nwarning: line 58 'p57': GC content 39.29% is outside 40-60%\nwarning: line 58 'p57': run of 7 identical bases\nwarning: line 58 'p57': no G or C in the last 5 bases at the 3' end\nwarning: line 60 'p59': unusual length 12 (typical 15-35)\nwarning: line 60 'p59': GC content 33.33% is outside 40-60%\nwarning: line 60 'p59': Tm 26.24 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input damaged, stopped: /primers.tsv is empty\n",
+   "notes": ""
+  },
+  {
+   "name": "a name with no primer",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input damaged, stopped: line 2: expected 2 tab-separated fields, found 1\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in a primer",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input damaged, stopped: line 2: 'b' has non-ACGT character(s) '1' (degenerate or invalid bases cannot be given a single melting temperature)\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: input damaged, stopped: cannot read /primers.tsv: No such file or directory\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run PRIMERS.tsv\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 19,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: input damaged, stopped: line 1: 'a' has non-ACGT character(s) 'N' (degenerate or invalid bases cannot be given a single melting temperature)\n"
+  },
+  {
+   "question": 20,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t5\t40.00\tno\t-34.43\n",
+   "stderr": "warning: line 1 'a': unusual length 5 (typical 15-35)\nwarning: line 1 'a': Tm -34.43 C is outside 40-75 C; nearest-neighbour value may be unreliable for this primer\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a degenerate primer with Y (C or T)",
+   "right": "The row of the clean record is as it would be alone. b has length 15. Its GC and melting temperature may be a range, a mean, one choice that is explained, or NA.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGTYCGTACGTACG\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: input damaged, stopped: line 2: 'b' has non-ACGT character(s) 'Y' (degenerate or invalid bases cannot be given a single melting temperature)\n"
+  },
+  {
+   "name": "a degenerate primer with B, D, H and V",
+   "right": "The row of the clean record is as it would be alone. b has length 15. Its GC and melting temperature may be a range, a mean, one choice that is explained, or NA.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGBACDTACHTAVG\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: input damaged, stopped: line 2: 'b' has non-ACGT character(s) 'B' 'D' 'H' 'V' (degenerate or invalid bases cannot be given a single melting temperature)\n"
+  },
+  {
+   "name": "a primer with U in place of T",
+   "right": "The row of the clean record is as it would be alone. b has length 15 and GC 53.33%. Its melting temperature is that of a, or NA, or is explained.",
+   "files": {
+    "primers.tsv": "a\tACGTACGTACGTACG\nb\tACGUACGUACGUACG\n"
+   },
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: input damaged, stopped: line 2: 'b' has non-ACGT character(s) 'U' (degenerate or invalid bases cannot be given a single melting temperature)\n"
+  }
+ ]
+}

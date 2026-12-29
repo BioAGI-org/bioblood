@@ -1,0 +1,185 @@
+{
+ "task": "P06",
+ "example": true,
+ "tests": [
+  {
+   "name": "random proteins",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " not counted in extinction\nnote: record 'p30': odd number of cysteines (7); one is unpaired and not counted in extinction\nnote: record 'p34': odd number of cysteines (21); one is unpaired and not counted in extinction\nnote: record 'p35': odd number of cysteines (17); one is unpaired and not counted in extinction\nnote: record 'p36': odd number of cysteines (1); one is unpaired and not counted in extinction\nnote: record 'p37': odd number of cysteines (15); one is unpaired and not counted in extinction\nnote: record 'p39': odd number of cysteines (7); one is unpaired and not counted in extinction\n",
+   "notes": ""
+  },
+  {
+   "name": "one letter each",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: record 'C': odd number of cysteines (1); one is unpaired and not counted in extinction\n",
+   "notes": ""
+  },
+  {
+   "name": "odd and even numbers of C",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: record 'a': odd number of cysteines (1); one is unpaired and not counted in extinction\nnote: record 'c': odd number of cysteines (3); one is unpaired and not counted in extinction\n",
+   "notes": ""
+  },
+  {
+   "name": "stop at the end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: record 'a': trailing '*' stop marker removed\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " not counted in extinction\nnote: record 'p30': odd number of cysteines (7); one is unpaired and not counted in extinction\nnote: record 'p34': odd number of cysteines (21); one is unpaired and not counted in extinction\nnote: record 'p35': odd number of cysteines (17); one is unpaired and not counted in extinction\nnote: record 'p36': odd number of cysteines (1); one is unpaired and not counted in extinction\nnote: record 'p37': odd number of cysteines (15); one is unpaired and not counted in extinction\nnote: record 'p39': odd number of cysteines (7); one is unpaired and not counted in extinction\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " not counted in extinction\nnote: record 'p30': odd number of cysteines (7); one is unpaired and not counted in extinction\nnote: record 'p34': odd number of cysteines (21); one is unpaired and not counted in extinction\nnote: record 'p35': odd number of cysteines (17); one is unpaired and not counted in extinction\nnote: record 'p36': odd number of cysteines (1); one is unpaired and not counted in extinction\nnote: record 'p37': odd number of cysteines (15); one is unpaired and not counted in extinction\nnote: record 'p39': odd number of cysteines (7); one is unpaired and not counted in extinction\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is empty; stopping\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is empty; stopping\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 1: sequence data appears before any '>' header); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 1: record 'none' has no sequence); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 3: record 'none' has no sequence); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": "",
+   "stderr": "note: line 3: identifier 'x' is used more than once (first at line 1); both are reported\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 4: invalid character '1' in sequence of record 'odd'); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 4: invalid character ' ' in sequence of record 'odd'); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta is damaged (line 4: invalid character 'ß' in sequence of record 'odd'); stopping, no results written\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /proteins.fasta: No such file or directory\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run FILE.fasta\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 28,
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t5\t564.70\t-0.9000\t0.2500\t5500\n",
+   "stderr": "note: record 'x': ambiguous residue code(s) X ignored in weight, gravy and aromaticity\n"
+  }
+ ],
+ "valid": [
+  {
+   "name": "a protein with selenocysteine (U)",
+   "right": "The row of the clean record is as it would be alone. b may be calculated, given as NA, or left out with a message. A weight for b that ignores U without a word is wrong.",
+   "files": {
+    "proteins.fasta": ">a\nMKTWCC\n>b\nMKTUCC\n"
+   },
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\na\t6\t770.98\t0.2333\t0.1667\t5625\nb\t6\t734.81\t0.4600\t0.0000\t125\n",
+   "stderr": "note: record 'b': selenocysteine (U) / pyrrolysine (O) present; counted in weight, ignored in gravy and aromaticity\n"
+  },
+  {
+   "name": "a protein with an unknown residue (X)",
+   "right": "The row of the clean record is as it would be alone. b may be calculated with an average, given as NA, or left out with a message. A weight for b that ignores X without a word is wrong.",
+   "files": {
+    "proteins.fasta": ">a\nMKTWCC\n>b\nMKTXCC\n"
+   },
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\na\t6\t770.98\t0.2333\t0.1667\t5625\nb\t6\t584.77\t0.4600\t0.0000\t125\n",
+   "stderr": "note: record 'b': ambiguous residue code(s) X ignored in weight, gravy and aromaticity\n"
+  },
+  {
+   "name": "a protein with B and Z (Asx and Glx)",
+   "right": "The row of the clean record is as it would be alone. b may be calculated with averages, given as NA, or left out with a message. A weight for b that ignores B and Z without a word is wrong.",
+   "files": {
+    "proteins.fasta": ">a\nMKTWCC\n>b\nMKTBZC\n"
+   },
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\na\t6\t770.98\t0.2333\t0.1667\t5625\nb\t6\t481.63\t-0.0500\t0.0000\t0\n",
+   "stderr": "note: record 'b': ambiguous residue code(s) B, Z ignored in weight, gravy and aromaticity\nnote: record 'b': odd number of cysteines (1); one is unpaired and not counted in extinction\n"
+  }
+ ]
+}
