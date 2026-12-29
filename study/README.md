@@ -1,6 +1,6 @@
-# Does Blood prevent silent wrong answers?
+# Silent errors in small bioinformatics programs written by AI agents
 
-A comparison of Blood and Python for bioinformatics. **Start with the [draft paper](paper/PAPER.md).** It is not peer reviewed.
+It began as a comparison of Blood and Python, and became a study of what to ask for and what to check. **Start with the [draft paper](paper/PAPER.md).** It is not peer reviewed.
 
 We committed each part's criteria before it ran. The history of this folder came with it, so the commits show the order. `git log -- study` starts at the merge, and `git log e94d264^..ba67129` lists the original ones.
 
@@ -12,7 +12,7 @@ We committed each part's criteria before it ran. The history of this folder came
 - [results/trial/RESULTS.md](results/trial/RESULTS.md): the trial for experiment C, pipelines written by agents. The
   full experiment is on hold until its tasks are harder.
 - [results/sentence/RESULTS.md](results/sentence/RESULTS.md): experiment E, one more sentence in the request ([plan](vague/SENTENCE.md)). Done.
-- [paper/PAPER.md](paper/PAPER.md): draft paper, revised after [four reviews](REVIEW_RESPONSE.md).
+- [paper/PAPER.md](paper/PAPER.md): draft paper, with a [supplement](paper/SUPPLEMENT.md) and [our responses to reviews](REVIEW_RESPONSE.md).
 - [ERRATA.md](ERRATA.md): known faults in our own materials.
 - [results/vague/RESULTS.md](results/vague/RESULTS.md): experiment D, programs written from vague requests. The pilot is done, and by the [plan's](vague/PLAN.md) own rule it stops there.
 

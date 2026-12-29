@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="547.2pt" height="259.2pt" viewBox="0 0 547.2 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-29T21:46:31.641121</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 259.2 
+L 547.2 259.2 
+L 547.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 64.983906 220.896094 
+L 530.763713 220.896094 
+L 530.763713 14.598828 
+L 64.983906 14.598828 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(78.254283 232.995508)">The language's</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(87.251158 244.998242)">own checks</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(195.376676 232.995508)">With one worked</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(215.86027 244.998242)">example</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(306.579538 232.995508)">With agents' checks,</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(308.94985 244.998242)">given six properties</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(427.561306 232.995508)">With agents' checks,</text>
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #191919" transform="translate(431.505056 244.998242)">given only the task</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <path d="M 64.983906 220.896094 
+L 530.763713 220.896094 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="224.694922" transform="rotate(-0 61.483906 224.694922)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <path d="M 64.983906 179.636641 
+L 530.763713 179.636641 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="183.435469" transform="rotate(-0 61.483906 183.435469)">10%</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <path d="M 64.983906 138.377188 
+L 530.763713 138.377188 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="142.176016" transform="rotate(-0 61.483906 142.176016)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_11">
+      <path d="M 64.983906 97.117734 
+L 530.763713 97.117734 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="100.916563" transform="rotate(-0 61.483906 100.916563)">30%</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_13">
+      <path d="M 64.983906 55.858281 
+L 530.763713 55.858281 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="59.657109" transform="rotate(-0 61.483906 59.657109)">40%</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_15">
+      <path d="M 64.983906 14.598828 
+L 530.763713 14.598828 
+" clip-path="url(#p7db7750626)" style="fill: none; stroke: #e6e6e6; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="61.483906" y="18.397656" transform="rotate(-0 61.483906 18.397656)">50%</text>
+     </g>
+    </g>
+    <g id="text_11">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #666666" transform="translate(19.851289 189.054492) rotate(-90)">Planted mistakes that give a</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #666666" transform="translate(31.854023 168.00918) rotate(-90)">silent wrong answer</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 86.155716 220.896094 
+L 115.19134 220.896094 
+L 115.19134 48.411824 
+L 86.155716 48.411824 
+z
+" clip-path="url(#p7db7750626)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 207.137484 220.896094 
+L 236.173108 220.896094 
+L 236.173108 183.663806 
+L 207.137484 183.663806 
+z
+" clip-path="url(#p7db7750626)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 328.119252 220.896094 
+L 357.154876 220.896094 
+L 357.154876 195.061445 
+L 328.119252 195.061445 
+z
+" clip-path="url(#p7db7750626)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 449.10102 220.896094 
+L 478.136644 220.896094 
+L 478.136644 219.376409 
+L 449.10102 219.376409 
+z
+" clip-path="url(#p7db7750626)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 117.610975 220.896094 
+L 146.6466 220.896094 
+L 146.6466 59.921712 
+L 117.610975 59.921712 
+z
+" clip-path="url(#p7db7750626)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 238.592743 220.896094 
+L 267.628368 220.896094 
+L 267.628368 178.698926 
+L 238.592743 178.698926 
+z
+" clip-path="url(#p7db7750626)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 359.574512 220.896094 
+L 388.610136 220.896094 
+L 388.610136 214.644661 
+L 359.574512 214.644661 
+z
+" clip-path="url(#p7db7750626)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 480.55628 220.896094 
+L 509.591904 220.896094 
+L 509.591904 220.114665 
+L 480.55628 220.114665 
+z
+" clip-path="url(#p7db7750626)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 64.983906 220.896094 
+L 530.763713 220.896094 
+" style="fill: none; stroke: #bbbbbb; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="100.673528" y="45.111068" transform="rotate(-0 100.673528 45.111068)">42%</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="221.655296" y="180.36305" transform="rotate(-0 221.655296 180.36305)">9%</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="342.637064" y="191.760689" transform="rotate(-0 342.637064 191.760689)">6%</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="463.618832" y="216.075652" transform="rotate(-0 463.618832 216.075652)">0.4%</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="132.128788" y="56.620956" transform="rotate(-0 132.128788 56.620956)">39%</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="253.110556" y="175.39817" transform="rotate(-0 253.110556 175.39817)">10%</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="374.092324" y="211.343905" transform="rotate(-0 374.092324 211.343905)">2%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="495.074092" y="216.813908" transform="rotate(-0 495.074092 216.813908)">0.2%</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_12">
+     <path d="M 403.604338 31.197266 
+L 423.604338 31.197266 
+L 423.604338 24.197266 
+L 403.604338 24.197266 
+z
+" style="fill: #257de0"/>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="431.604338" y="31.197266" transform="rotate(-0 431.604338 31.197266)">Python with mypy</text>
+    </g>
+    <g id="patch_13">
+     <path d="M 403.604338 46.198047 
+L 423.604338 46.198047 
+L 423.604338 39.198047 
+L 403.604338 39.198047 
+z
+" style="fill: #f47230"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="431.604338" y="46.198047" transform="rotate(-0 431.604338 46.198047)">Blood</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7db7750626">
+   <rect x="64.983906" y="14.598828" width="465.779807" height="206.297266"/>
+  </clipPath>
+ </defs>
+</svg>

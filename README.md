@@ -69,15 +69,18 @@ Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so 
 
 ## The research
 
-**[What exposes silent errors in AI-written sequence utilities](study/paper/PAPER.md)** is a draft
-paper, not yet peer reviewed. A silent error is a wrong answer from a program that seems to work.
-We planted 1,226 small mistakes in matching Blood and Python programs, and counted the silent ones.
+**[Silent errors in small bioinformatics programs written by AI agents: what to ask for, and what to
+check](study/paper/PAPER.md)** is a draft paper, not yet peer reviewed. A silent error is a wrong
+answer from a program that seems to work.
 
-- We found no clear difference between the languages. 40% of the mistakes were silent in Blood, and
-  43% in Python with a type checker.
-- Comparing the output with one worked example caught 76% of the silent mistakes, but only 6 of the
-  53 subtle ones.
-- Checks written by AI agents from a full specification caught 92 to 99% of the silent mistakes.
+- AI agents wrote ten small programs from short requests. They were nearly always right on good
+  files, but 43% of tests with damaged files passed in silence.
+- One more sentence in the request, "Stop if the file is damaged, and tell me about anything odd",
+  cut that to 2%. The price was more messages.
+- We planted 1,226 small mistakes in matching Blood and Python programs. We found no clear difference
+  between the languages: 40% were silent in Blood, and 43% in Python with a type checker.
+- One worked example caught 76% of the silent mistakes, but only 6 of the 53 subtle ones. Checks
+  written by AI agents caught 92 to 99%.
 - None of these checks found an error in the science of one specification. A reviewer did.
 
 The [study folder](study/README.md) has the protocol, programs, data and reviews.
