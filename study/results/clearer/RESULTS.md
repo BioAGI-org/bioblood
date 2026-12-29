@@ -36,7 +36,7 @@
 
 ## Read with care
 
-- **Seven tasks had something to improve in E, and only five here.** Chance in how an agent writes one program is large: P06 refused all three of its files with the old sentence in E, and none here. The test was too small to be sure of an effect of this size.
+- **Only six tasks had a refusal to remove**, so a clear result needed all six to improve. Four did. Chance in how an agent writes one program is large: P06 refused all three of its files with the old sentence in E, and none here. The test was too small to be sure of an effect of this size.
 - *Not planned:* if we average the two sets of programs with the old sentence, from E and from here, on these 30 files, they refuse 42%, against 6.7%, with seven tasks better and none worse (p = 0.016). We knew the figure for E's programs when we wrote the plan, and they ran at another time, so this is a hint and not a test.
 - **Two new agents read the 113 unclear results** separately, without the arm. They gave the same verdict on every one. They are the same model with the same instructions, so this shows that the instructions are clear, not that the verdicts are right. They noted that a softer reader would call both primers `told`.
 - One model, one run in each cell, small files made by hand.
