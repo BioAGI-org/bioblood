@@ -54,3 +54,23 @@ A fourth agent, who had not seen the first round, reviewed the revision at commi
 | The pilot rule could approve a test that cannot succeed | New rule in the plan |
 | The plan treated an unclear result as no effect | Reworded |
 | The expert sheet led the reader | Rewritten, with free answers |
+
+## Third round
+
+29 December 2026. Three new agents (Claude Opus 5.6), who were asked not to read this file, reviewed draft 6 at commit `0c2144b`: one for methods, one as a bioinformatician and editor, one to check facts. The first two asked for a major revision. The headline numbers reproduced. We checked each main point ourselves. They are still the same model as the author.
+
+| Point | What we found | What we did |
+|---|---|---|
+| "No good file was refused" is misleading; the sentence makes programs refuse valid files (two reviewers) | Confirmed, and worse than they said. We listed 26 valid but unusual files and ran all twenty programs: no results for 12 with the sentence, 1 without | New section 3.3, abstract, advice and conclusion. **This is the most important change** |
+| Some "damage" is open to argument (two) | Confirmed. Without it the shares are 29.7% and 0%, p = 0.031 | In the abstract and a table in 3.2 |
+| The mutations task tests two records, not damage, and was miscounted (two) | Confirmed. Three results, not two, and five refusals, not four | Called a design fault; corrected both ways in 3.2 |
+| 13 of 82 damaged files were still processed (methods) | Correct | Table 3 now accounts for all 82, and the odd data are split into handled and refused |
+| "Silence followed the library's reader" is partly true by construction (methods) | Fair | Reworded, and repeated with the fork that the agents used |
+| The agents' full prompt was not described (methods) | Correct | Section 2.3 |
+| No control sentence (methods) | Correct | Section 2.3. Not run |
+| Advice on checks goes beyond the evidence; "what helped most cost least" ranks things never compared (methods) | Correct | Ranking deleted, advice qualified |
+| Tools that validate files are not mentioned; a FASTA cut in its last sequence cannot be detected (bioinformatics) | Correct | Introduction, advice, limitations |
+| "The other 15 kinds, 41 tests" should be 35; 49 does not match Table 2; other wording (facts) | Correct | Fixed, and explained in S7 |
+| A `git log` command in the README fails (facts) | Correct. The last round's fix was wrong | Fixed |
+
+**Not done.** *Moving the comparison of languages out of the paper*: it is now one paragraph, and we keep it because it is a planned null result. *A second run with the sentence, a control sentence, or a larger model*: these need new agents. *A second reader for the 86 unclear results*: worth doing with a person.

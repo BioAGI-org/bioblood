@@ -4,6 +4,8 @@
 
 **Yes, clearly, with this model and these tasks. The share of damaged-file tests that passed in silence fell from 43.0% to 2.4%** (−40.6 points, 95% interval −59.1 to −22.2, exact sign-flip p = 0.004). Nine tasks improved. The tenth, P03, had no silent tests in either arm.
 
+**Correction, later the same day.** The sentence has a cost that this page first missed. On 26 valid but unusual files, listed after reviewers found the problem, the `asked` programs gave no results for 12, and `plain` for 1 ([valid_files.md](valid_files.md)). So "no good file was refused" is true only of our 88 ordinary files. Other rules for the main measure are in [RECHECK.md](RECHECK.md). The [paper](../../paper/PAPER.md) has the full account.
+
 | | `plain` | `asked` |
 |---|---|---|
 | Damaged-file tests silent | 37 of 82 | 2 of 82 |
@@ -15,7 +17,7 @@
 
 ## What it cost
 
-- **No good file was refused.**
+- **None of the 88 ordinary files was refused.** Of 26 valid but unusual ones, 12 were (see the correction above).
 - **Many more messages.** Two thirds of right answers came with one. Some would help a user, such as an odd number of cysteines. Others are noise: P03 warns about primers outside 40 to 60% GC, P05 always prints the names of the two records, and P01 suspects the quality scale when every quality is high. A user may learn to ignore them. We did not test that.
 - **One message is false.** P07 warns that reads within the limit of two barcodes "are counted as ambiguous". The program gives them to the closer barcode, which is right. We found this by hand. We did not check the truth of every message.
 - **More work for the agents:** 0.31 million tokens against 0.23 million, and longer programs.
@@ -30,6 +32,7 @@
 ## Read with care
 
 - **The sentence names what we measure**, and someone who knew the tests wrote it. A gain was expected. The size of it, and that no good file was refused, were not known.
+- **P05 tests the wrong thing.** Its damaged files hold two records where the program wants one. The `asked` program refused five for that reason, not for the damage. Counting those as silent gives 43.0% and 7.9%, p = 0.016.
 - **The hand verdicts matter somewhat** ([sentence_robust.py](../../vague/sentence_robust.py), not planned; [output](ROBUST.md)). The result stays clear if any message counts as telling the user (35.2% to 0.0%, p = 0.016), or if only stopping counts (48.6% to 14.9%, p = 0.031). It is not clear if we take the kinder rule for `plain` and the stricter for `asked` (35.2% to 14.9%, p = 0.125).
 - **An AI model read the 86 results**, in random order and without the arm. The style of a message often gives the arm away.
 - **The one silent error on good input** in `plain`, P01, counts N in percent GC. The program's notes say so. The expert would leave N out, but called that a guess.

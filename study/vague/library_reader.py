@@ -14,7 +14,7 @@ FASTA = {
     "digit in sequence": ">a\nAC1GT\n", "space inside sequence": ">a\nAC GT\n", "the letter ß in a protein": ">a\nMßK\n", "length not in threes": ">a\nACGT\n",
 }
 FASTQ = {
-    "empty reads file": "", "empty read": "@a\nACGT\n+\nIIII\n@b\n\n+\n\n", "qualities cut short": "@a\nACGT\n+\nII\n", "too many qualities": "@a\nACGT\n+\nIIIIII\n",
+    "empty reads file": "", "empty read": "@a\nACGT\n+\nIIII\n@b\n\n+\n\n", "bad read in the middle": "@b\nACGT\n+\nII\n@a\nACGTACGT\n+\nIIIIIIII\n", "qualities cut short": "@a\nACGT\n+\nII\n", "too many qualities": "@a\nACGT\n+\nIIIIII\n",
     "last read cut after sequence": "@a\nACGT\n+\nIIII\n@b\nACGT\n", "last read cut after plus": "@a\nACGT\n+\nIIII\n@b\nACGT\n+\n", "no plus line": "@a\nACGT\n+\nIIII\n@b\nACGT\nIIII\n",
 }
 print(f"Biopython {Bio.__version__}, `Bio.SeqIO.parse`\n\n| Format | Damage | What the reader returns |\n|---|---|---|")

@@ -8,7 +8,7 @@ Its answers are tested against those of biop-ai, a fork of Biopython. Each funct
 can fail, and the compiler stops the library from reading files or using the network. In
 [our benchmarks](BENCHMARKS.md), five of six everyday jobs ran 1.9 to 40 times faster than in biop-ai.
 
-We also studied whether Blood prevents silent errors in AI-written code. Read the
+We also studied what prevents and exposes silent errors in AI-written programs, Blood included. Read the
 [draft paper](study/paper/PAPER.md), or [the summary below](#the-research).
 
 ```blood
@@ -73,10 +73,10 @@ Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so 
 check](study/paper/PAPER.md)** is a draft paper, not yet peer reviewed. A silent error is a wrong
 answer from a program that seems to work.
 
-- AI agents wrote ten small programs from short requests. They were nearly always right on good
+- AI agents wrote ten small programs from short requests. They were nearly always right on ordinary
   files, but 43% of tests with damaged files passed in silence.
 - One more sentence in the request, "Stop if the file is damaged, and tell me about anything odd",
-  cut that to 2%. The price was more messages.
+  cut that to 2%. But it also made programs refuse 12 of 26 valid but unusual files, against 1 without.
 - We planted 1,226 small mistakes in matching Blood and Python programs. We found no clear difference
   between the languages: 40% were silent in Blood, and 43% in Python with a type checker.
 - One worked example caught 76% of the silent mistakes, but only 6 of the 53 subtle ones. Checks

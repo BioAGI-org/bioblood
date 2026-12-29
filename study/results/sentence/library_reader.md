@@ -14,6 +14,7 @@ Biopython 1.89, `Bio.SeqIO.parse`
 | fasta | length not in threes | accepts: `[('a', 'ACGT')]` |
 | fastq | empty reads file | accepts: `[]` |
 | fastq | empty read | accepts: `[('a', 'ACGT'), ('b', '')]` |
+| fastq | bad read in the middle | rejects: Lengths of sequence and quality values differs for b (4 and 21) |
 | fastq | qualities cut short | rejects: Lengths of sequence and quality values differs for a (4 and 2) |
 | fastq | too many qualities | rejects: Lengths of sequence and quality values differs for a (4 and 6) |
 | fastq | last read cut after sequence | rejects: End of file without quality information |

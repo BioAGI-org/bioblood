@@ -1,7 +1,8 @@
 """Three more checks on experiment E, added while restructuring the paper. Not planned. `python vague/sentence_recheck.py` from `study`.
 
-1. In P05 the damaged file holds two records, but the program wants one. The `asked` program refused four of
+1. In P05 the damaged file holds two records, but the program wants one. The `asked` program refused five of
    these files for that reason and never named the damage. As planned, a refusal is not silent. Here it is.
+   Or, the other way round, the warning of the `plain` program about two records counts as telling the user.
 2. The expert called spaces, digits and repeated names damage. Others may not. Here they are left out.
 3. Do the kinds of damage that passed in silence match what the library's own reader accepts?
 """
@@ -16,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent / "results/sentence"
 KEY = {n: tuple(where) for n, where in json.loads((ROOT / "key.json").read_text()).items()}
 VERDICTS = {KEY[line.split("\t")[0]]: line.split("\t")[1].strip() for line in (ROOT / "verdicts.tsv").read_text().splitlines()}
 ARMS = ("plain", "asked")
-WRONG_REASON = {("P05", "asked", name) for name in ("record with no sequence", "last record with no sequence", "digit in sequence", "space inside sequence")}
+WRONG_REASON = {("P05", "asked", name) for name in ("record with no sequence", "last record with no sequence", "digit in sequence", "space inside sequence", "same name twice")}
 # What `Bio.SeqIO.parse` in Biopython 1.89 returns without an error, tried by hand on small files.
 LIBRARY_ACCEPTS = {"space inside sequence", "last record with no sequence", "record with no sequence", "same name twice", "digit in sequence", "empty file", "empty read", "empty reads file", "empty query file", "length not in threes"}
 OWN_TABLES = {("P03", "empty file"), ("P03", "a name with no primer"), ("P03", "digit in a primer"), ("P07", "no barcodes"), ("P07", "a sample with no barcode")}
@@ -45,9 +46,14 @@ def compare(title, rows):
 print("| Damaged files silent | Without the sentence | With it | Difference, points (95% *t* interval) | Sign-flip p |\n|---|---|---|---|---|")
 compare("As planned", tests)
 compare("Refusals for another reason count as silent", [(t, a, n, s or (t, a, n) in WRONG_REASON) for t, a, n, s in tests])
+compare("The warning in P05 about two records counts as told", [(t, a, n, s and (t, a) != ("P05", "plain")) for t, a, n, s in tests])
 compare("Without P05", [r for r in tests if r[0] != "P05"])
 compare("Without tests of spaces", [r for r in tests if r[2] != "space inside sequence"])
 compare("Without spaces, digits and repeated names", [r for r in tests if r[2] not in ("space inside sequence", "digit in sequence", "same name twice")])
+
+ARGUABLE = {"space inside sequence", "same name twice", "empty file", "empty reads file", "empty query file", "empty read"}
+compare("Without spaces, repeated names, empty files and empty reads", [r for r in tests if r[2] not in ARGUABLE])
+compare("Without those and digits", [r for r in tests if r[2] not in ARGUABLE | {"digit in sequence"}])
 
 print("\n| Without the sentence | Silent | Tests |\n|---|---|---|")
 kind = lambda task, name: "own" if (task, name) in OWN_TABLES else "accepts" if name in LIBRARY_ACCEPTS else "rejects"
