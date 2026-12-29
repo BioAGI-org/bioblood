@@ -23,7 +23,7 @@ temperature.
 | Reverse complement | 5.4 ms | 5.6 ms | about the same |
 
 The first versions of reverse complement and translate were 11 and 3 times *slower* than Python.
-This benchmark showed it, and two small changes fixed it.
+We found this with the benchmark, and fixed it with two small changes.
 
 The CRC64 is the one test here where biop-ai's inner loop is plain Python.
 
@@ -60,8 +60,8 @@ them.
 | p53, 393 letters | 0.14 | 6.1 | 9.5 |
 | EGFR, 1,210 letters | 0.14 | 7.8 | 15.5 |
 
-[parasail](https://github.com/jeffdaily/parasail) is a specialist C library, tuned over years. It
-beats us by 1.2 to 2 times. Both fill 16 or more cells at a time with vector instructions, and
+[parasail](https://github.com/jeffdaily/parasail) is a specialist C library. It is
+1.2 to 2 times faster than BioBlood. Both fill 16 or more cells at a time with vector instructions, and
 biop-ai's aligner fills one.
 
 With more cores, for EGFR:

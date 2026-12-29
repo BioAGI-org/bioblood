@@ -1,10 +1,15 @@
 # BioBlood
 
-**A bioinformatics library, written in [Blood](https://blood-lang.org).** Robust, fast, and
-checked against known answers, for humans and agents to rely on.
+**A bioinformatics library for humans and agents, written in [Blood](https://blood-lang.org).**
+It reads and writes FASTA and FASTQ, translates genes, aligns sequences and searches protein
+databases.
 
-Read sequences, translate genes, align proteins, search databases. Every function says how it can
-fail, and nothing touches your files or network behind your back.
+Its answers are tested against those of biop-ai, a fork of Biopython. Each function declares how it
+can fail, and the compiler stops the library from reading files or using the network. In
+[our benchmarks](BENCHMARKS.md), five of six everyday jobs ran 1.9 to 40 times faster than in biop-ai.
+
+We also studied whether Blood prevents silent errors in AI-written code. Read the
+[draft paper](study/paper/PAPER.md), or [the summary below](#the-research).
 
 ```blood
 let gene = "GTGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG"
@@ -51,21 +56,31 @@ There is also:
 - **A Python module**, [cabi/bioblood.py](cabi/bioblood.py), that calls the aligner and the search.
 - **A web page** that aligns two sequences without sending them anywhere.
 
-[TOUR.md](TOUR.md) shows what Blood brings to each of these. [BENCHMARKS.md](BENCHMARKS.md) has
+[TOUR.md](TOUR.md) shows the language features that each of these uses. [BENCHMARKS.md](BENCHMARKS.md) has
 the timings, including where Python's C code is faster.
 
-## How we know it is right
+## How we test it
 
-The Python is the judge. Scripts in `oracle/` run biop-ai and save its answers as Blood tests
+biop-ai's answers are the reference. Scripts in `oracle/` run biop-ai and save its answers as Blood tests
 (`*_golden_tests.blood`). For example, `translate` is checked on every codon you can write with
 the IUPAC letters, in every genetic code, and alignments must come out in the same order.
 
 Where we chose not to copy the Python, [DIFFERENCES.md](DIFFERENCES.md) says so and why.
 
-## Does Blood make fewer mistakes?
+## The research
 
-We tested it, and found no clear advantage over Python with a type checker. The folder [study](study/README.md) has the experiments, the
-data and a [draft paper](study/paper/PAPER.md).
+**[What exposes silent errors in AI-written sequence utilities](study/paper/PAPER.md)** is a draft
+paper, not yet peer reviewed. A silent error is a wrong answer from a program that seems to work.
+We planted 1,226 small mistakes in matching Blood and Python programs, and counted the silent ones.
+
+- We found no clear difference between the languages. 40% of the mistakes were silent in Blood, and
+  43% in Python with a type checker.
+- Comparing the output with one worked example caught 76% of the silent mistakes, but only 6 of the
+  53 subtle ones.
+- Checks written by AI agents from a full specification caught 92 to 99% of the silent mistakes.
+- None of these checks found an error in the science of one specification. A reviewer did.
+
+The [study folder](study/README.md) has the protocol, programs, data and reviews.
 
 ## Use it
 
@@ -86,7 +101,7 @@ cabi/build.sh                                                    # that and the 
 
 BioBlood follows [biop-ai](https://github.com/BioAGI-org/biop-ai), a fork of
 [Biopython](https://biopython.org). The design, data and behaviour come from the Biopython
-contributors, and more than twenty years of their work. This is not the official Biopython.
+contributors. This is not the official Biopython.
 
 ## Contribute
 

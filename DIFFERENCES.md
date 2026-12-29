@@ -6,7 +6,7 @@ BioBlood copies biop-ai's behaviour except where this page says otherwise.
 
 - `X` in a nucleotide sequence means exactly what `N` means. In Python, `TAN` translates to `X`
   but `TAX` is an error.
-- One or two bases left over at the end of a sequence are ignored quietly. Python warns.
+- One or two bases left over at the end of a sequence are ignored without a warning. Python warns.
 - `translate` accepts `-` as a gap by default, as Python's `Seq.translate` method does. Python's
   `translate` function does not.
 
@@ -102,7 +102,7 @@ Not ported:
 - When the energies add up to nothing, for example a single base with the `dna_nn1` table,
   `tm_nn` answers -273.15 with every salt correction. Python answers -273.15 with most of them
   but fails with ZeroDivisionError for corrections 6 and 7.
-- Absurdly large concentrations (about 1e300) can give `NaN`, or a named error for another
+- Very large concentrations (about 1e300) can give `NaN`, or a named error for another
   problem in the same call. Python raises OverflowError.
 - With salt correction 7 and thousands of times more dNTPs than magnesium, the free magnesium
   is mostly rounding error in both versions, so the answers can differ. The largest gap seen

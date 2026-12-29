@@ -26,7 +26,7 @@ BIOP_AI=/path/to/biop-ai oracle/regenerate.sh   # after changing a script in ora
 
 ## Rules
 
-1. **The Python is the judge.** Each module `foo.blood` has two test files:
+1. **biop-ai's answers are the reference.** Each module `foo.blood` has two test files:
    - `foo_tests.blood`: a few hand-written examples that show how it is used.
    - `foo_golden_tests.blood`: biop-ai's own answers, written by `oracle/foo.py`. Never edit it
      by hand, and never change an expected answer to make a test pass.

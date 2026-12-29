@@ -1,7 +1,7 @@
-# What Blood brings to this
+# A tour of Blood
 
-A tour of the language, using code from this project. Every refusal quoted here is what Blood
-0.0.25 says.
+This page shows features of the language, using code from this project. The quoted compiler errors
+are from Blood 0.0.25.
 
 ## Failures are part of the signature
 
@@ -16,9 +16,9 @@ and the program does not compile:
 
 Adding `?` passes the failure on, and `?? 0.0` gives a value to use instead.
 
-## So is access to the computer
+## Access to the computer is declared too
 
-[`bio.search`](search.blood) uses many processor cores, and has to say so:
+[`bio.search`](search.blood) uses many processor cores, so it must declare that:
 
 ```blood
 pub fn scores(query: str, targets: [str], options: Options) -> Vec<i64>
@@ -26,10 +26,10 @@ pub fn scores(query: str, targets: [str], options: Options) -> Vec<i64>
 ```
 
 Nothing else in the library `needs` anything, so nothing else can read a file, open a connection
-or look at the clock. A function that tries without saying so is refused. Nor can it help itself:
-only a program's `main`, or a test, can hand out access.
+or look at the clock. The compiler refuses a function that
+tries without declaring it. Only a program's `main`, or a test, can grant access.
 
-This pays off in tests. [biosearch](programs/biosearch/biosearch.blood) reads files, but
+Tests can grant access to a substitute. [biosearch](programs/biosearch/biosearch.blood) reads files, but
 [its test](programs/biosearch/biosearch_tests.blood) provides a file system that exists only in
 memory. The search tests run once on all the cores and once on a single one, and check that the
 answers are the same.
@@ -52,7 +52,7 @@ An alignment column is one of three things:
 pub enum Move { Align, Delete, Insert }
 ```
 
-Forget one in a `match` and you hear about it: "no arm matches `Insert`".
+If a `match` leaves one out, the program does not compile: "no arm matches `Insert`".
 
 ## One loop, two programs
 
@@ -64,7 +64,7 @@ what to remember is a parameter:
 priv fn Scorer.fill<K: Keeper>(scorer: Scorer, mut keeper: K) -> Best
 ```
 
-The compiler builds a version for each `Keeper`. The one for `score` remembers nothing.
+The compiler builds a version for each `Keeper`. The one for `score` stores nothing.
 
 ## Alignments when you ask for them
 
@@ -80,7 +80,7 @@ than giving a wrong number, and `count` turns that into a failure that you can h
 
 ## Sixteen at a time, on every core
 
-[`score_batch`](search.blood) is the same method with each number swapped for 16 of them, one for
+[`score_batch`](search.blood) is the same method, but each number becomes 16 numbers, one for
 each of 16 targets. Then one call shares the batches among the cores:
 
 ```blood
@@ -103,17 +103,17 @@ verify.property(seed: 495, trials: 300) { mut t =>
 columns add up to the score, and swapping the sequences changes nothing. When one fails, Blood
 looks for a smaller example that still fails.
 
-## One library, three homes
+## One library for Blood, Python and web pages
 
 [cabi.blood](cabi/cabi.blood) is about 100 lines. `blood build` turns it into:
 
 - a library that Python calls through [bioblood.py](cabi/bioblood.py);
-- a WebAssembly file of about 400 KB for a [web page](cabi/page.html). The file asks the browser
-  for nothing at all, so it has no way to send your sequences anywhere.
+- a WebAssembly file of about 400 KB for a [web page](cabi/page.html). The file imports
+  nothing from the browser, so it cannot send your sequences anywhere.
 
 ## What was awkward
 
-- **It is young.** Few people have used Blood, and it changes often. We are pinned to one version.
+- **Blood is new.** Few people have used it, and it changes often. We are pinned to one version.
 - **Closures are limited.** One that uses a variable from outside cannot be kept in a variable.
 - **Contracts must be simple.** A `requires` rule may only call code that the compiler can prove
   will finish, and several standard functions do not qualify.

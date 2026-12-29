@@ -4,8 +4,7 @@
 
 ## Why
 
-So far, agents had a full specification and were guarding programs that they were told were correct. Real life is the other way round: two sentences, an example, and a program that
-may well be wrong. This experiment starts there.
+So far, agents had a full specification and were guarding programs that they were told were correct. In practice an agent often gets two sentences and an example, and the program may be wrong. This experiment starts there.
 
 ## Questions
 
@@ -17,8 +16,7 @@ The list of properties is dropped. We found no sign that it helped, and it would
 
 ## Before anything runs
 
-1. **Correct the tasks** in `../ERRATA.md`, in new copies, with hidden tests for each fault. P10 is limited to enzymes whose site reads the same on both strands, and must refuse any other. That is simpler than describing where each strand is
-   cut, and it is honest.
+1. **Correct the tasks** in `../ERRATA.md`, in new copies, with hidden tests for each fault. P10 is limited to enzymes whose site reads the same on both strands, and must refuse any other. That is simpler than describing where each strand is cut.
 2. **Use the expert's answers to decide which hidden tests are fair.** Done on 29 December: see `EXPERT_SUMMARY.md`.
    - Where the expert agreed with us (20 of 34), the test is fair and counts in the main measure.
    - Where the expert disagreed or gave no verdict, the test is `a choice` and does not count, except 34 (cuts on both strands), which is a matter of fact and is corrected by item 1.

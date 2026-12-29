@@ -8,16 +8,15 @@ bioinformatician, has judged 34 of the rules in the tasks. No outside expert has
 
 ## Abstract
 
-**Background.** AI agents now write scientific software quickly. The errors that matter most are silent: the program finishes and gives
-a wrong answer. We asked what exposes them: a stricter programming language, a worked example, or checks written by another agent.
+**Background.** AI agents now write scientific software quickly. Some of its errors are silent, which means that the program finishes and gives a wrong answer. We asked whether a stricter programming language, a worked example, or checks written by another agent would expose them.
 
 **Methods.** We wrote ten small sequence utilities in Python and in Blood, a new compiled language with strict checking, with matching structure. A script planted 1,226 small
 mistakes, one at a time, by the same rules. Forty AI agents then each wrote checks for one correct program from a detailed task sheet; half were
 also given six properties to check. We ran the checks on the 433 mistakes in the ten programs that our hidden tests had shown to be silent. The main measures and
 decision rules were committed before each experiment. Several analyses, marked as such, were added after review.
 
-**Results.** We found no clear difference between the languages: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference 3
-points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). It caught the obvious ones: 292 of the 313 that broke most ordinary inputs, but 6 of the 53 that broke only rare cases or bad
+**Results.** We found no clear difference between the languages. Of the planted mistakes, 43% were silent in Python with a type checker and 40% in Blood (difference 3
+points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). It caught 292 of the 313 obvious ones, which broke most ordinary inputs, but only 6 of the 53 that broke only rare cases or bad
 input. The agents' checks caught 92% overall with the list of properties and 99% without, and those without caught 52 of the 53. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
 the agents noticed that one task sheet was scientifically wrong. A reviewer did. A bioinformatician then disagreed with 10 of 34 rules in the task sheets.
 
@@ -26,13 +25,13 @@ list of properties helped. No check written from a specification can find an err
 
 ## 1. Introduction
 
-A program that crashes is a nuisance. A program that finishes and gives the wrong answer can end up in a paper. In bioinformatics
-such errors are hard to see, because the right answer is often unknown: this is why the program was written. Software
+When a program crashes, its user knows that something is wrong. When it finishes and gives a wrong answer, that answer can be published. In bioinformatics
+such errors are hard to see, because the right answer is often unknown. Software
 testing calls this the oracle problem \[1\]. It has long been recognised in bioinformatics, where it has been met by checking relations between runs, first in small programs \[2\] and later in read
 aligners \[3\].
 
-AI agents sharpen the problem. They can port a library or write a pipeline in minutes, faster than anyone can read the result. If a human
-cannot check every line, what should do the checking?
+AI agents make the problem worse. They can port a library or write a pipeline in minutes, faster than anyone can read the result. If a human
+cannot check every line, something else must check the program.
 
 One answer is the programming language. The evidence that stricter languages improve software overall is mixed. A study of bugs in public JavaScript projects estimated that adding types would have
 caught 15% of them \[4\]. A large study of GitHub projects found links between language and defects \[5\]. A reanalysis found fewer, with
@@ -71,7 +70,7 @@ the program normally, and proved a true rule for all inputs.
 
 | | Blood 0.0.25 | Python 3.12 |
 |---|---|---|
-| Proof for every input | ranges of numbers (`type … where`) | some functions, with CrossHair |
+| Proof for every input | ranges of numbers (`type ... where`) | some functions, with CrossHair |
 | Every input up to a size | `verify` package, or loops | loops |
 | Random samples | `verify` package | Hypothesis \[8\] |
 | Rules checked while running | `requires`, `ensures` | `icontract`, `deal` |
@@ -148,14 +147,14 @@ model could write correct Blood when given the language guide. The Blood runs us
 | Stopped, never silent | 49% | 24% | 33% |
 | No effect on any test | 4% | 4% | 4% |
 | **Silent** | **46%** | **43%** | **40%** |
-| 95% interval for silent | 37–55% | 34–51% | 30–48% |
+| 95% interval for silent | 37 to 55% | 34 to 51% | 30 to 48% |
 
 *Shares are weighted as described in Section 2.3, and rounded. 622 mistakes in Python and 604 in Blood.*
 
 Blood had 3 percentage points fewer silent errors than Python with `mypy` (−3 to 9). By our criterion this counts against a clear advantage. It does not show that the
 languages are equal: the data are compatible with an advantage of up to 9 points. Against Python alone the difference was 6 points (0.1 to 12.6), which a *t* interval widens to include zero.
 
-Mistakes that change meaning but not type passed both: about 62–65% of altered comparisons and 53–54% of numbers out by one were silent in either language. For altered arithmetic, 41% of
+Mistakes that change meaning but not type passed both: about 62 to 65% of altered comparisons and 53 to 54% of numbers out by one were silent in either language. For altered arithmetic, 41% of
 mistakes were silent in Blood and 52% in Python with `mypy`, a pattern we noticed only afterwards. Blood stops when a count falls below zero, whereas one altered Python program reported a group of size −1 and carried
 on.
 
@@ -176,7 +175,7 @@ ones are the harder problem in practice, because a scientist is likely to notice
 | a quarter or fewer | 25 | 6 | 23 | 25 |
 | none, only bad input is affected | 28 | 0 | 13 | 27 |
 
-So the agents' contribution is the step from 76% to more than 90%, and it lies mostly in the subtle mistakes.
+The agents' checks raised the share caught from 76% to more than 90%. Most of the gain was in mistakes that broke half or fewer of the tests on good input.
 
 ### 3.4 Agents' checks caught most of the rest, and a list of properties did not clearly help
 
@@ -218,7 +217,7 @@ site is on the opposite strand, and our program silently reports no cut. The tas
 four enzymes that all have symmetrical sites. None of the four agents that checked these programs remarked on it. A reviewer, asked to judge the biology, found it.
 
 **Rules a scientist would not want.** One author, a bioinformatician who had not written the task sheets, then said what a program should do in 34 situations, without being shown our rules for the purpose. The answers matched our sheets in 20, differed in
-10, and gave no clear verdict in 4 (`vague/EXPERT_SUMMARY.md`). Agreement was complete on damaged files: stop, and say so. It broke down on data that is odd but real, such as an unknown amino acid, a gene that runs off the end of a
+10, and gave no clear verdict in 4 (`vague/EXPERT_SUMMARY.md`). Agreement was complete on damaged files: stop, and say so. The expert and our sheets often differed on data that is odd but real, such as an unknown amino acid, a gene that runs off the end of a
 sequence, or an N in a barcode. Our sheets mostly refused these, or handled them without comment. The expert wanted the program to do its best and tell the user. Every program, test and checking agent had followed our rules.
 
 The other faults are listed in `ERRATA.md`. Two of them are built into the task sheets and so into the tests, as was this one in effect: our results say whether programs and checks agree with the task sheets, not
@@ -237,18 +236,17 @@ parasail. Agreement with an original reproduces its behaviour, right or wrong. T
 
 ## 4. Discussion
 
-We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. What we found instead is less glamorous. One worked example
+We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. One worked example
 caught three quarters of the planted silent errors, nearly all of them the obvious kind. An agent's checks, written from a full specification, caught nearly all the rest, including the subtle ones.
 
-A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge belongs to the problem, and must come from an example or a description. Both of ours came from the same specification, and that is the limit
-of the approach. Our enzyme task shows it plainly: two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program: shared
+A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge must come from an example or a description of the problem. Both of ours came from the same specification, so neither could expose an error in it. In our enzyme task, two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program. Shared
 failures often traced to the specification \[12\].
 
 Five practical points follow, for small utilities like these.
 
-- **Start with one worked example whose answer you trust.** It is cheap, and it catches obvious breakage. Do not take a pass as proof: it missed 47 of our 53 subtle mistakes.
-- **Then ask an agent for checks of rare cases and bad input.** That is where they earned their cost.
-- **Have someone who knows the science read the specification.** Nothing downstream can do this for you.
+- **Start with one worked example whose answer you trust.** It takes one command, and it catches obvious mistakes. Do not take a pass as proof, because it missed 47 of our 53 subtle mistakes.
+- **Then ask an agent for checks of rare cases and bad input.** Our worked examples missed most of these mistakes.
+- **Have someone who knows the science read the specification.** Tests and checks written from a specification cannot find an error in it.
 - **When the data is odd but real, make the program say what it did.** A choice that is not stated is also a kind of silent error.
 - **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
