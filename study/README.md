@@ -21,4 +21,6 @@ order: `git log -- study` starts at the merge, and `git log e94d264^..ba67129` l
 - Agents' checks from a full specification catch 92 to 99%, and the subtle ones too (52 of 53 without a list). We have no evidence that giving them a list of properties helps.
 - None of this found an error in the science of one task. A reviewer did.
 
-The tasks, programs, tests, checks and reviews were all made by AI models. No human expert has reviewed them yet.
+- A bioinformatician agreed with 20 of 34 rules in our task sheets, and disagreed with 10 ([summary](vague/EXPERT_SUMMARY.md)).
+
+The tasks, programs, tests, checks and reviews were all made by AI models. The one human expert so far is an author.

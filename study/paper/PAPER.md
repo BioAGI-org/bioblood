@@ -1,7 +1,7 @@
 # What exposes silent errors in AI-written sequence utilities: a worked example, a second look, and the limits of both
 
-*Draft 3, 28 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. No human expert has yet reviewed the tasks,
-tests or properties.*
+*Draft 3, 28 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a
+bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
 "Use of AI".
@@ -19,7 +19,7 @@ decision rules were committed before each experiment. Several analyses, marked a
 **Results.** We found no clear difference between the languages: 43% of mistakes were silent in Python with a type checker and 40% in Blood (difference 3
 points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). It caught the obvious ones: 292 of the 313 that broke most ordinary inputs, but 6 of the 53 that broke only rare cases or bad
 input. The agents' checks caught 92% overall with the list of properties and 99% without, and those without caught 52 of the 53. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
-the agents noticed that one task sheet was scientifically wrong. A reviewer did.
+the agents noticed that one task sheet was scientifically wrong. A reviewer did. A bioinformatician then disagreed with 10 of 34 rules in the task sheets.
 
 **Conclusions.** For small, fully specified utilities, one trusted worked example exposed most of the obvious planted errors, and an agent's checks were needed for the subtle ones, in either language. We found no evidence that a
 list of properties helped. No check written from a specification can find an error in the specification.
@@ -217,6 +217,10 @@ Blood programs refuse the file. Two agents found this. Both had been told that t
 site is on the opposite strand, and our program silently reports no cut. The task sheet said so explicitly, so the reference, the Python program, the Blood program and the hidden tests all agreed with each other. Our comparison with Biopython used
 four enzymes that all have symmetrical sites. None of the four agents that checked these programs remarked on it. A reviewer, asked to judge the biology, found it.
 
+**Rules a scientist would not want.** One author, a bioinformatician who had not written the task sheets, then said what a program should do in 34 situations, without being shown our rules for the purpose. The answers matched our sheets in 20, differed in
+10, and gave no clear verdict in 4 (`vague/EXPERT_SUMMARY.md`). Agreement was complete on damaged files: stop, and say so. It broke down on data that is odd but real, such as an unknown amino acid, a gene that runs off the end of a
+sequence, or an N in a barcode. Our sheets mostly refused these, or handled them without comment. The expert wanted the program to do its best and tell the user. Every program, test and checking agent had followed our rules.
+
 The other faults are listed in `ERRATA.md`. Two of them are built into the task sheets and so into the tests, as was this one in effect: our results say whether programs and checks agree with the task sheets, not
 whether the sheets are right.
 
@@ -240,11 +244,12 @@ A compiler can tell that a program is consistent. It cannot tell that `<` should
 of the approach. Our enzyme task shows it plainly: two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program: shared
 failures often traced to the specification \[12\].
 
-Four practical points follow, for small utilities like these.
+Five practical points follow, for small utilities like these.
 
 - **Start with one worked example whose answer you trust.** It is cheap, and it catches obvious breakage. Do not take a pass as proof: it missed 47 of our 53 subtle mistakes.
 - **Then ask an agent for checks of rare cases and bad input.** That is where they earned their cost.
 - **Have someone who knows the science read the specification.** Nothing downstream can do this for you.
+- **When the data is odd but real, make the program say what it did.** A choice that is not stated is also a kind of silent error.
 - **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
 ### Limitations
@@ -257,7 +262,8 @@ Four practical points follow, for small utilities like these.
 - **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors
   arise in those.
 - **Few programs, one run in each cell, one model.** Only large effects could be seen, and one agent's choices could move an average. The two sets of agents ran at different times.
-- **One author with an interest.** The same AI model wrote the programs, tests, properties, analysis and BioBlood. The reviewers were the same model again. No human expert has yet reviewed the materials.
+- **One author with an interest.** The same AI model wrote the programs, tests, properties, analysis and BioBlood. The reviewers were the same model again. The one human expert is an author, answered 34 questions and did not read the full materials, and had seen
+  earlier reports that gave away two of the answers.
 - **Planted mistakes are not real ones**, and the programs did not use Blood's distinctive features.
 
 ## 5. Conclusion
@@ -274,7 +280,7 @@ three quarters of the silent mistakes but few of the subtle ones. Agents' checks
 
 Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial and wrote the checks in
 experiment B. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
-direction at each stage, and approved each experiment.
+direction at each stage, approved each experiment, and gave the expert answers in Section 3.5.
 
 ## References
 

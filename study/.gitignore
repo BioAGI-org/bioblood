@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 results/planted/work/
+
+# Word for word answers: publish only if the expert agrees.
+vague/EXPERT_ANSWERS.md

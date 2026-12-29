@@ -13,3 +13,4 @@ the hidden tests; the others are not tested. Our results say whether programs an
 5. **P07 allows a sample to be called `ambiguous` or `unassigned`**, which gives two rows with one name.
 6. **FASTQ names.** The sheets say a read starts with `@` and a name. The reference accepts `@` alone.
 7. **P03 gives a reference melting temperature** (25 nM of each strand, 50 mM sodium, no magnesium). It is not one to set a PCR machine by.
+8. **An expert disagreed with ten of the rules in our sheets** ([EXPERT_SUMMARY.md](vague/EXPERT_SUMMARY.md)). The sheets refuse, or pass over in silence, odd but real data that a scientist would want handled and mentioned.

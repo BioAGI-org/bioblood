@@ -1,6 +1,6 @@
 # Experiment D: vague requests
 
-*Plan, version 3, revised after four reviews (`../REVIEW_RESPONSE.md`). Nothing has run. It starts only when Dan agrees.*
+*Plan, version 4, revised after four reviews (`../REVIEW_RESPONSE.md`) and an expert's answers (`EXPERT_SUMMARY.md`). No agent has run. It starts only when Dan agrees.*
 
 ## Why
 
@@ -19,8 +19,10 @@ The list of properties is dropped. We found no sign that it helped, and it would
 
 1. **Correct the tasks** in `../ERRATA.md`, in new copies, with hidden tests for each fault. P10 is limited to enzymes whose site reads the same on both strands, and must refuse any other. That is simpler than describing where each strand is
    cut, and it is honest.
-2. **An expert fills in `EXPERT_SHEET.md`.** It asks what a program *should* do in 34 situations. It does not show our answers. This decides which hidden tests are fair, and it is the first time a
-   human expert judges the science. If the expert says that several behaviours are fine, the test becomes `a choice` and does not count in the main measure.
+2. **Use the expert's answers to decide which hidden tests are fair.** Done on 29 December: see `EXPERT_SUMMARY.md`.
+   - Where the expert agreed with us (20 of 34), the test is fair and counts in the main measure.
+   - Where the expert disagreed or gave no verdict, the test is `a choice` and does not count, except 34 (cuts on both strands), which is a matter of fact and is corrected by item 1.
+   - A second expert, who is not an author, should answer the sheet if one can be found.
 3. **Split tests that mix choices**, so that a disputed rule, such as whether N counts in GC content, does not spoil a test of ordinary trimming.
 4. **Decide what counts as layout.** The example fixes the columns and decimals. A result that differs only in spacing, or in the wording of the header, is scored `layout`, not `silent`.
 5. Commit the corrected tasks, expert sheet, tests, scorer **and analysis code**, then ask for a time stamp from outside by pushing to GitHub first.
@@ -45,9 +47,12 @@ Both second agents are told that the program *may or may not* be right. Both mus
 
 ## Measures
 
+- **What `silent` means here.** The expert's rule was that a choice is acceptable if it is clear to the user. So a result is `silent` only if the program also says nothing: exit code 0, a wrong answer, and no
+  message. A wrong answer with a message that names the problem is scored `told`. This is stricter than experiments A and B, where no program gave warnings.
 - **Main:** share of fair tests **on good input** that end `silent`. A wrong number matters more to a scientist than a badly refused file. A wrong answer counts as `silent` even if the assumption behind it was
   written down, because the output itself gives no warning.
 - **Second:** the same for input that should be refused.
+- **Speaking up:** for the odd but real biology of questions 12, 16, 17, 19 to 21 and 23 to 28 and 30, how often the program tells the user what it did, in a message or in its output. There is no single right answer to these, so we score only whether it spoke.
 - **Also:** the same, leaving out errors whose assumption was written down; subtle and obvious errors apart, as in Table 3 of the paper; whether each second agent broke something that worked; how many of the silent errors the
   worked example would have caught; tokens and time.
 
