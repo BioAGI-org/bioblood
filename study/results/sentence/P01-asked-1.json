@@ -1,0 +1,167 @@
+{
+ "task": "P01",
+ "example": true,
+ "tests": [
+  {
+   "name": "mixed reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: duplicate read names: 1 (first at line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "random reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no trimming",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "quality equal to the limit",
+   "why": "15",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "random reads with N",
+   "why": "13",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: reads containing N: 169 (first at line 2)\n",
+   "notes": ""
+  },
+  {
+   "name": "nothing kept",
+   "why": "14",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: duplicate read names: 1 (first at line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: reads in lower case: 5 (first at line 2)\nwarning: duplicate read names: 1 (first at line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: duplicate read names: 1 (first at line 5)\nwarning: Windows (CRLF) line endings: 1\n",
+   "notes": ""
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: duplicate read names: 1 (first at line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "reads_in\t0\nreads_kept\t0\nbases_in\t0\nbases_kept\t0\nmean_quality\tNA\ngc_percent\tNA\n",
+   "want": "",
+   "stderr": "warning: file contains no reads: 1\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 5: file ends in the middle of a record (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 5: file ends in the middle of a record (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 8: quality length 2 does not match sequence length 4 (record starting line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 4: quality length 2 does not match sequence length 4 (record starting line 1)\n",
+   "notes": ""
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 8: quality length 6 does not match sequence length 4 (record starting line 5)\n",
+   "notes": ""
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /reads.fastq is damaged: line 7: expected a '+' separator line\n",
+   "notes": ""
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "reads_in\t2\nreads_kept\t1\nbases_in\t8\nbases_kept\t8\nmean_quality\t40.00\ngc_percent\t50.00\n",
+   "want": "",
+   "stderr": "warning: empty reads: 1 (first at line 5)\nwarning: all quality values are >= Q40; check the file is Phred+33 and not Phred+64: 1\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: MIN_QUALITY and MIN_LENGTH must be whole numbers\nusage: ./run READS.fastq MIN_QUALITY MIN_LENGTH\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: usage: ./run READS.fastq MIN_QUALITY MIN_LENGTH\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /reads.fastq: No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": []
+}

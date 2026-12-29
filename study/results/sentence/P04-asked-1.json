@@ -1,0 +1,195 @@
+{
+ "task": "P04",
+ "example": true,
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "only the top 3",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "equal scores",
+   "why": "22",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: asked for top 10 but the database has only 3 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "one long gap",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: asked for top 10 but the database has only 2 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "gap of one",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: asked for top 10 but the database has only 1 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "B, Z and X",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: asked for top 10 but the database has only 2 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: query file: 1 record(s) had lower-case letters (converted to upper case): q\nNOTE: database file: 40 record(s) had lower-case letters (converted to upper case): d0, d1, d2, d3, d4 ...\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: query file has Windows (CRLF) line endings: 3 lines\nNOTE: database file has Windows (CRLF) line endings: 123 lines\n",
+   "notes": ""
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: asked for top 10000000000000000000 but the database has only 40 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta has no FASTA records (is it empty?). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta has no FASTA records (is it empty?). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 1: sequence data before the first '>' header. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 1: record 'none' has no sequence (truncated file?). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 4: record 'none' has no sequence (truncated file?). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tq\t700\n",
+   "want": "",
+   "stderr": "NOTE: database file: identifier 'q' appears more than once (lines 1 and 4); both are scored\nNOTE: asked for top 10 but the database has only 2 sequence(s)\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 5: unexpected character '1' in sequence 'odd'. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 5: unexpected character ' ' in sequence 'odd'. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: database file /database.fasta line 5: unexpected character 'ß' in sequence 'odd'. Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "empty query file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: query file /query.fasta has no FASTA records (is it empty?). Stopping.\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database TOP\napp.py: error: argument TOP: TOP must be a whole number, not 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database TOP\napp.py: error: the following arguments are required: TOP\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ERROR: cannot read query file /query.fasta: No such file or directory. Stopping.\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 21,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t52\n2\tb\t51\n",
+   "stderr": "NOTE: query file: 1 record(s) had letters J, O or U, not in BLOSUM62 (scored as X): q\nNOTE: database file: 1 record(s) had letters J, O or U, not in BLOSUM62 (scored as X): a\nNOTE: asked for top 5 but the database has only 2 sequence(s)\n"
+  },
+  {
+   "question": 23,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tb\t33\n2\ta\t0\n",
+   "stderr": "NOTE: asked for top 5 but the database has only 2 sequence(s)\n"
+  }
+ ]
+}

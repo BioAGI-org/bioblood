@@ -1,0 +1,102 @@
+{
+ "task": "P03",
+ "example": true,
+ "tests": [
+  {
+   "name": "random primers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "self-complementary",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "every kind of end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one letter repeated",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no primers found in input\n",
+   "notes": ""
+  },
+  {
+   "name": "a name with no primer",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: line 2: expected 'name<TAB>sequence', got 'b'\nerror: 1 problem(s) found; no output written\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in a primer",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: line 2 (b): non-DNA characters '1' in sequence\nerror: 1 problem(s) found; no output written\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /primers.tsv: No such file or directory\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] primers\napp.py: error: the following arguments are required: primers\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 19,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: line 1 (a): non-DNA characters 'N' in sequence\nerror: 1 problem(s) found; no output written\n"
+  },
+  {
+   "question": 20,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t5\t40.00\tno\t-34.43\n",
+   "stderr": "warning: a is only 5 nt; nearest-neighbour Tm is not reliable for such short oligos\n"
+  }
+ ]
+}

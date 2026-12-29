@@ -1,0 +1,149 @@
+{
+ "task": "P06",
+ "example": true,
+ "tests": [
+  {
+   "name": "random proteins",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one letter each",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "odd and even numbers of C",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "stop at the end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no FASTA records in /proteins.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "messy",
+   "exit": 1,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": "",
+   "stderr": "error: none: empty sequence, skipped\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "messy",
+   "exit": 1,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": "",
+   "stderr": "error: none: empty sequence, skipped\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "messy",
+   "exit": 1,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": "",
+   "stderr": "error: odd: non-standard residues 1, skipped\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nodd\t6\t480.56\t1.3000\t0.0000\t125\n",
+   "want": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /proteins.fasta: Non-ASCII characters are not allowed in the sequence.\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no such file: /proteins.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run FILE.fasta\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 28,
+   "exit": 1,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\n",
+   "stderr": "error: x: non-standard residues X, skipped\n"
+  }
+ ]
+}

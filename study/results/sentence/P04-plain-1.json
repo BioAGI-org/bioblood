@@ -1,0 +1,193 @@
+{
+ "task": "P04",
+ "example": true,
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "only the top 3",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "equal scores",
+   "why": "22",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one long gap",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "gap of one",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "B, Z and X",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n",
+   "want": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "want": "",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "want": "",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tnone\t0\n",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tnone\t0\n",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tq\t700\n",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\todd\t9\n",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\todd\t9\n",
+   "want": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "want": "",
+   "stderr": "y\", line 114, in main\n    hits = search(query_seq, args.database, args.top, aligner, alphabet)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Build/blood-vs-python-runs/sentence/P04-plain-1/./app.py\", line 87, in search\n    for record in SeqIO.parse(handle, \"fasta\"):\n  File \"~/Build/blood-vs-python-runs/tools/py-lib/lib/python3.12/site-packages/Bio/SeqIO/FastaIO.py\", line 258, in __next__\n    raise ValueError(\"Non-ASCII characters are not allowed in the sequence.\")\nValueError: Non-ASCII characters are not allowed in the sequence.\n",
+   "notes": ""
+  },
+  {
+   "name": "empty query file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: query file '/query.fasta' must contain exactly one FASTA record, found 0\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database top\napp.py: error: argument top: TOP must be a whole number, not 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] query database top\napp.py: error: the following arguments are required: top\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read query file '/query.fasta': No such file or directory\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 21,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t52\n2\tb\t51\n",
+   "stderr": ""
+  },
+  {
+   "question": 23,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tb\t33\n2\ta\t0\n",
+   "stderr": ""
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "task": "P05",
+ "example": true,
+ "tests": [
+  {
+   "name": "random changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\n",
+   "notes": ""
+  },
+  {
+   "name": "no changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: no codon differences found between reference and sample\n",
+   "notes": ""
+  },
+  {
+   "name": "two changes in one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\n",
+   "notes": ""
+  },
+  {
+   "name": "new stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: sample: internal stop codon(s) at codon number(s) 3\n",
+   "notes": ""
+  },
+  {
+   "name": "stop lost",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: sample: last codon TAC is not a stop codon\n",
+   "notes": ""
+  },
+  {
+   "name": "one stop for another",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference: lowercase letters were read as uppercase\nNOTE: reference record id: 'r'; sample record id: 's'\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 0\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' is not valid FASTA: This FASTA file contains comments at the beginning of the file, which are not\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' is not valid FASTA: This FASTA file contains comments at the beginning of the file, which are not\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 2\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 2\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 2\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 2\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: sample file '/sample.fasta' should contain exactly one FASTA record, found 2\n",
+   "notes": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: reference file '/reference.fasta' length 16 is not a multiple of 3 (not a complete set of codons)\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "STOP: damaged input: cannot open sample file '/sample.fasta': No such file or directory\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] reference sample\napp.py: error: the following arguments are required: sample\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 24,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: reference: first codon is CTG, not the start codon ATG\nNOTE: sample: first codon is CTG, not the start codon ATG\n"
+  },
+  {
+   "question": 25,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: reference: internal stop codon(s) at codon number(s) 2\nNOTE: sample: internal stop codon(s) at codon number(s) 2\n"
+  },
+  {
+   "question": 26,
+   "exit": 3,
+   "stdout": "",
+   "stderr": "STOP: damaged input: reference has length 18 but sample has length 15; they must be the same length for a codon-by-codon comparison\n"
+  },
+  {
+   "question": 27,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tCGT\tTAA\tR2*\tnonsense\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": "NOTE: reference record id: 'r'; sample record id: 's'\nNOTE: sample: internal stop codon(s) at codon number(s) 2\n"
+  }
+ ]
+}

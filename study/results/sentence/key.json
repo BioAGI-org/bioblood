@@ -1,0 +1,432 @@
+{
+"1": [
+"P01",
+"asked",
+"empty read"
+],
+"2": [
+"P05",
+"plain",
+"length not in threes"
+],
+"3": [
+"P06",
+"plain",
+"same name twice"
+],
+"4": [
+"P05",
+"plain",
+"question 27"
+],
+"5": [
+"P06",
+"asked",
+"question 28"
+],
+"6": [
+"P02",
+"asked",
+"question 16"
+],
+"7": [
+"P07",
+"plain",
+"empty reads file"
+],
+"8": [
+"P01",
+"asked",
+"empty reads file"
+],
+"9": [
+"P04",
+"plain",
+"question 21"
+],
+"10": [
+"P01",
+"plain",
+"empty reads file"
+],
+"11": [
+"P04",
+"asked",
+"question 23"
+],
+"12": [
+"P02",
+"plain",
+"question 12"
+],
+"13": [
+"P03",
+"asked",
+"question 19"
+],
+"14": [
+"P05",
+"plain",
+"same name twice"
+],
+"15": [
+"P10",
+"plain",
+"empty file"
+],
+"16": [
+"P10",
+"plain",
+"question 12"
+],
+"17": [
+"P10",
+"asked",
+"question 12"
+],
+"18": [
+"P05",
+"plain",
+"space inside sequence"
+],
+"19": [
+"P09",
+"asked",
+"same name twice"
+],
+"20": [
+"P04",
+"plain",
+"digit in sequence"
+],
+"21": [
+"P03",
+"plain",
+"question 20"
+],
+"22": [
+"P03",
+"plain",
+"question 19"
+],
+"23": [
+"P09",
+"plain",
+"last record with no sequence"
+],
+"24": [
+"P02",
+"asked",
+"same name twice"
+],
+"25": [
+"P06",
+"plain",
+"question 28"
+],
+"26": [
+"P06",
+"asked",
+"same name twice"
+],
+"27": [
+"P09",
+"plain",
+"digit in sequence"
+],
+"28": [
+"P05",
+"asked",
+"question 26"
+],
+"29": [
+"P08",
+"plain",
+"empty file"
+],
+"30": [
+"P04",
+"asked",
+"same name twice"
+],
+"31": [
+"P09",
+"plain",
+"same name twice"
+],
+"32": [
+"P02",
+"plain",
+"question 16"
+],
+"33": [
+"P02",
+"asked",
+"question 17"
+],
+"34": [
+"P04",
+"asked",
+"question 21"
+],
+"35": [
+"P02",
+"asked",
+"question 12"
+],
+"36": [
+"P08",
+"plain",
+"same name twice"
+],
+"37": [
+"P08",
+"plain",
+"space inside sequence"
+],
+"38": [
+"P05",
+"plain",
+"last record with no sequence"
+],
+"39": [
+"P05",
+"plain",
+"digit in sequence"
+],
+"40": [
+"P06",
+"asked",
+"space inside sequence"
+],
+"41": [
+"P10",
+"plain",
+"space inside sequence"
+],
+"42": [
+"P07",
+"asked",
+"empty reads file"
+],
+"43": [
+"P04",
+"plain",
+"space inside sequence"
+],
+"44": [
+"P08",
+"plain",
+"length not in threes"
+],
+"45": [
+"P08",
+"asked",
+"question 12"
+],
+"46": [
+"P04",
+"plain",
+"question 23"
+],
+"47": [
+"P02",
+"plain",
+"question 17"
+],
+"48": [
+"P03",
+"asked",
+"question 20"
+],
+"49": [
+"P08",
+"asked",
+"space inside sequence"
+],
+"50": [
+"P07",
+"asked",
+"question 30"
+],
+"51": [
+"P05",
+"asked",
+"question 25"
+],
+"52": [
+"P02",
+"plain",
+"same name twice"
+],
+"53": [
+"P05",
+"asked",
+"question 24"
+],
+"54": [
+"P10",
+"plain",
+"record with no sequence"
+],
+"55": [
+"P09",
+"plain",
+"record with no sequence"
+],
+"56": [
+"P08",
+"asked",
+"same name twice"
+],
+"57": [
+"P05",
+"plain",
+"question 25"
+],
+"58": [
+"P04",
+"plain",
+"record with no sequence"
+],
+"59": [
+"P10",
+"plain",
+"same name twice"
+],
+"60": [
+"P04",
+"plain",
+"last record with no sequence"
+],
+"61": [
+"P02",
+"plain",
+"space inside sequence"
+],
+"62": [
+"P08",
+"plain",
+"question 12"
+],
+"63": [
+"P08",
+"plain",
+"record with no sequence"
+],
+"64": [
+"P07",
+"plain",
+"question 30"
+],
+"65": [
+"P04",
+"plain",
+"empty file"
+],
+"66": [
+"P09",
+"plain",
+"space inside sequence"
+],
+"67": [
+"P05",
+"plain",
+"question 24"
+],
+"68": [
+"P08",
+"plain",
+"last record with no sequence"
+],
+"69": [
+"P02",
+"plain",
+"record with no sequence"
+],
+"70": [
+"P10",
+"plain",
+"last record with no sequence"
+],
+"71": [
+"P04",
+"plain",
+"same name twice"
+],
+"72": [
+"P07",
+"plain",
+"empty read"
+],
+"73": [
+"P02",
+"plain",
+"digit in sequence"
+],
+"74": [
+"P01",
+"plain",
+"empty read"
+],
+"75": [
+"P01",
+"plain",
+"random reads with N"
+],
+"76": [
+"P07",
+"asked",
+"empty read"
+],
+"77": [
+"P06",
+"plain",
+"space inside sequence"
+],
+"78": [
+"P10",
+"plain",
+"digit in sequence"
+],
+"79": [
+"P08",
+"plain",
+"digit in sequence"
+],
+"80": [
+"P02",
+"plain",
+"last record with no sequence"
+],
+"81": [
+"P05",
+"asked",
+"question 27"
+],
+"82": [
+"P10",
+"asked",
+"space inside sequence"
+],
+"83": [
+"P10",
+"asked",
+"same name twice"
+],
+"84": [
+"P05",
+"plain",
+"question 26"
+],
+"85": [
+"P02",
+"plain",
+"empty file"
+],
+"86": [
+"P09",
+"plain",
+"empty file"
+]
+}

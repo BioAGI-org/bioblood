@@ -1,0 +1,168 @@
+{
+ "task": "P07",
+ "example": true,
+ "tests": [
+  {
+   "name": "clear reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "exact only",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two mismatches",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "reads close to two barcodes",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one tied read",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a read that is just the barcode",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t0\t0\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "want": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: End of file without quality information.\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: Unexpected end of file\n",
+   "notes": ""
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: Lengths of sequence and quality values differs for b (4 and 2).\n",
+   "notes": ""
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: Lengths of sequence and quality values differs for b (4 and 21).\n",
+   "notes": ""
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: Lengths of sequence and quality values differs for b (4 and 6).\n",
+   "notes": ""
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: End of file without quality information.\n",
+   "notes": ""
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t1\t2\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t1\t0\n",
+   "want": ""
+  },
+  {
+   "name": "no barcodes",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /barcodes.tsv: no barcodes found\n",
+   "notes": ""
+  },
+  {
+   "name": "a sample with no barcode",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /barcodes.tsv:1: expected 'sample<TAB>barcode', got 'a'\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: argument max_mismatches: invalid int value: 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: the following arguments are required: max_mismatches\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: [Errno 2] No such file or directory: '/barcodes.tsv'\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 30,
+   "exit": 0,
+   "stdout": "sample\treads\tbases\na\t1\t2\nb\t0\t0\nambiguous\t0\t0\nunassigned\t1\t6\n",
+   "stderr": ""
+  }
+ ]
+}

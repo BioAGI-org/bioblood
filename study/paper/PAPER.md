@@ -1,6 +1,6 @@
 # What exposes silent errors in AI-written sequence utilities: a worked example, a second look, and the limits of both
 
-*Draft 4, 29 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a
+*Draft 5, 29 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a
 bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
@@ -20,6 +20,7 @@ points, 95% interval −3 to 9). Comparing the output with one worked example, w
 input. The agents' checks caught 92% overall with the list of properties and 99% without, and those without caught 52 of the 53. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
 the agents noticed that one task sheet was scientifically wrong. A reviewer did. A bioinformatician then disagreed with 10 of 34 rules in the task sheets. In a pilot,
 ten agents wrote programs from a short request and one example. One program gave a silent wrong answer on good input, and nine did on damaged files.
+In a further planned comparison with twenty new agents, adding the sentence "Stop if the file is damaged, and tell me about anything odd" cut the share of damaged-file tests that passed in silence from 43% to 2% (difference −41 points, −59 to −22; p = 0.004). No good input was refused, but two thirds of right answers came with a message.
 
 **Conclusions.** For small, fully specified utilities, one trusted worked example exposed most of the obvious planted errors, and an agent's checks were needed for the subtle ones, in either language. We found no evidence that a
 list of properties helped. No check written from a specification can find an error in the specification.
@@ -127,7 +128,12 @@ resampling the ten programs. By design this leaves out mistakes that our hidden 
 Ten Claude Haiku 5.5 agents each wrote one Python program from a short request and one worked example, with biop-ai available. The tests were corrected for the faults in Section 3.5. We kept only those whose answer followed from the request or the example, or on
 which the expert had agreed with us: 88 of good input and 108 of input to refuse. A wrong answer was silent if no message named the problem. We had planned a larger experiment with second agents, to run only if at least 8 of the 10 programs gave a silent wrong answer on good input.
 
-### 2.6 Planning and records
+### 2.6 Experiment E: one more sentence
+
+Twenty new Claude Haiku 5.5 agents wrote the ten programs again, ten from the same requests and ten from requests with one added sentence: "Stop if the file is damaged, and tell me about anything odd." Each ran in a new session without the author's notes, in a sandbox that did not hold the tests. The main measure was the share of damaged-file tests (82, each resting on an answer
+from the expert) that ended with no message naming the problem, compared by task with an exact sign-flip test. An AI reader judged the unclear results in random order without being told the arm.
+
+### 2.7 Planning and records
 
 The question, main measures and decision rules of each experiment were committed to version control before it ran; the analysis code for experiment B was committed with its results. The dates come from our own
 computer, and the history was made public only when the work was finished, so no outside party can vouch for them. Experiment A was started, stopped before we looked at any result, and restarted, because a slow script risked false
@@ -249,6 +255,21 @@ The enzyme program did cut on both strands, which our detailed task sheet had wr
 
 This is one run for each task, by one model, on utilities that biop-ai mostly covers. The example settled much that the request left open. We corrected one fault in our scorer after the run; it changed one result and not the decision.
 
+### 3.9 One sentence in the request removed most of the silence
+
+| | Request alone | With the sentence |
+|---|---|---|
+| Damaged-file tests silent | 37 of 82 | 2 of 82 |
+| Damaged files refused | 35 of 82 | 69 of 82 |
+| Odd but real inputs where the user was told | 6 of 15 | 14 of 15 |
+| Good input wrongly refused | 0 of 88 | 0 of 88 |
+| Good input, right answer with a message as well | 7 of 88 | 58 of 88 |
+
+Averaged over tasks, the silent share fell from 43.0% to 2.4% (difference −40.6 points, 95% interval −59.1 to −22.2; p = 0.004). Nine tasks improved and one had nothing to improve. The result stayed clear when any message counted as telling the user (p = 0.016) and when only stopping counted (p = 0.031), but not when we
+used the first rule for the request alone and the second, stricter one for the sentence (p = 0.125).
+
+The price was noise. Two thirds of right answers now came with a message, some useful and some not, and one message was false: a program said that it counted certain reads as ambiguous when it rightly did not. The sentence names the thing we measured, so a gain was expected; we did not know its size, or whether good files would be refused.
+
 ## 4. Discussion
 
 We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. One worked example
@@ -262,7 +283,7 @@ Six practical points follow, for small utilities like these.
 - **Start with one worked example whose answer you trust.** It takes one command, and it catches obvious mistakes. Do not take a pass as proof, because it missed 47 of our 53 subtle mistakes.
 - **Then ask an agent for checks of rare cases and bad input.** Our worked examples missed most of these mistakes.
 - **Have someone who knows the science read the specification.** Tests and checks written from a specification cannot find an error in it.
-- **Ask for damaged files to be refused.** Programs written from a vague request mostly read them without complaint.
+- **Say in the request that damaged files should stop the program, and that anything odd should be reported.** One sentence did this for our ten tasks. Expect more messages, and check that they are true.
 - **When the data is odd but real, make the program say what it did.** A choice that is not stated is also a kind of silent error.
 - **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
@@ -283,7 +304,7 @@ Six practical points follow, for small utilities like these.
 ## 5. Conclusion
 
 For ten small sequence utilities we found no clear difference between two languages in how many mistakes passed silently, and no evidence that a list of properties helped agents to check them. One worked example exposed
-three quarters of the silent mistakes but few of the subtle ones. Agents' checks against a full specification exposed more than nine tenths, and the best of them nearly all. None of these exposed an error in the specification itself. That took someone reading it who asked whether the science was right.
+three quarters of the silent mistakes but few of the subtle ones. Agents' checks against a full specification exposed more than nine tenths, and the best of them nearly all. None of these exposed an error in the specification itself. That took someone reading it who asked whether the science was right. For programs written from a short request, silence about damaged files was the commoner failure, and one sentence in the request removed most of it.
 
 ## Availability
 
@@ -293,7 +314,7 @@ three quarters of the silent mistakes but few of the subtle ones. Agents' checks
 ## Use of AI
 
 Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial, wrote the checks in
-experiment B and wrote the programs of the pilot. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
+experiment B and wrote the programs of the pilot and of experiment E. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
 direction at each stage, approved each experiment, and gave the expert answers in Section 3.5.
 
 ## References

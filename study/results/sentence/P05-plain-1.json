@@ -1,0 +1,186 @@
+{
+ "task": "P05",
+ "example": true,
+ "tests": [
+  {
+   "name": "random changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two changes in one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "new stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "stop lost",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop-lost\n",
+   "want": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop_lost\n"
+  },
+  {
+   "name": "one stop for another",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: no FASTA record found in /sample.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: /sample.fasta has 2 records; using the first (none)\nerror: empty sequence in /sample.fasta\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "warning: /sample.fasta has 2 records; using the first (r)\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "warning: /sample.fasta has 2 records; using the first (r)\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "warning: /sample.fasta has 2 records; using the first (r)\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "warning: /sample.fasta has 2 records; using the first (r)\n",
+   "notes": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "want": "",
+   "stderr": "warning: sequence length 16 is not a multiple of 3; the last 1 base(s) are ignored\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: [Errno 2] No such file or directory: '/sample.fasta'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] reference sample\napp.py: error: the following arguments are required: sample\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 24,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  },
+  {
+   "question": 25,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  },
+  {
+   "question": 26,
+   "exit": 2,
+   "stdout": "",
+   "stderr": "error: sequences differ in length (reference 18 bp, sample 15 bp); this tool only handles substitutions of the same length\n"
+  },
+  {
+   "question": 27,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tCGT\tTAA\tR2*\tnonsense\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  }
+ ]
+}

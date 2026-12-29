@@ -1,0 +1,186 @@
+{
+ "task": "P07",
+ "example": true,
+ "tests": [
+  {
+   "name": "clear reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\n",
+   "notes": ""
+  },
+  {
+   "name": "exact only",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: more than half of the reads (115 of 200) are unassigned\n",
+   "notes": ""
+  },
+  {
+   "name": "two mismatches",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 2 mismatch(es) of both are counted as ambiguous\nwarning: barcodes 'second' and 'unused' differ at 3 position(s) over their first 6 bases; reads within 2 mismatch(es) of both are counted as ambiguous\n",
+   "notes": ""
+  },
+  {
+   "name": "reads close to two barcodes",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\n",
+   "notes": ""
+  },
+  {
+   "name": "one tied read",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'a' and 'b' differ at 2 position(s) over their first 4 bases; reads within 1 mismatch(es) of both are counted as ambiguous\n",
+   "notes": ""
+  },
+  {
+   "name": "a read that is just the barcode",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nwarning: reads file line 58: lowercase bases found (treated as uppercase)\nwarning: reads file line 66: lowercase bases found (treated as uppercase)\nwarning: reads file line 86: lowercase bases found (treated as uppercase)\nwarning: reads file line 90: lowercase bases found (treated as uppercase)\nwarning: reads file line 98: lowercase bases found (treated as uppercase)\nwarning: lowercase bases: 63 occurrences in total\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nwarning: reads file has Windows (CRLF) line endings\n",
+   "notes": ""
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t0\t0\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "want": "",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nwarning: the reads file contains no reads\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file is truncated: the record starting at line 5 has 2 of 4 lines\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file is truncated: the record starting at line 5 has 3 of 4 lines\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file line 8: quality length 2 differs from sequence length 4 (record starting at line 5)\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file line 4: quality length 2 differs from sequence length 4 (record starting at line 1)\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file line 8: quality length 6 differs from sequence length 4 (record starting at line 5)\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nerror: reads file line 7: expected a line starting with '+'\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t1\t2\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t1\t0\n",
+   "want": "",
+   "stderr": "warning: barcodes 'first' and 'second' differ at 2 position(s) over their first 6 bases; reads within 1 mismatch(es) of both are counted as ambiguous\nwarning: read 'b' has 0 bases, shorter than the longest barcode (6)\n",
+   "notes": ""
+  },
+  {
+   "name": "no barcodes",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: barcodes file contains no barcodes\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "a sample with no barcode",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: barcodes file line 1: expected 2 tab-separated fields (sample, barcode), found 1\nerror: stopped; no counts were written\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: argument max_mismatches: invalid int value: 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: app.py [-h] barcodes reads max_mismatches\napp.py: error: the following arguments are required: max_mismatches\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot open barcodes file '/barcodes.tsv': No such file or directory\nerror: stopped; no counts were written\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 30,
+   "exit": 0,
+   "stdout": "sample\treads\tbases\na\t1\t2\nb\t0\t0\nambiguous\t0\t0\nunassigned\t1\t6\n",
+   "stderr": "warning: read 'r' has N in its barcode region\nwarning: read 's' has N in its barcode region\n"
+  }
+ ]
+}

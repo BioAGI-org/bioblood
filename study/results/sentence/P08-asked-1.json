@@ -1,0 +1,172 @@
+{
+ "task": "P08",
+ "example": true,
+ "tests": [
+  {
+   "name": "table 1",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: internal stop: record 'g1': stop codon TGA at codon 81 of 94\nnote: internal stop: record 'g3': stop codon TAG at codon 15 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 17 of 182\nnote: internal stop: record 'g3': stop codon TAG at codon 36 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 63 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 66 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 93 of 182\nnote: internal stop: ... and 37 more\ninfo: 12 record(s), 1216 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "table 2",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "\nnote: internal stop: record 'g1': stop codon TAG at codon 51 of 94\nnote: internal stop: record 'g1': stop codon TAG at codon 53 of 94\nnote: internal stop: record 'g3': stop codon TAG at codon 15 of 182\nnote: internal stop: record 'g3': stop codon AGG at codon 34 of 182\nnote: internal stop: record 'g3': stop codon TAG at codon 36 of 182\nnote: internal stop: record 'g3': stop codon AGG at codon 41 of 182\nnote: internal stop: record 'g3': stop codon AGG at codon 46 of 182\nnote: internal stop: ... and 56 more\ninfo: 12 record(s), 1216 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 2\n",
+   "notes": ""
+  },
+  {
+   "name": "table 11",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "ote: internal stop: record 'g1': stop codon TGA at codon 81 of 94\nnote: internal stop: record 'g3': stop codon TAG at codon 15 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 17 of 182\nnote: internal stop: record 'g3': stop codon TAG at codon 36 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 63 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 66 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 93 of 182\nnote: internal stop: ... and 37 more\ninfo: 12 record(s), 1216 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 11\n",
+   "notes": ""
+  },
+  {
+   "name": "one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: no terminal stop: record 'a' does not end with a stop codon\ninfo: 1 record(s), 1 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "codons with N",
+   "why": "32",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: ambiguous codon: record 'a': 3 ambiguous codon(s) skipped\nnote: no terminal stop: record 'a' does not end with a stop codon\ninfo: 1 record(s), 2 codon(s) counted, 3 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: internal stop: record 'g1': stop codon TGA at codon 81 of 94\nnote: internal stop: record 'g3': stop codon TAG at codon 15 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 17 of 182\nnote: internal stop: record 'g3': stop codon TAG at codon 36 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 63 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 66 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 93 of 182\nnote: internal stop: ... and 37 more\ninfo: 12 record(s), 1216 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "note: internal stop: record 'g1': stop codon TGA at codon 81 of 94\nnote: internal stop: record 'g3': stop codon TAG at codon 15 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 17 of 182\nnote: internal stop: record 'g3': stop codon TAG at codon 36 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 63 of 182\nnote: internal stop: record 'g3': stop codon TAA at codon 66 of 182\nnote: internal stop: record 'g3': stop codon TGA at codon 93 of 182\nnote: internal stop: ... and 37 more\ninfo: 12 record(s), 1216 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: no FASTA records found (empty file, or no '>' header line)\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "g of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n)\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "g of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n)\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: record 'none' has a header but no sequence (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: record 'none' has a header but no sequence (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t2\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "want": "",
+   "stderr": "note: no terminal stop: record 'x' does not end with a stop codon\nnote: no terminal stop: record 'x' does not end with a stop codon\nnote: duplicate id: record 'x' appears more than once\ninfo: 2 record(s), 4 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: record 'odd' contains characters that are not DNA bases: 1\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\t0.0000\nACC\tT\t0\t0.0000\nACG\tT\t2\t1.0000\nACT\tT\t0\t0.0000\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "want": "",
+   "stderr": "note: no terminal stop: record 'x' does not end with a stop codon\nnote: no terminal stop: record 'odd' does not end with a stop codon\ninfo: 2 record(s), 4 codon(s) counted, 0 ambiguous codon(s) skipped, genetic code 1\n",
+   "notes": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: record 'odd' has length 4, not a multiple of 3 (truncated?)\n",
+   "notes": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: TABLE must be 1, 2 or 11, not 'x'\n",
+   "notes": ""
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run FILE.fasta TABLE   (TABLE is 1, 2 or 11)\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: stopping, the file looks damaged: cannot read '/genes.fasta' as FASTA ([Errno 2] No such file or directory: '/genes.fasta')\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t0\tNA\nAAC\tN\t0\tNA\nAAG\tK\t0\tNA\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\t0.0000\nGCC\tA\t0\t0.0000\nGCG\tA\t0\t0.0000\nGCT\tA\t1\t1.0000\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t1\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "note: ambiguous codon: record 'x': 1 ambiguous codon(s) skipped\ninfo: 1 record(s), 3 codon(s) counted, 1 ambiguous codon(s) skipped, genetic code 1\n"
+  }
+ ]
+}

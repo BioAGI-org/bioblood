@@ -1,0 +1,156 @@
+{
+ "task": "P06",
+ "example": true,
+ "tests": [
+  {
+   "name": "random proteins",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "npaired and is not counted in the extinction coefficient\nwarning: p34: odd number of cysteines (21); one is unpaired and is not counted in the extinction coefficient\nwarning: p35: odd number of cysteines (17); one is unpaired and is not counted in the extinction coefficient\nwarning: p36: odd number of cysteines (1); one is unpaired and is not counted in the extinction coefficient\nwarning: p37: odd number of cysteines (15); one is unpaired and is not counted in the extinction coefficient\nwarning: p39: odd number of cysteines (7); one is unpaired and is not counted in the extinction coefficient\n",
+   "notes": ""
+  },
+  {
+   "name": "one letter each",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: C: odd number of cysteines (1); one is unpaired and is not counted in the extinction coefficient\n",
+   "notes": ""
+  },
+  {
+   "name": "odd and even numbers of C",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: odd number of cysteines (1); one is unpaired and is not counted in the extinction coefficient\nwarning: c: odd number of cysteines (3); one is unpaired and is not counted in the extinction coefficient\n",
+   "notes": ""
+  },
+  {
+   "name": "stop at the end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: trailing stop codon '*' removed\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "npaired and is not counted in the extinction coefficient\nwarning: p34: odd number of cysteines (21); one is unpaired and is not counted in the extinction coefficient\nwarning: p35: odd number of cysteines (17); one is unpaired and is not counted in the extinction coefficient\nwarning: p36: odd number of cysteines (1); one is unpaired and is not counted in the extinction coefficient\nwarning: p37: odd number of cysteines (15); one is unpaired and is not counted in the extinction coefficient\nwarning: p39: odd number of cysteines (7); one is unpaired and is not counted in the extinction coefficient\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "npaired and is not counted in the extinction coefficient\nwarning: p34: odd number of cysteines (21); one is unpaired and is not counted in the extinction coefficient\nwarning: p35: odd number of cysteines (17); one is unpaired and is not counted in the extinction coefficient\nwarning: p36: odd number of cysteines (1); one is unpaired and is not counted in the extinction coefficient\nwarning: p37: odd number of cysteines (15); one is unpaired and is not counted in the extinction coefficient\nwarning: p39: odd number of cysteines (7); one is unpaired and is not counted in the extinction coefficient\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: file is empty. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: file is empty. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: line 1 is not a FASTA header (must start with '>'): 'ACGT'. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: record 'none' has no sequence. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: record 'none' has no sequence. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "want": "",
+   "stderr": "warning: identifier 'x' appears 2 times\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: record 'odd' has non-standard or invalid residue letter(s) 1; weight and other values cannot be computed reliably. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nodd\t6\t480.56\t1.3000\t0.0000\t125\n",
+   "want": "",
+   "stderr": "warning: line 4 has embedded spaces or tabs; removed\n",
+   "notes": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: FASTA parsing failed: Non-ASCII characters are not allowed in the sequence.. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /proteins.fasta looks damaged: cannot read '/proteins.fasta': No such file or directory. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run FILE.fasta\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 28,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: /proteins.fasta looks damaged: record 'x' has non-standard or invalid residue letter(s) X; weight and other values cannot be computed reliably. No results written.\n"
+  }
+ ]
+}

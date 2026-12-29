@@ -1,5 +1,7 @@
 # Experiment E: does one sentence help?
 
+**Status: done on 29 December 2026. See [the results](../results/sentence/RESULTS.md).**
+
 *Plan, 29 December 2026. Dan agreed to it before it was written up. Pushed before any agent ran.*
 
 ## Why

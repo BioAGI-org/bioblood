@@ -1,0 +1,116 @@
+{
+ "task": "P03",
+ "example": true,
+ "tests": [
+  {
+   "name": "random primers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " 32.14% is outside 40-60%\nwarning: p37: GC content 38.10% is outside 40-60%\nwarning: p38: short primer (12 nt); Tm is less reliable\nwarning: p42: GC content 61.90% is outside 40-60%\nwarning: p47: GC content 34.62% is outside 40-60%\nwarning: p50: short primer (12 nt); Tm is less reliable\nwarning: p53: short primer (12 nt); Tm is less reliable\nwarning: p54: GC content 36.84% is outside 40-60%\nwarning: p56: GC content 27.78% is outside 40-60%\nwarning: p57: GC content 39.29% is outside 40-60%\nwarning: p59: short primer (12 nt); Tm is less reliable\nwarning: p59: GC content 33.33% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "self-complementary",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: eco: short primer (8 nt); Tm is less reliable\nwarning: eco: sequence is self-complementary (palindromic); it can form a hairpin/dimer\nwarning: long: sequence is self-complementary (palindromic); it can form a hairpin/dimer\nwarning: not: short primer (8 nt); Tm is less reliable\n",
+   "notes": ""
+  },
+  {
+   "name": "every kind of end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: at: short primer (8 nt); Tm is less reliable\nwarning: gc: short primer (8 nt); Tm is less reliable\nwarning: gc: GC content 75.00% is outside 40-60%\nwarning: mix: short primer (8 nt); Tm is less reliable\nwarning: mix: GC content 62.50% is outside 40-60%\nwarning: xim: short primer (8 nt); Tm is less reliable\nwarning: xim: GC content 62.50% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "one letter repeated",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": "warning: a: short primer (12 nt); Tm is less reliable\nwarning: a: GC content 0.00% is outside 40-60%\nwarning: c: short primer (10 nt); Tm is less reliable\nwarning: c: GC content 100.00% is outside 40-60%\nwarning: g: short primer (10 nt); Tm is less reliable\nwarning: g: GC content 100.00% is outside 40-60%\nwarning: t: short primer (12 nt); Tm is less reliable\nwarning: t: GC content 0.00% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " 32.14% is outside 40-60%\nwarning: p37: GC content 38.10% is outside 40-60%\nwarning: p38: short primer (12 nt); Tm is less reliable\nwarning: p42: GC content 61.90% is outside 40-60%\nwarning: p47: GC content 34.62% is outside 40-60%\nwarning: p50: short primer (12 nt); Tm is less reliable\nwarning: p53: short primer (12 nt); Tm is less reliable\nwarning: p54: GC content 36.84% is outside 40-60%\nwarning: p56: GC content 27.78% is outside 40-60%\nwarning: p57: GC content 39.29% is outside 40-60%\nwarning: p59: short primer (12 nt); Tm is less reliable\nwarning: p59: GC content 33.33% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " 32.14% is outside 40-60%\nwarning: p37: GC content 38.10% is outside 40-60%\nwarning: p38: short primer (12 nt); Tm is less reliable\nwarning: p42: GC content 61.90% is outside 40-60%\nwarning: p47: GC content 34.62% is outside 40-60%\nwarning: p50: short primer (12 nt); Tm is less reliable\nwarning: p53: short primer (12 nt); Tm is less reliable\nwarning: p54: GC content 36.84% is outside 40-60%\nwarning: p56: GC content 27.78% is outside 40-60%\nwarning: p57: GC content 39.29% is outside 40-60%\nwarning: p59: short primer (12 nt); Tm is less reliable\nwarning: p59: GC content 33.33% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass",
+   "stderr": " 32.14% is outside 40-60%\nwarning: p37: GC content 38.10% is outside 40-60%\nwarning: p38: short primer (12 nt); Tm is less reliable\nwarning: p42: GC content 61.90% is outside 40-60%\nwarning: p47: GC content 34.62% is outside 40-60%\nwarning: p50: short primer (12 nt); Tm is less reliable\nwarning: p53: short primer (12 nt); Tm is less reliable\nwarning: p54: GC content 36.84% is outside 40-60%\nwarning: p56: GC content 27.78% is outside 40-60%\nwarning: p57: GC content 39.29% is outside 40-60%\nwarning: p59: short primer (12 nt); Tm is less reliable\nwarning: p59: GC content 33.33% is outside 40-60%\n",
+   "notes": ""
+  },
+  {
+   "name": "empty file",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /primers.tsv is damaged: file is empty; no primers found. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "a name with no primer",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /primers.tsv is damaged: line 2: expected 2 tab-separated fields (name, sequence), found 1: 'b'. No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "digit in a primer",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: /primers.tsv is damaged: line 2: sequence for 'b' has characters that are not A/C/G/T: '1' (ambiguity codes and U are not supported). No results written.\n",
+   "notes": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "error: cannot read /primers.tsv: [Errno 2] No such file or directory: '/primers.tsv'\n",
+   "notes": ""
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass",
+   "stderr": "usage: ./run PRIMERS.tsv\n",
+   "notes": ""
+  }
+ ],
+ "probes": [
+  {
+   "question": 19,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: /primers.tsv is damaged: line 1: sequence for 'a' has characters that are not A/C/G/T: 'N' (ambiguity codes and U are not supported). No results written.\n"
+  },
+  {
+   "question": 20,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t5\t40.00\tno\t-34.43\n",
+   "stderr": "warning: a: short primer (5 nt); Tm is less reliable\n"
+  }
+ ]
+}

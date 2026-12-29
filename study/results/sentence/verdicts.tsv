@@ -1,0 +1,86 @@
+1	told	
+2	told	
+3	silent	
+4	nothing	
+5	told	
+6	nothing	
+7	silent	
+8	told	
+9	nothing	
+10	silent	
+11	told	the output lists the score of 0
+12	nothing	
+13	told	
+14	told	says there are 2 records and which is used
+15	silent	
+16	nothing	
+17	told	
+18	silent	says there are 2 records, not that one is damaged
+19	told	
+20	silent	
+21	told	
+22	told	
+23	silent	
+24	told	
+25	told	
+26	told	
+27	silent	
+28	told	
+29	told	says 0 records
+30	told	
+31	silent	
+32	nothing	
+33	told	
+34	told	
+35	told	
+36	silent	counts only
+37	silent	counts only
+38	silent	says there are 2 records, not that one is empty
+39	silent	says there are 2 records, not that one is damaged
+40	told	
+41	silent	
+42	told	
+43	silent	
+44	told	
+45	told	
+46	told	the output lists the score of 0
+47	nothing	
+48	told	
+49	silent	mentions a missing stop codon, not the space
+50	told	
+51	told	
+52	silent	
+53	told	
+54	silent	
+55	silent	
+56	told	
+57	nothing	
+58	silent	
+59	silent	
+60	silent	
+61	silent	
+62	told	
+63	silent	counts only
+64	nothing	
+65	silent	
+66	silent	
+67	nothing	
+68	silent	counts only
+69	silent	
+70	silent	
+71	silent	
+72	silent	
+73	silent	
+74	silent	
+75	silent	counts N in percent GC, against question 13
+76	told	names the read and that it has 0 bases
+77	silent	
+78	silent	
+79	told	
+80	silent	
+81	told	names the new stop, though not that the later change does not matter
+82	silent	about another record
+83	told	
+84	told	
+85	silent	
+86	silent	
