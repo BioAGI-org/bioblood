@@ -78,3 +78,7 @@ A fourth agent, who had not seen the first round, reviewed the revision at commi
 ## Fourth round
 
 A new agent reviewed the revision at commit `1454fb2` and asked for a minor revision. It recomputed the new numbers and reran all twenty programs on the 26 files, with the same result. We accepted all nine of its points. The main ones: partial results with an error code are now explained in both places; the 12 of 26 carries its warning wherever it appears; the mitochondrial gene is scored as right in one section and as a cost in the next, and we now say so; and three sentences in the discussion claimed more than we tested.
+
+## Fifth round
+
+A new agent reviewed experiment F and draft 8 at commit `b4b4682`. All the numbers reproduced. We accepted all eight points. The main ones: the clearer sentence stops fewer damaged files, which we had not tested or discussed (confirmed: 21 of 80 against 12, p = 0.031); our advice recommended the clearer sentence although our own rule did not allow that; and two "wrong" verdicts rest on a stricter standard than a similar case with the old sentence.

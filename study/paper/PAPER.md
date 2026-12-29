@@ -1,6 +1,6 @@
 # Silent errors in small bioinformatics programs written by AI agents: what to ask for, and what to check
 
-*Draft 8, 29 December 2026. Not peer reviewed. Revised after eight internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
+*Draft 8, 29 December 2026. Not peer reviewed. Revised after nine internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see "Use of AI".
 
@@ -10,9 +10,9 @@
 
 **Methods.** AI agents wrote programs for ten sequence-analysis tasks, each from a short request and one worked example. In a comparison of twenty agents, half the requests also said: "Stop if the file is damaged, and tell me about anything odd." Twenty more agents compared this sentence with a clearer one. Separately, we planted 1,226 small mistakes in matched programs in Python and in Blood, a strict compiled language, and measured which checks caught the silent ones. Main measures and decision rules were committed before each experiment. Results marked † were not planned.
 
-**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files, but on damaged files an average of 43% of tests passed in silence. The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004), and to 4% in a repeat. Without the kinds of damage that are open to argument, it was 30% against 0%.† But the sentence also made programs refuse valid files with unusual data. Adding that such data is not damage gave fewer refusals (2 of 30 files, against 10), though not clearly (p = 0.125), and three wrong results. Planted mistakes were silent about as often in type-checked Python (43%) as in Blood (40%). One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Agents' checks, written from a full specification, caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
+**Results.** Programs from the short request were right on 87 of 88 tests with ordinary files, but on damaged files an average of 43% of tests passed in silence. The sentence cut this to 2% (difference −41 points, 95% interval −59 to −22; p = 0.004), and to 4% in a repeat. Without the kinds of damage that are open to argument, it was 30% against 0%.† But the sentence also made programs refuse valid files with unusual data. Adding that such data is not damage gave fewer refusals (2 of 30 files, against 10), though not clearly (p = 0.125). It also stopped fewer damaged files, mostly with a message.† Planted mistakes were silent about as often in type-checked Python (43%) as in Blood (40%). One worked example caught 76% of the silent ones, but only 6 of the 53 subtle ones.† Agents' checks, written from a full specification, caught 92% and 99% in two sets of runs. None of these checks exposed an error in the science of one specification.
 
-**Conclusions.** In small programs written from short requests, silence about suspect files was the main fault. One sentence removed most of it, at the cost of refusing some valid data. Whether a clearer sentence avoids that cost is not settled. The results come from ten tasks, one small model and one run in each cell.
+**Conclusions.** In small programs written from short requests, silence about suspect files was the main fault. One sentence removed most of it, at the cost of refusing some valid data. A clearer sentence seemed to trade one cost for another. The results come from ten tasks, one small model and one run in each cell.
 
 ## 1. Introduction
 
@@ -64,7 +64,7 @@ Each task exists in two forms. The *task sheet* is a page of numbered requiremen
 
 A bioinformatician, who is an author and had not written the task sheets, said in free text what a program should do in 34 situations, such as a file cut short, two records with one name, or an N in a barcode. The expert was not shown our rules for the purpose, but had seen earlier reports that gave away two of the answers. We used the answers to decide which tests were fair, and to judge our own task sheets.
 
-### 2.3 Programs from short requests (experiments D and E)
+### 2.3 Programs from short requests (experiments D, E and F)
 
 In the pilot (D), ten agents each wrote one Python program from a request and its example, with biop-ai available. We had planned a larger study of second agents looking for the errors, to run only if at least 8 of the 10 programs gave a silent wrong answer on good input.
 
@@ -84,7 +84,7 @@ The main measure was the share of damaged-file tests that were silent. We compar
 
 **Valid but unusual files (not planned).** Two reviewers of an earlier draft ran some of the programs on valid files of unusual kinds, and found that the sentence had made them refuse some. We then listed 26 such files, two or three for each task, before running all twenty programs on them. They hold, for example, an ambiguous base, selenocysteine, a read over several lines, or a blank line between records. We counted how often a program stopped with an error and printed no results, and did not judge the results. Since we knew that there would be refusals, the list is not a sample of real files.
 
-**A clearer sentence (experiment F).** After those refusals, twenty new agents wrote the programs once more, ten with the sentence of experiment E and ten with this one: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." We made a new set of 30 valid but unusual files, three for each task, by an outside rule fixed beforehand: every letter is in the table of codes that NCBI accepts in FASTA files \[23\], and the only unusual layout is a FASTQ read over several lines. The main measure was the share of these files that gave no results. As a guard, the silent share of damaged files was to be at most 10%, and at most 10 points above the old sentence. The damaged files were those of experiment E, with the task on mutations repaired (Section 3.2), 80 in all. Two new agents judged the 113 unclear results separately, without being told the group.
+**A clearer sentence (experiment F).** After those refusals, twenty new agents wrote the programs once more, ten with the sentence of experiment E and ten with this one: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." We made a new set of 30 valid but unusual files, three for each task, within an outside rule fixed beforehand: every letter is in the table of codes that NCBI accepts in FASTA files \[23\], and the only unusual layout is a FASTQ read over several lines. The main measure was the share of these files that gave no results. As a guard, the silent share of damaged files was to be at most 10%, and at most 10 points above the old sentence. The damaged files were those of experiment E, with the task on mutations repaired (Section 3.2), 80 in all. Two new agents, of the same model as the author, judged the 113 unclear results separately, without being told the group. They agreed on all of them.
 
 ### 2.4 Planted mistakes (experiment A)
 
@@ -189,9 +189,9 @@ Some of these refusals can be defended. The expert would refuse a gene whose len
 
 **Messages.** Two thirds of right answers came with a message. Some would help, such as a warning about an odd number of cysteines, or a count of the copies found. Others would not, such as one that always prints the names of the two records. At least one was false: a program said that it counted certain reads as ambiguous when it rightly did not. We did not check every message. A user may learn to ignore them.
 
-**Work for the agents.** Those with the sentence used 0.45 million tokens in total, against 0.30 million.
+**Work for the agents.** Those with the sentence used 0.45 million tokens in total, against 0.30 million, not counting text read again from the cache.
 
-### 3.4 A clearer sentence may stop most of the refusals
+### 3.4 A clearer sentence gave fewer refusals, but not clearly, and stopped less
 
 **Table 5. The old sentence and the clearer one, experiment F.**
 
@@ -206,12 +206,23 @@ Some of these refusals can be defended. The expert would refuse a gene whose len
 | Silent | 3 | 4 |
 | Told, but not stopped | 9 | 17 |
 | Failed with a message | 68 | 59 |
+| *Odd but real data, 15 inputs* | | |
+| Told, with results | 11 | 12 |
+| Refused, with the reason | 2 | 1 |
+| Nothing said | 2 | 2 |
+| *Ordinary files, 88 tests* | | |
+| Wrong | 2 | 0 |
+| Right, with a message as well | 66 | 53 |
+
+*"Acceptable" includes leaving out a record with a message. With the old sentence, one program left out a whole gene in that way.*
 
 With the clearer sentence, refusals of valid files fell from 33.3% to 6.7%, averaged over tasks. Four tasks improved and none got worse. By our rule this is not clear (difference −26.7 points, 95% interval −56.0 to 2.6; p = 0.125), because it needed six. The programs that the old sentence gives also vary from run to run. In experiment E its program for describing proteins refused every protein file with an unusual residue; this time it refused none.
 
-The silence about damaged files did not come back: 3.7% with the old sentence and 5.4% with the clearer one (difference 1.7 points, −4.8 to 8.2). This met our guard. It also repeats the main result of experiment E for the old sentence.
+The silence about damaged files did not come back: 3.7% with the old sentence and 5.4% with the clearer one (difference 1.7 points, −4.8 to 8.2). This met our guard. It also repeats the low figure of experiment E for the old sentence.
 
-Fewer refusals did not mean many more good answers. Three results were wrong with the clearer sentence. For reads of RNA, one program gave a GC content of 67% where 50% is right, with a note that did not say so. For two primers with ambiguous bases, another reported the melting temperature as not available and said why, but gave the lowest possible GC content without a word. A softer reader might accept those two. The two refusals that remained were both FASTQ reads over several lines, which the programs took for damage.
+**But the clearer sentence stopped fewer damaged files.**† Its programs processed 21 of 80, against 12 with the old sentence, nearly all with a message (27.0% against 14.0% averaged over tasks, difference 13.0 points, 2.9 to 23.1; p = 0.031). Six tasks got worse and none better. These programs more often mentioned a fault, such as a record with no sequence, and went on. Our expert would have them stop.
+
+Fewer refusals did not mean many more good answers. Three results were wrong with the clearer sentence. For reads of RNA, one program gave a GC content of 67% where 50% is right, with a note that did not say so. For two primers with ambiguous bases, another reported the melting temperature as not available and said why, but gave the lowest possible GC content without a word. Those two are open to argument. With the old sentence, a program that treated an ambiguous base in a read in the same way was counted as acceptable, because our rule for that file was looser. By one standard the count would be 0 against 1, or 1 against 3. The two refusals that remained were both FASTQ reads over several lines, which the programs took for damage.
 
 ### 3.5 Planted mistakes: a stricter language made no clear difference
 
@@ -248,7 +259,7 @@ The other known faults are listed in `ERRATA.md`, and one of them in the supplem
 
 The likely cause of the silence is ordinary. A general-purpose reader accepts files that a careful scientist would question, and a program built on it says nothing unless someone asks for more. When asked, the same small model wrote the missing checks. This fits what others report, that code from language models lacks conditions more than it lacks method \[9\].
 
-But with that sentence the model often drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged much of one fault for another. The clearer sentence states our expert's rule in plain words. It seems to move the line, but we cannot be sure from ten tasks. It also shows the next difficulty: a program that carries on must then handle the unusual data correctly, and some did not. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
+But with the first sentence the model often drew the line in the wrong place. Our expert had a clear rule: *a broken file, stop; odd but real data, do your best and say so*. The sentence we tested has both halves, but does not say which data belong to which. Several programs treated any letter that they did not expect as damage. So the sentence exchanged much of one fault for another. The clearer sentence states our expert's rule in plain words. It seems to move the line, but for damaged files as well as for unusual ones: the programs carried on more often with both. A program that carries on must then handle the data correctly, and some did not. A refusal is at least visible. It is still a cost, and we would have missed it if reviewers had not run the programs on files that we had not thought of. All our ordinary files were too ordinary.
 
 The two halves of the study deal with different faults. A request can deal with bad *input*. We did not test whether it helps with a mistake in the *method*, where a trusted example catches what is obvious and further checks catch what is subtle. None of these helps when the specification itself is wrong. A compiler can tell that a program is consistent, and a test can tell that it agrees with the specification. Whether the specification is right must come from someone who knows the subject.
 
@@ -256,7 +267,7 @@ The two halves of the study deal with different faults. A request can deal with 
 
 **When asking**
 
-1. **Say what to do with damaged files, and with unusual ones.** We would now write: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." Both sentences that we tested removed most of the silence. This one gave fewer refusals, but that is not yet shown to be more than chance. If you know what is unusual in your data, name it.
+1. **Say what to do with damaged files.** Either sentence that we tested left little silence. If a bad file must never get through, use the stricter one: "Stop if the file is damaged, and tell me about anything odd." If your data is often unusual, this one may refuse less, but stops less: "Stop if the file is damaged. Unusual but valid data is not damage: carry on, and tell me about it." We have not shown which is better. Our guess, not tested, is that it is best to name what is unusual in your data, and what must stop the program.
 2. **Give one worked example whose answer you trust**, and compare the output with it. A pass is not proof: ours missed 47 of 53 subtle mistakes.
 
 **When checking**
@@ -280,12 +291,13 @@ Points 3, 5 and 6 follow from the faults that we found, and are advice, not resu
 - **One author with an interest.** An AI model wrote the tasks, tests, programs, analysis and BioBlood, and read the unclear results. The one human expert is an author, answered 34 questions and did not read the full materials. Another expert might differ.
 - **The worked examples were written by us**, and their answers came from the same reference as the hidden tests. In practice someone has to establish the right answer first, and a careless example would catch less.
 - **In the experiments on checks, agents were told that the program was right**, and had an unusually complete specification. Whether they would find an error in a program that may be wrong is a different question, and a more useful one.
+- **Experiment F had the same author for the sentence and the files**, who knew that programs from experiment E refused 15 of the 30 files with the old sentence, and 3 without it. It had no group without a sentence.
 - **Planted mistakes are not real ones.** We counted only those that our hidden tests could see; 4% had no effect on any test. The programs did not use Blood's distinctive features.
 - **The questions changed as we went.** Each experiment was planned before it ran, but the study as a whole was not.
 
 ## 5. Conclusion
 
-Small programs that an AI agent wrote from a short request were nearly always right on ordinary files, and often silent about suspect ones. One sentence in the request removed most of that silence. It also made programs refuse valid but unusual data. A clearer sentence may reduce those refusals, but this is not shown, and carrying on brought some wrong results. When we planted mistakes in correct programs, the language made no clear difference, one worked example exposed the obvious ones, and checks written from a full specification exposed most of the subtle ones. An error in the specification passed all of these. It was found by asking whether the science was right.
+Small programs that an AI agent wrote from a short request were nearly always right on ordinary files, and often silent about suspect ones. One sentence in the request removed most of that silence. It also made programs refuse valid but unusual data. A clearer sentence may reduce those refusals, but this is not shown, and it stopped fewer damaged files. When we planted mistakes in correct programs, the language made no clear difference, one worked example exposed the obvious ones, and checks written from a full specification exposed most of the subtle ones. An error in the specification passed all of these. It was found by asking whether the science was right.
 
 ## Availability
 

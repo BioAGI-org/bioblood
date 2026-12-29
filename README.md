@@ -79,7 +79,8 @@ answer from a program that seems to work.
   cut that to 2%. But it also made programs refuse 12 of 26 valid but
   unusual files, against 1 without. We chose those files after seeing refusals, so this is not a rate.
 - A clearer sentence, "Unusual but valid data is not damage: carry on, and tell me about it", cut
-  refusals from 10 to 2 of 30 new files. This is promising, but not yet shown to be more than chance.
+  refusals from 10 to 2 of 30 new files. This is not yet shown to be more than
+  chance, and the programs also stopped fewer damaged files.
 - We planted 1,226 small mistakes in matching Blood and Python programs. We found no clear difference
   between the languages: 40% were silent in Blood, and 43% in Python with a type checker.
 - One worked example caught 76% of the silent mistakes, but only 6 of the 53 subtle ones. Checks
