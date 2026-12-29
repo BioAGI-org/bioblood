@@ -1,0 +1,135 @@
+{
+ "task": "P01",
+ "example": true,
+ "tests": [
+  {
+   "name": "mixed reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "random reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no trimming",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "quality equal to the limit",
+   "why": "15",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "random reads with N",
+   "why": "13",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "nothing kept",
+   "why": "14",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "reads_in\t0\nreads_kept\t0\nbases_in\t0\nbases_kept\t0\nmean_quality\tNA\ngc_percent\tNA\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "reads_in\t2\nreads_kept\t1\nbases_in\t8\nbases_kept\t8\nmean_quality\t40.00\ngc_percent\t50.00\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": []
+}

@@ -1,0 +1,172 @@
+{
+ "task": "P04",
+ "example": true,
+ "tests": [
+  {
+   "name": "relatives and strangers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "only the top 3",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "equal scores",
+   "why": "22",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one long gap",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "gap of one",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "B, Z and X",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "~/Build/blood-vs-python-runs/vague/P04-request-1/./app.py\", line 84, in <module>\n    sys.exit(main(sys.argv))\n             ^^^^^^^^^^^^^^\n  File \"~/Build/blood-vs-python-runs/vague/P04-request-1/./app.py\", line 71, in main\n    score = aligner.score(query_seq, target_seq)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Build/blood-vs-python-runs/tools/py-lib/lib/python3.12/site-packages/Bio/Align/__init__.py\", line 5403, in score\n    return super().score(sA, sB, strand)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: sequence has zero length\n",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "~/Build/blood-vs-python-runs/vague/P04-request-1/./app.py\", line 84, in <module>\n    sys.exit(main(sys.argv))\n             ^^^^^^^^^^^^^^\n  File \"~/Build/blood-vs-python-runs/vague/P04-request-1/./app.py\", line 71, in main\n    score = aligner.score(query_seq, target_seq)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/Build/blood-vs-python-runs/tools/py-lib/lib/python3.12/site-packages/Bio/Align/__init__.py\", line 5403, in score\n    return super().score(sA, sB, strand)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: sequence has zero length\n",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\tq\t700\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\todd\t9\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tq\t700\n2\todd\t9\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty query file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 21,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\ta\t52\n2\tb\t51\n",
+   "stderr": ""
+  },
+  {
+   "question": 23,
+   "exit": 0,
+   "stdout": "rank\tid\tscore\n1\tb\t33\n2\ta\t0\n",
+   "stderr": ""
+  }
+ ]
+}

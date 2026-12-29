@@ -226,4 +226,4 @@ were chosen by a machine and are the ones that matter.
 mattered. B2 adds that comparison.
 
 **Note, 28 December 2026, after review.** No new experiment. Three analyses were added that were not planned: the worked example alone, *t* intervals and sign-flip tests, and leaving out one program at a time
-(`followup/`, `results/followup/`). The next experiment, D, is only a plan (`vague/PLAN.md`).
+(`followup/`, `results/followup/`). Experiment D has its own plan (`vague/PLAN.md`).

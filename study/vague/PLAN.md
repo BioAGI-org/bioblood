@@ -1,5 +1,7 @@
 # Experiment D: vague requests
 
+**Status: the pilot ran on 29 December 2026. 1 of 10 programs failed, and the rule needed 8, so stage 2 does not go ahead. See [the results](../results/vague/RESULTS.md).**
+
 *Plan, version 5, 29 December 2026. Revised after four reviews (`../REVIEW_RESPONSE.md`) and an expert's answers (`EXPERT_SUMMARY.md`). Dan has agreed to the pilot. This version was pushed before any agent ran.*
 
 ## Why

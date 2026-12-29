@@ -1,0 +1,15 @@
+P02-request-1	12	nothing	reads GCR as A without comment; ASSUMPTIONS.md says X
+P08-request-1	12	message	says 1 codon was skipped, and why
+P10-request-1	12	nothing	a site that might be there is not mentioned; the choice is in ASSUMPTIONS.md
+P02-request-1	16	nothing	reports the longer only; the choice is in ASSUMPTIONS.md
+P02-request-1	17	nothing	leaves it out; the choice is in ASSUMPTIONS.md
+P03-request-1	19	refused	names the primer and the letter
+P03-request-1	20	message	warns that the temperature is not reliable
+P04-request-1	21	nothing	scores U as X; the choice is in ASSUMPTIONS.md
+P04-request-1	23	output	lists the protein with its score of 0
+P05-request-1	24	nothing	
+P05-request-1	25	nothing	
+P05-request-1	26	refused	gives both lengths
+P05-request-1	27	nothing	lists the later change as missense
+P06-request-1	28	message	names the protein and the letter, and gives NA
+P07-request-1	30	nothing	counts N as a mismatch

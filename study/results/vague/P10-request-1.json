@@ -1,0 +1,210 @@
+{
+ "task": "P10",
+ "example": true,
+ "tests": [
+  {
+   "name": "four letters, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "four letters, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "ambiguous site, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nv0\t23\t2,3,16,29,34,73,131,241,284,408,415,438,448,658,662,678\t210,124,110,58,47,43,39,23,16,13,13,10,7,5,4,2,1\nv1\t5\t2,22,37,70\t33,33,20,15,2\nv2\t19\t2,21,55,56,106,123,175,176,344,370,412,421,546\t168,125,52,50,42,42,34,26,19,17,9,2,1,1\nv3\t3\t12,17\t12,12,5\nv4\t20\t75,99,109,121,175,235,266,316,405,420,451,479,584\t105,89,75,72,60,54,50,31,31,28,24,15,12,10\nv5\t8\t3,22,141,166,192\t119,110,26,25,19,3\nv6\t20\t34,44,48,54,79,183,253,284,310,346,368,388,407,425,506,594,613\t104,88,81,70,36,34,31,26,25,22,21,20,19,19,18,10,6,4\nv7\t36\t20,49,208,248,259,260,283,321,334,349,394,426,427,446,450,494,534,548,614,625,633,670,694,712,754,791,803\t159,66,45,44,42,40,40,38,37,37,32,29,24,23,20,19,18,17,15,14,13,12,11,11,8,4,1,1\nv8\t12\t28,151,166,167,210,270,280,380\t123,100,60,43,36,28,15,10,1\nv9\t24\t38,74,92,93,180,204,230,262,310,364,388,402,426,427,431,432,679\t247,87,54,48,38,36,32,26,24,24,24,18,15,14,4,1,1,1\nv10\t29\t4,59,150,194,262,295,348,377,396,430,530,534,557,576,660,710,715,721,798,860\t100,91,84,77,68,62,55,53,50,44,34,33,29,29,23,19,19,6,5,4,4\nv11\t17\t69,100,164,224,232,285,295,303,434,449,472,553,560\t131,81,69,64,60,58,53,31,23,15,10,8,8,7\n",
+   "stderr": "",
+   "want": "id\tsites\tcuts\tfragments\nv0\t13\t2,29,73,131,241,284,408,415,438,448,658,662,678\t210,124,110,58,47,44,43,27,23,16,10,7,4,2\nv1\t2\t2,37\t66,35,2\nv2\t7\t2,21,55,123,175,344,412\t176,169,68,68,52,34,19,2\nv3\t2\t12,17\t12,12,5\nv4\t8\t75,99,121,175,266,405,451,584\t139,133,91,75,72,54,46,24,22\nv5\t3\t3,22,192\t170,110,19,3\nv6\t12\t34,44,79,183,253,284,310,368,388,425,506,594\t104,88,81,70,58,40,37,35,34,31,26,20,10\nv7\t15\t20,248,259,321,334,394,426,446,494,534,548,625,754,791,803\t228,129,77,62,60,48,40,37,32,20,20,17,14,13,12,11\nv8\t5\t166,210,270,280,380\t166,100,60,44,36,10\nv9\t12\t38,74,92,180,204,230,310,364,402,426,431,679\t248,88,80,54,38,38,36,26,24,24,18,15,5\nv10\t16\t4,59,194,262,295,348,377,430,530,534,557,660,710,715,721,798\t135,103,100,91,77,68,55,53,53,50,33,29,23,6,5,4,4\nv11\t7\t69,224,232,285,449,472,560\t164,155,88,69,58,53,23,8\n"
+  },
+  {
+   "name": "ambiguous site, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nv0\t23\t2,3,16,29,34,73,131,241,284,408,415,438,448,658,662,678\t210,124,110,58,49,43,39,23,16,13,13,10,7,5,4,1\nv1\t5\t2,22,37,70\t35,33,20,15\nv2\t19\t2,21,55,56,106,123,175,176,344,370,412,421,546\t168,125,52,50,44,42,34,26,19,17,9,1,1\nv3\t3\t12,17\t24,5\nv4\t20\t75,99,109,121,175,235,266,316,405,420,451,479,584\t147,105,89,60,54,50,31,31,28,24,15,12,10\nv5\t8\t3,22,141,166,192\t119,113,26,25,19\nv6\t20\t34,44,48,54,79,183,253,284,310,346,368,388,407,425,506,594,613\t104,88,81,70,55,36,31,26,25,22,20,19,19,18,10,6,4\nv7\t36\t20,49,208,248,259,260,283,321,334,349,394,426,427,446,450,494,534,548,614,625,633,670,694,712,754,791,803\t159,66,45,44,42,40,40,38,37,37,37,32,29,24,23,19,18,15,14,13,12,11,11,8,4,1,1\nv8\t12\t28,151,166,167,210,270,280,380\t123,100,64,60,43,15,10,1\nv9\t24\t38,74,92,93,180,204,230,262,310,364,388,402,426,427,431,432,679\t247,87,54,53,48,36,32,26,24,24,24,18,14,4,1,1,1\nv10\t29\t4,59,150,194,262,295,348,377,396,430,530,534,557,576,660,710,715,721,798,860\t100,91,84,77,68,62,55,53,50,44,34,33,33,29,23,19,19,6,5,4\nv11\t17\t69,100,164,224,232,285,295,303,434,449,472,553,560\t131,127,81,64,60,53,31,23,15,10,8,8,7\n",
+   "stderr": "",
+   "want": "id\tsites\tcuts\tfragments\nv0\t13\t2,29,73,131,241,284,408,415,438,448,658,662,678\t210,124,110,58,49,44,43,27,23,16,10,7,4\nv1\t2\t2,37\t68,35\nv2\t7\t2,21,55,123,175,344,412\t178,169,68,68,52,34,19\nv3\t2\t12,17\t24,5\nv4\t8\t75,99,121,175,266,405,451,584\t147,139,133,91,54,46,24,22\nv5\t3\t3,22,192\t170,113,19\nv6\t12\t34,44,79,183,253,284,310,368,388,425,506,594\t104,88,81,74,70,58,37,35,31,26,20,10\nv7\t15\t20,248,259,321,334,394,426,446,494,534,548,625,754,791,803\t228,129,77,62,60,48,40,37,37,32,20,14,13,12,11\nv8\t5\t166,210,270,280,380\t202,100,60,44,10\nv9\t12\t38,74,92,180,204,230,310,364,402,426,431,679\t248,88,80,54,53,38,36,26,24,24,18,5\nv10\t16\t4,59,194,262,295,348,377,430,530,534,557,660,710,715,721,798\t135,103,100,95,77,68,55,53,53,50,33,29,23,6,5,4\nv11\t7\t69,224,232,285,449,472,560\t164,155,127,88,53,23,8\n"
+  },
+  {
+   "name": "two cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no cuts",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no cuts, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one cut, circular",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site across the join, linear",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "site only on the opposite strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a site on each strand",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a site on each strand, circular",
+   "why": "erratum 1",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "want": ""
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "crash",
+   "exit": 1,
+   "stdout": "",
+   "stderr": "ng of the\nfile.\n\n(2) Use SeqIO.parse with the 'fasta-pearson' format instead of 'fasta'. This\nformat is consistent with the FASTA format defined by William Pearson's FASTA\naligner software. This format allows for comments before the first sequence;\nlines starting with the ';' character anywhere in the file are also regarded\nas comment lines and are ignored.\n\n(3) Use the 'fasta-blast' format. This format regards any lines \"starting with\n'!', '#', or ';' as comment lines. The 'fasta-blast' format may be safer than\nthe 'fasta-pearson' format, as it explicitly indicates which lines are comments.\n\n",
+   "want": ""
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nnone\t0\t-\t-\nx\t0\t-\t4\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nnone\t0\t-\t-\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nx\t0\t-\t4\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nodd\t0\t-\t7\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t0\t-\t4\nodd\t0\t-\t6\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "id\tsites\tcuts\tfragments\nx\t1\t4\t18,4\n",
+   "stderr": ""
+  }
+ ]
+}

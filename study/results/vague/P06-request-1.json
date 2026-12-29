@@ -1,0 +1,140 @@
+{
+ "task": "P06",
+ "example": true,
+ "tests": [
+  {
+   "name": "random proteins",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one letter each",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "odd and even numbers of C",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "stop at the end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\n",
+   "stderr": "warning: no FASTA records found in /proteins.fasta\n",
+   "want": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nnone\t0\tNA\tNA\tNA\tNA\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "stderr": "warning: none: empty sequence; values set to NA\n",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nnone\t0\tNA\tNA\tNA\tNA\n",
+   "stderr": "warning: none: empty sequence; values set to NA\n",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nx\t4\t564.70\t-0.9000\t0.2500\t5500\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nodd\t7\tNA\tNA\tNA\tNA\n",
+   "stderr": "warning: odd: non-standard residues: 1; values set to NA\n",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t4\t564.70\t-0.9000\t0.2500\t5500\nodd\t6\t480.56\t1.3000\t0.0000\t125\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "the letter ß in a protein",
+   "why": "11, erratum 2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 28,
+   "exit": 0,
+   "stdout": "id\tlength\tweight\tgravy\taromaticity\textinction\nx\t5\tNA\tNA\tNA\tNA\n",
+   "stderr": "warning: x: non-standard residues: X; values set to NA\n"
+  }
+ ]
+}

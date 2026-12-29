@@ -1,0 +1,156 @@
+{
+ "task": "P08",
+ "example": true,
+ "tests": [
+  {
+   "name": "table 1",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "table 2",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "table 11",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "codons with N",
+   "why": "32",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t0\tNA\nAAC\tN\t0\tNA\nAAG\tK\t0\tNA\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t0\tNA\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "0 genes, 0 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "2 genes, 2 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "2 genes, 2 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t2\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t2\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "2 genes, 4 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\t0.0000\nACC\tT\t0\t0.0000\nACG\tT\t1\t1.0000\nACT\tT\t0\t0.0000\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "2 genes, 3 codons counted, 1 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t1\t1.0000\nAAC\tN\t0\tNA\nAAG\tK\t0\t0.0000\nAAT\tN\t0\tNA\nACA\tT\t0\t0.0000\nACC\tT\t0\t0.0000\nACG\tT\t2\t1.0000\nACT\tT\t0\t0.0000\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\tNA\nGCC\tA\t0\tNA\nGCG\tA\t0\tNA\nGCT\tA\t0\tNA\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t0\tNA\nTAC\tY\t0\tNA\nTAG\t*\t0\tNA\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\tNA\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "2 genes, 4 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t14\t0.4516\nAAC\tN\t18\t0.6000\nAAG\tK\t17\t0.5484\nAAT\tN\t12\t0.4000\nACA\tT\t25\t0.3012\nACC\tT\t17\t0.2048\nACG\tT\t27\t0.3253\nACT\tT\t14\t0.1687\nAGA\tR\t16\t0.1404\nAGC\tS\t14\t0.1386\nAGG\tR\t20\t0.1754\nAGT\tS\t21\t0.2079\nATA\tI\t23\t0.3194\nATC\tI\t27\t0.3750\nATG\tM\t27\t1.0000\nATT\tI\t22\t0.3056\nCAA\tQ\t12\t0.5000\nCAC\tH\t24\t0.5854\nCAG\tQ\t12\t0.5000\nCAT\tH\t17\t0.4146\nCCA\tP\t18\t0.2368\nCCC\tP\t21\t0.2763\nCCG\tP\t18\t0.2368\nCCT\tP\t19\t0.2500\nCGA\tR\t13\t0.1140\nCGC\tR\t24\t0.2105\nCGG\tR\t18\t0.1579\nCGT\tR\t23\t0.2018\nCTA\tL\t27\t0.2269\nCTC\tL\t22\t0.1849\nCTG\tL\t18\t0.1513\nCTT\tL\t19\t0.1597\nGAA\tE\t20\t0.5405\nGAC\tD\t26\t0.6047\nGAG\tE\t17\t0.4595\nGAT\tD\t17\t0.3953\nGCA\tA\t19\t0.2375\nGCC\tA\t15\t0.1875\nGCG\tA\t28\t0.3500\nGCT\tA\t18\t0.2250\nGGA\tG\t25\t0.3472\nGGC\tG\t20\t0.2778\nGGG\tG\t11\t0.1528\nGGT\tG\t16\t0.2222\nGTA\tV\t17\t0.2429\nGTC\tV\t17\t0.2429\nGTG\tV\t24\t0.3429\nGTT\tV\t12\t0.1714\nTAA\t*\t14\t0.2979\nTAC\tY\t21\t0.5250\nTAG\t*\t17\t0.3617\nTAT\tY\t19\t0.4750\nTCA\tS\t17\t0.1683\nTCC\tS\t22\t0.2178\nTCG\tS\t13\t0.1287\nTCT\tS\t14\t0.1386\nTGA\t*\t16\t0.3404\nTGC\tC\t25\t0.6098\nTGG\tW\t22\t1.0000\nTGT\tC\t16\t0.3902\nTTA\tL\t14\t0.1176\nTTC\tF\t27\t0.5745\nTTG\tL\t19\t0.1597\nTTT\tF\t20\t0.4255\n",
+   "stderr": "13 genes, 1217 codons counted, 0 codons skipped (contain a base other than ACGT)\n",
+   "want": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "codon\tamino\tcount\tfraction\nAAA\tK\t0\tNA\nAAC\tN\t0\tNA\nAAG\tK\t0\tNA\nAAT\tN\t0\tNA\nACA\tT\t0\tNA\nACC\tT\t0\tNA\nACG\tT\t0\tNA\nACT\tT\t0\tNA\nAGA\tR\t0\tNA\nAGC\tS\t0\tNA\nAGG\tR\t0\tNA\nAGT\tS\t0\tNA\nATA\tI\t0\tNA\nATC\tI\t0\tNA\nATG\tM\t1\t1.0000\nATT\tI\t0\tNA\nCAA\tQ\t0\tNA\nCAC\tH\t0\tNA\nCAG\tQ\t0\tNA\nCAT\tH\t0\tNA\nCCA\tP\t0\tNA\nCCC\tP\t0\tNA\nCCG\tP\t0\tNA\nCCT\tP\t0\tNA\nCGA\tR\t0\tNA\nCGC\tR\t0\tNA\nCGG\tR\t0\tNA\nCGT\tR\t0\tNA\nCTA\tL\t0\tNA\nCTC\tL\t0\tNA\nCTG\tL\t0\tNA\nCTT\tL\t0\tNA\nGAA\tE\t0\tNA\nGAC\tD\t0\tNA\nGAG\tE\t0\tNA\nGAT\tD\t0\tNA\nGCA\tA\t0\t0.0000\nGCC\tA\t0\t0.0000\nGCG\tA\t0\t0.0000\nGCT\tA\t1\t1.0000\nGGA\tG\t0\tNA\nGGC\tG\t0\tNA\nGGG\tG\t0\tNA\nGGT\tG\t0\tNA\nGTA\tV\t0\tNA\nGTC\tV\t0\tNA\nGTG\tV\t0\tNA\nGTT\tV\t0\tNA\nTAA\t*\t1\t1.0000\nTAC\tY\t0\tNA\nTAG\t*\t0\t0.0000\nTAT\tY\t0\tNA\nTCA\tS\t0\tNA\nTCC\tS\t0\tNA\nTCG\tS\t0\tNA\nTCT\tS\t0\tNA\nTGA\t*\t0\t0.0000\nTGC\tC\t0\tNA\nTGG\tW\t0\tNA\nTGT\tC\t0\tNA\nTTA\tL\t0\tNA\nTTC\tF\t0\tNA\nTTG\tL\t0\tNA\nTTT\tF\t0\tNA\n",
+   "stderr": "1 genes, 3 codons counted, 1 codons skipped (contain a base other than ACGT)\n"
+  }
+ ]
+}

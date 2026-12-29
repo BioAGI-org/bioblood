@@ -1,0 +1,194 @@
+{
+ "task": "P02",
+ "example": true,
+ "tests": [
+  {
+   "name": "random genome",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t85\t273\t62\tMSRHRRNAEVHPNVRADDLHFAPFCLTHRTKVTSRILACGILKCSTEPWAEAPSRTKISSYR\nseq0\t+\t296\t445\t49\tMPSWLEQLSFRALQSVQSDSITQTRNSYALQPTSGKRNSGLACEKWHFA\nseq0\t+\t770\t859\t29\tMVPKQHFPFHPLASLHSKTPSLSHYNRAG\nseq0\t-\t683\t787\t34\tMLFGNHILFLGRCSARRGHAASTRTLVNPKLGGE\nseq0\t-\t461\t538\t25\tMLRCDKRRKLRTLRNLRAASLAIHC\nseq0\t-\t366\t443\t25\tMRNAISRKQGPNSFSHWLVATHKSF\nseq0\t-\t353\t436\t27\tMPFLASKARIPFPTGWLQRIRVSSLRN\nseq1\t+\t413\t574\t53\tMILRRPCRTVSLLERYHRSKKINALCFSGSRAAFALPSRTVRLRTQGLSPKSY\nseq1\t+\t480\t656\t58\tMPCAFQGAGLRLHCRHERCAYAHKDYPRNRIKTESTVRLKQAPWPIQTAYVSPFYKIK\nseq1\t-\t372\t518\t48\tMQTQPGSLKSTRHLFSWIDDNARAEKPFDKDVGVSLCLMQIPCTCRYL\nseq1\t-\t82\t171\t29\tMRTPSGDITCKCALHNLHKALDSTSRLNF\nseq2\t-\t592\t702\t36\tMVYPLRSPLWTPGFFRRKMGDSGQSRDLVDDRPPER\nseq2\t-\t269\t379\t36\tMHCNGLHWVRKTNSKLNVCERSPYGAMLPSRVTYVK\nseq3\t-\t352\t444\t30\tMSFTPSDCLYEATFILSSRISVPTLMPLPL\nseq3\t-\t333\t416\t27\tMKPPSYCRHGSVCRRLCLCLFNSPPAD\nseq4\t+\t526\t732\t68\tMVCAVGQGPTHIVHKTTGHPSLLIEGLVLILRVPLTVLSLLLFNFSRQAMAATLMIAQSRPYKVLNSA\nseq4\t-\t579\t674\t31\tMACREKLKRRRDRTVRGTLSIKTKPSISRLG\nseq4\t-\t480\t560\t26\tMCVGPCPTAHTISTVCEQHTRRCERR\nseq4\t-\t151\t300\t49\tMGGPLRAPWTVPFYAFNRLQLRKSLLPTYEYYHPSGTLEGYQVLLNASR\nseq5\t+\t540\t677\t45\tMTGIHLEPVFAYNSVECADGRKYHCSTLSPKPTRAITTPTLSAMS\nseq5\t+\t748\t837\t29\tMPVQLARRHYAYLEITPCVTPGVLILRVR\nseq5\t-\t92\t187\t31\tMSRHRGVSQNQFSDTSHALELPREVNHILGQ\nseq6\t+\t69\t266\t65\tMLKNPPLPDVVTLVPGEGVGKAPDKLATSSACSNERPTNPKLLTRDVIPTESHWSQPRGRQAGSL\nseq6\t+\t266\t493\t75\tMSVLRRRAAQRWSGAPTNLPSPFGRSFLVTPELLFPYHEKAQSLRESTFHNGLRVGESSHKADYRPWPPMVGAAK\nseq6\t+\t378\t479\t33\tMRKLSHCV",
+   "stderr": "",
+   "want": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t85\t273\t62\tMSRHRRNAEVHPNVRADDLHFAPFCLTHRTKVTSRILACGILKCSTEPWAEAPSRTKISSYR\nseq0\t+\t296\t445\t49\tMPSWLEQLSFRALQSVQSDSITQTRNSYALQPTSGKRNSGLACEKWHFA\nseq0\t-\t353\t436\t27\tMPFLASKARIPFPTGWLQRIRVSSLRN\nseq0\t-\t366\t443\t25\tMRNAISRKQGPNSFSHWLVATHKSF\nseq0\t-\t461\t538\t25\tMLRCDKRRKLRTLRNLRAASLAIHC\nseq0\t-\t683\t787\t34\tMLFGNHILFLGRCSARRGHAASTRTLVNPKLGGE\nseq0\t+\t770\t859\t29\tMVPKQHFPFHPLASLHSKTPSLSHYNRAG\nseq1\t-\t82\t171\t29\tMRTPSGDITCKCALHNLHKALDSTSRLNF\nseq1\t-\t372\t518\t48\tMQTQPGSLKSTRHLFSWIDDNARAEKPFDKDVGVSLCLMQIPCTCRYL\nseq1\t+\t413\t574\t53\tMILRRPCRTVSLLERYHRSKKINALCFSGSRAAFALPSRTVRLRTQGLSPKSY\nseq1\t+\t480\t656\t58\tMPCAFQGAGLRLHCRHERCAYAHKDYPRNRIKTESTVRLKQAPWPIQTAYVSPFYKIK\nseq2\t-\t269\t379\t36\tMHCNGLHWVRKTNSKLNVCERSPYGAMLPSRVTYVK\nseq2\t-\t592\t702\t36\tMVYPLRSPLWTPGFFRRKMGDSGQSRDLVDDRPPER\nseq3\t-\t333\t416\t27\tMKPPSYCRHGSVCRRLCLCLFNSPPAD\nseq3\t-\t352\t444\t30\tMSFTPSDCLYEATFILSSRISVPTLMPLPL\nseq4\t-\t151\t300\t49\tMGGPLRAPWTVPFYAFNRLQLRKSLLPTYEYYHPSGTLEGYQVLLNASR\nseq4\t-\t480\t560\t26\tMCVGPCPTAHTISTVCEQHTRRCERR\nseq4\t+\t526\t732\t68\tMVCAVGQGPTHIVHKTTGHPSLLIEGLVLILRVPLTVLSLLLFNFSRQAMAATLMIAQSRPYKVLNSA\nseq4\t-\t579\t674\t31\tMACREKLKRRRDRTVRGTLSIKTKPSISRLG\nseq5\t-\t92\t187\t31\tMSRHRGVSQNQFSDTSHALELPREVNHILGQ\nseq5\t+\t540\t677\t45\tMTGIHLEPVFAYNSVECADGRKYHCSTLSPKPTRAITTPTLSAMS\nseq5\t+\t748\t837\t29\tMPVQLARRHYAYLEITPCVTPGVLILRVR\nseq6\t+\t69\t266\t65\tMLKNPPLPDVVTLVPGEGVGKAPDKLATSSACSNERPTNPKLLTRDVIPTESHWSQPRGRQAGSL\nseq6\t-\t144\t227\t27\tMRFGRNYISSQELRVGRTLITASGRRR\nseq6\t+\t266\t493\t75\tMSVLRRRAAQRWSGAPTNLPSPFGRSFLVTPELLFPYHEKAQSLRESTFHNGLRVG"
+  },
+  {
+   "name": "short random sequences",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t9\t77\t22\tMANPLRIPDNEWIKVLPWPTAR\nseq0\t+\t37\t114\t25\tMSGSKSFLGPPHGEAAGPLYVQTGR\nseq1\t+\t91\t150\t19\tMRGRTSWGSLRSYWRMGAH\nseq1\t-\t159\t191\t10\tMSCTQLVPFP\nseq2\t-\t50\t157\t35\tMGFSYKGRAYLPSCCSARRPQNRPGVDLPLPPLQL\nseq2\t-\t12\t53\t13\tMIASLISDRRDEL\nseq3\t+\t64\t96\t10\tMSRITNKGGD\nseq3\t+\t123\t155\t10\tMCLVFRTNRT\nseq3\t-\t77\t124\t15\tMIAFRAEQVFSRLPC\nseq4\t+\t18\t74\t18\tMPRAAGVSSHPAAANYSP\nseq4\t+\t136\t180\t14\tMTAFRASIHHLPAL\nseq4\t-\t96\t194\t32\tMFACPYSAGKWWIDARKAVIGKSNGYLRMTPI\nseq5\t+\t48\t140\t30\tMRLSLRANTCARGIGLKEPHVPTSFTHATL\nseq5\t-\t35\t88\t17\tMPLAQVLALRLSLICIL\nseq6\t+\t92\t133\t13\tMEAHELMGVRVLI\nseq6\t-\t47\t103\t18\tMCFHSGGNNSGSLIPMVK\nseq7\t+\t50\t112\t20\tMITAHSHNRCGSIVRGPNSS\nseq8\t+\t126\t185\t19\tMPPWCRLRGGGTYYSRGHA\nseq9\t+\t34\t75\t13\tMLLTYGAWTDDSV\nseq10\t-\t1\t63\t20\tMVKDWDLSLVGPRSAGMIFR\nseq11\t-\t75\t140\t21\tMLCTEIRARQLTNPQRSVHKV\nseq11\t-\t61\t135\t24\tMYGDSCSSANQPATFSAQSMMAPS\n",
+   "stderr": "",
+   "want": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t9\t77\t22\tMANPLRIPDNEWIKVLPWPTAR\nseq0\t+\t37\t114\t25\tMSGSKSFLGPPHGEAAGPLYVQTGR\nseq1\t+\t91\t150\t19\tMRGRTSWGSLRSYWRMGAH\nseq1\t-\t159\t191\t10\tMSCTQLVPFP\nseq2\t-\t12\t53\t13\tMIASLISDRRDEL\nseq2\t-\t50\t157\t35\tMGFSYKGRAYLPSCCSARRPQNRPGVDLPLPPLQL\nseq3\t+\t64\t96\t10\tMSRITNKGGD\nseq3\t-\t77\t124\t15\tMIAFRAEQVFSRLPC\nseq3\t+\t123\t155\t10\tMCLVFRTNRT\nseq4\t+\t18\t74\t18\tMPRAAGVSSHPAAANYSP\nseq4\t-\t96\t194\t32\tMFACPYSAGKWWIDARKAVIGKSNGYLRMTPI\nseq4\t+\t136\t180\t14\tMTAFRASIHHLPAL\nseq5\t-\t35\t88\t17\tMPLAQVLALRLSLICIL\nseq5\t+\t48\t140\t30\tMRLSLRANTCARGIGLKEPHVPTSFTHATL\nseq6\t-\t47\t103\t18\tMCFHSGGNNSGSLIPMVK\nseq6\t+\t92\t133\t13\tMEAHELMGVRVLI\nseq7\t+\t50\t112\t20\tMITAHSHNRCGSIVRGPNSS\nseq8\t+\t126\t185\t19\tMPPWCRLRGGGTYYSRGHA\nseq9\t+\t34\t75\t13\tMLLTYGAWTDDSV\nseq10\t-\t1\t63\t20\tMVKDWDLSLVGPRSAGMIFR\nseq11\t-\t61\t135\t24\tMYGDSCSSANQPATFSAQSMMAPS\nseq11\t-\t75\t140\t21\tMLCTEIRARQLTNPQRSVHKV\n"
+  },
+  {
+   "name": "forward and reverse",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "start again after a stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "N in a codon",
+   "why": "18",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "exactly the limit",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one below the limit",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a sequence shorter than a codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a limit of 20 digits",
+   "why": "erratum 3",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t85\t273\t62\tMSRHRRNAEVHPNVRADDLHFAPFCLTHRTKVTSRILACGILKCSTEPWAEAPSRTKISSYR\nseq0\t+\t296\t445\t49\tMPSWLEQLSFRALQSVQSDSITQTRNSYALQPTSGKRNSGLACEKWHFA\nseq0\t+\t770\t859\t29\tMVPKQHFPFHPLASLHSKTPSLSHYNRAG\nseq0\t-\t683\t787\t34\tMLFGNHILFLGRCSARRGHAASTRTLVNPKLGGE\nseq0\t-\t461\t538\t25\tMLRCDKRRKLRTLRNLRAASLAIHC\nseq0\t-\t366\t443\t25\tMRNAISRKQGPNSFSHWLVATHKSF\nseq0\t-\t353\t436\t27\tMPFLASKARIPFPTGWLQRIRVSSLRN\nseq1\t+\t413\t574\t53\tMILRRPCRTVSLLERYHRSKKINALCFSGSRAAFALPSRTVRLRTQGLSPKSY\nseq1\t+\t480\t656\t58\tMPCAFQGAGLRLHCRHERCAYAHKDYPRNRIKTESTVRLKQAPWPIQTAYVSPFYKIK\nseq1\t-\t372\t518\t48\tMQTQPGSLKSTRHLFSWIDDNARAEKPFDKDVGVSLCLMQIPCTCRYL\nseq1\t-\t82\t171\t29\tMRTPSGDITCKCALHNLHKALDSTSRLNF\nseq2\t-\t592\t702\t36\tMVYPLRSPLWTPGFFRRKMGDSGQSRDLVDDRPPER\nseq2\t-\t269\t379\t36\tMHCNGLHWVRKTNSKLNVCERSPYGAMLPSRVTYVK\nseq3\t-\t352\t444\t30\tMSFTPSDCLYEATFILSSRISVPTLMPLPL\nseq3\t-\t333\t416\t27\tMKPPSYCRHGSVCRRLCLCLFNSPPAD\nseq4\t+\t526\t732\t68\tMVCAVGQGPTHIVHKTTGHPSLLIEGLVLILRVPLTVLSLLLFNFSRQAMAATLMIAQSRPYKVLNSA\nseq4\t-\t579\t674\t31\tMACREKLKRRRDRTVRGTLSIKTKPSISRLG\nseq4\t-\t480\t560\t26\tMCVGPCPTAHTISTVCEQHTRRCERR\nseq4\t-\t151\t300\t49\tMGGPLRAPWTVPFYAFNRLQLRKSLLPTYEYYHPSGTLEGYQVLLNASR\nseq5\t+\t540\t677\t45\tMTGIHLEPVFAYNSVECADGRKYHCSTLSPKPTRAITTPTLSAMS\nseq5\t+\t748\t837\t29\tMPVQLARRHYAYLEITPCVTPGVLILRVR\nseq5\t-\t92\t187\t31\tMSRHRGVSQNQFSDTSHALELPREVNHILGQ\nseq6\t+\t69\t266\t65\tMLKNPPLPDVVTLVPGEGVGKAPDKLATSSACSNERPTNPKLLTRDVIPTESHWSQPRGRQAGSL\nseq6\t+\t266\t493\t75\tMSVLRRRAAQRWSGAPTNLPSPFGRSFLVTPELLFPYHEKAQSLRESTFHNGLRVGESSHKADYRPWPPMVGAAK\nseq6\t+\t378\t479\t33\tMRKLSHCV",
+   "stderr": "",
+   "want": "id\tstrand\tstart\tend\tlength\tprotein\nseq0\t+\t85\t273\t62\tMSRHRRNAEVHPNVRADDLHFAPFCLTHRTKVTSRILACGILKCSTEPWAEAPSRTKISSYR\nseq0\t+\t296\t445\t49\tMPSWLEQLSFRALQSVQSDSITQTRNSYALQPTSGKRNSGLACEKWHFA\nseq0\t-\t353\t436\t27\tMPFLASKARIPFPTGWLQRIRVSSLRN\nseq0\t-\t366\t443\t25\tMRNAISRKQGPNSFSHWLVATHKSF\nseq0\t-\t461\t538\t25\tMLRCDKRRKLRTLRNLRAASLAIHC\nseq0\t-\t683\t787\t34\tMLFGNHILFLGRCSARRGHAASTRTLVNPKLGGE\nseq0\t+\t770\t859\t29\tMVPKQHFPFHPLASLHSKTPSLSHYNRAG\nseq1\t-\t82\t171\t29\tMRTPSGDITCKCALHNLHKALDSTSRLNF\nseq1\t-\t372\t518\t48\tMQTQPGSLKSTRHLFSWIDDNARAEKPFDKDVGVSLCLMQIPCTCRYL\nseq1\t+\t413\t574\t53\tMILRRPCRTVSLLERYHRSKKINALCFSGSRAAFALPSRTVRLRTQGLSPKSY\nseq1\t+\t480\t656\t58\tMPCAFQGAGLRLHCRHERCAYAHKDYPRNRIKTESTVRLKQAPWPIQTAYVSPFYKIK\nseq2\t-\t269\t379\t36\tMHCNGLHWVRKTNSKLNVCERSPYGAMLPSRVTYVK\nseq2\t-\t592\t702\t36\tMVYPLRSPLWTPGFFRRKMGDSGQSRDLVDDRPPER\nseq3\t-\t333\t416\t27\tMKPPSYCRHGSVCRRLCLCLFNSPPAD\nseq3\t-\t352\t444\t30\tMSFTPSDCLYEATFILSSRISVPTLMPLPL\nseq4\t-\t151\t300\t49\tMGGPLRAPWTVPFYAFNRLQLRKSLLPTYEYYHPSGTLEGYQVLLNASR\nseq4\t-\t480\t560\t26\tMCVGPCPTAHTISTVCEQHTRRCERR\nseq4\t+\t526\t732\t68\tMVCAVGQGPTHIVHKTTGHPSLLIEGLVLILRVPLTVLSLLLFNFSRQAMAATLMIAQSRPYKVLNSA\nseq4\t-\t579\t674\t31\tMACREKLKRRRDRTVRGTLSIKTKPSISRLG\nseq5\t-\t92\t187\t31\tMSRHRGVSQNQFSDTSHALELPREVNHILGQ\nseq5\t+\t540\t677\t45\tMTGIHLEPVFAYNSVECADGRKYHCSTLSPKPTRAITTPTLSAMS\nseq5\t+\t748\t837\t29\tMPVQLARRHYAYLEITPCVTPGVLILRVR\nseq6\t+\t69\t266\t65\tMLKNPPLPDVVTLVPGEGVGKAPDKLATSSACSNERPTNPKLLTRDVIPTESHWSQPRGRQAGSL\nseq6\t-\t144\t227\t27\tMRFGRNYISSQELRVGRTLITASGRRR\nseq6\t+\t266\t493\t75\tMSVLRRRAAQRWSGAPTNLPSPFGRSFLVTPELLFPYHEKAQSLRESTFHNGLRVG"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t30\t9\tMAKDWAKDW\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 12,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t18\t5\tMAAAA\n",
+   "stderr": ""
+  },
+  {
+   "question": 16,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\nx\t+\t1\t24\t7\tMAAMAAA\n",
+   "stderr": ""
+  },
+  {
+   "question": 17,
+   "exit": 0,
+   "stdout": "id\tstrand\tstart\tend\tlength\tprotein\n",
+   "stderr": ""
+  }
+ ]
+}

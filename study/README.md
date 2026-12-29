@@ -13,7 +13,7 @@ We committed each part's criteria before it ran. The history of this folder came
   full experiment is on hold until its tasks are harder.
 - [paper/PAPER.md](paper/PAPER.md): draft paper, revised after [four reviews](REVIEW_RESPONSE.md).
 - [ERRATA.md](ERRATA.md): known faults in our own materials.
-- [vague/PLAN.md](vague/PLAN.md): the next experiment. A plan only.
+- [results/vague/RESULTS.md](results/vague/RESULTS.md): experiment D, programs written from vague requests. The pilot is done, and by the [plan's](vague/PLAN.md) own rule it stops there.
 
 ## So far
 
@@ -21,6 +21,7 @@ We committed each part's criteria before it ran. The history of this folder came
 - One worked example, with no agent at all, catches 76% of those silent mistakes. It catches nearly all the obvious ones, but only 6 of the 53 subtle ones.
 - Agents' checks from a full specification catch 92 to 99%, and the subtle ones too (52 of 53 without a list). We have no evidence that giving them a list of properties helps.
 - None of these checks found an error in the science of one task. A reviewer did.
+- From a short request and one example, 1 of 10 programs gave a silent wrong answer on good input, but 9 of 10 did on damaged files.
 - A bioinformatician agreed with 20 of 34 rules in our task sheets, and disagreed with 10 ([summary](vague/EXPERT_SUMMARY.md)).
 
 The tasks, programs, tests, checks and reviews were all made by AI models. The one human expert so far is an author.

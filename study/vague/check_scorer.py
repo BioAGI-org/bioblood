@@ -36,6 +36,11 @@ for task, tests in build().items():
                 noticed += 1
 print("changes noticed:", noticed, "not noticed:", missed)
 
+for name in ("stop lost", "stop_lost", "stop-loss"):
+    row = "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\t"
+    assert agrees(row + name + "\n", row + "stop_lost\n", "P05")
+    assert not agrees(row + "missense\n", row + "stop_lost\n", "P05")
+
 for t in build()["P10"]:  # The strand tests agree with biop-ai's own enzyme.
     if t.why == "erratum 1":
         sequence, shape = t.files["sequences.fasta"].split("\n")[1], t.args[3]

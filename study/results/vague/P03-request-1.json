@@ -1,0 +1,96 @@
+{
+ "task": "P03",
+ "example": true,
+ "tests": [
+  {
+   "name": "random primers",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "self-complementary",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "every kind of end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one letter repeated",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no final line end",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "a name with no primer",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "digit in a primer",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "no arguments",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 19,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: line 1: 'a' has non-ACGT characters: N\n"
+  },
+  {
+   "question": 20,
+   "exit": 0,
+   "stdout": "name\tlength\tgc_percent\tself_complementary\ttm\na\t5\t40.00\tno\t-34.43\n",
+   "stderr": "warning: line 1: 'a' is only 5 bases; the melting temperature is not reliable for very short sequences\n"
+  }
+ ]
+}

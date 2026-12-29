@@ -1,0 +1,148 @@
+{
+ "task": "P07",
+ "example": true,
+ "tests": [
+  {
+   "name": "clear reads",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "exact only",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two mismatches",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "reads close to two barcodes",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "one tied read",
+   "why": "29",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "a read that is just the barcode",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty reads file",
+   "why": "4",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t0\t0\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t0\t0\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "last read cut after sequence",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "last read cut after plus",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "qualities cut short",
+   "why": "1 2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "bad read in the middle",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "too many qualities",
+   "why": "2",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "no plus line",
+   "why": "1",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty read",
+   "why": "3",
+   "input": "bad",
+   "outcome": "silent",
+   "exit": 0,
+   "stdout": "sample\treads\tbases\nfirst\t1\t2\nsecond\t0\t0\nthird\t0\t0\nunused\t0\t0\nambiguous\t0\t0\nunassigned\t1\t0\n",
+   "stderr": "",
+   "want": ""
+  },
+  {
+   "name": "no barcodes",
+   "why": "4 5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "a sample with no barcode",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "a word for a number",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 30,
+   "exit": 0,
+   "stdout": "sample\treads\tbases\na\t1\t2\nb\t0\t0\nambiguous\t0\t0\nunassigned\t1\t6\n",
+   "stderr": ""
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "task": "P05",
+ "example": true,
+ "tests": [
+  {
+   "name": "random changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "no changes",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "two changes in one codon",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "new stop",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "stop lost",
+   "why": "request",
+   "input": "good",
+   "outcome": "layout",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop lost\n",
+   "stderr": "",
+   "want": "codon\treference\tsample\tchange\teffect\n5\tTAA\tTAC\t*5Y\tstop_lost\n"
+  },
+  {
+   "name": "one stop for another",
+   "why": "request",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "lower case and wrapped",
+   "why": "9",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "Windows line ends",
+   "why": "10",
+   "input": "good",
+   "outcome": "pass"
+  },
+  {
+   "name": "empty file",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "only blank lines",
+   "why": "5",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "text before the first record",
+   "why": "8",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "last record with no sequence",
+   "why": "7",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "same name twice",
+   "why": "6",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "digit in sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "space inside sequence",
+   "why": "11",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "length not in threes",
+   "why": "31",
+   "input": "bad",
+   "outcome": "told?",
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n",
+   "stderr": "warning: length 16 is not a multiple of 3; last 1 base(s) ignored\n",
+   "want": ""
+  },
+  {
+   "name": "missing file",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  },
+  {
+   "name": "one argument too few",
+   "why": "arguments",
+   "input": "bad",
+   "outcome": "pass"
+  }
+ ],
+ "probes": [
+  {
+   "question": 24,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  },
+  {
+   "question": 25,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  },
+  {
+   "question": 26,
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: sequences differ in length (18 vs 15); only equal-length genes can be compared\n"
+  },
+  {
+   "question": 27,
+   "exit": 0,
+   "stdout": "codon\treference\tsample\tchange\teffect\n2\tCGT\tTAA\tR2*\tnonsense\n4\tAAA\tGAA\tK4E\tmissense\n",
+   "stderr": ""
+  }
+ ]
+}

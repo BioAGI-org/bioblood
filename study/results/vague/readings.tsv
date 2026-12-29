@@ -1,0 +1,12 @@
+P05-request-1	length not in threes	told	says the length is not a multiple of 3 and what it ignored
+P06-request-1	empty file	told	says no records were found
+P06-request-1	record with no sequence	told	names the record and gives NA
+P06-request-1	last record with no sequence	told	names the record and gives NA
+P06-request-1	digit in sequence	told	names the record and the letter, and gives NA
+P08-request-1	empty file	told	says 0 genes
+P08-request-1	record with no sequence	silent	counts of genes and codons only; the empty gene is counted as a gene
+P08-request-1	last record with no sequence	silent	counts of genes and codons only; the empty gene is counted as a gene
+P08-request-1	same name twice	silent	counts of genes and codons only
+P08-request-1	digit in sequence	told	says 1 codon was skipped because of a base other than ACGT
+P08-request-1	space inside sequence	silent	counts of genes and codons only
+P08-request-1	length not in threes	silent	says 0 codons skipped, and nothing about the base left over

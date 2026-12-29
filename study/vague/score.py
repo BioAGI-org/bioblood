@@ -45,7 +45,9 @@ def rows_of(text, task):
     if task == "P09":
         records = [part.split("\n", 1) for part in ("\n" + text.replace("\r", "")).split("\n>")[1:]]
         return [[*r[0].split(), "".join(r[1:]).replace("\n", "").upper()] for r in records]
-    return [re.sub(r",\s+", ",", line).split() for line in text.splitlines() if line.strip()]
+    lines = [re.sub(r",\s+", ",", line) for line in text.splitlines() if line.strip()]
+    # Split at tabs if there are any, so that a cell such as "stop lost" stays whole.
+    return [[cell.strip() for cell in line.split("\t")] if "\t" in line else line.split() for line in lines]
 
 
 def agrees(got, want, task):

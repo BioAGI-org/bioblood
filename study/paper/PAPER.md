@@ -1,6 +1,6 @@
 # What exposes silent errors in AI-written sequence utilities: a worked example, a second look, and the limits of both
 
-*Draft 3, 28 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a
+*Draft 4, 29 December 2026. Not peer reviewed. Revised after four internal reviews by AI agents; see `REVIEW_RESPONSE.md`. One author, a
 bioinformatician, has judged 34 of the rules in the tasks. No outside expert has reviewed the materials.*
 
 **Authors:** Dan Bolser *[further authors and affiliations to be confirmed]*. The software, experiments and this draft were produced with AI agents; see
@@ -18,7 +18,8 @@ decision rules were committed before each experiment. Several analyses, marked a
 **Results.** We found no clear difference between the languages. Of the planted mistakes, 43% were silent in Python with a type checker and 40% in Blood (difference 3
 points, 95% interval −3 to 9). Comparing the output with one worked example, with no agent involved, caught 76% of the silent mistakes (71 to 82%; added after review). It caught 292 of the 313 obvious ones, which broke most ordinary inputs, but only 6 of the 53 that broke only rare cases or bad
 input. The agents' checks caught 92% overall with the list of properties and 99% without, and those without caught 52 of the 53. The planned interval for that difference excluded zero, but a stricter test did not support it (p = 0.12). Neither the hidden tests nor
-the agents noticed that one task sheet was scientifically wrong. A reviewer did. A bioinformatician then disagreed with 10 of 34 rules in the task sheets.
+the agents noticed that one task sheet was scientifically wrong. A reviewer did. A bioinformatician then disagreed with 10 of 34 rules in the task sheets. In a pilot,
+ten agents wrote programs from a short request and one example. One program gave a silent wrong answer on good input, and nine did on damaged files.
 
 **Conclusions.** For small, fully specified utilities, one trusted worked example exposed most of the obvious planted errors, and an agent's checks were needed for the subtle ones, in either language. We found no evidence that a
 list of properties helped. No check written from a specification can find an error in the specification.
@@ -121,7 +122,12 @@ We ran each agent's command three times on the correct program, to look for fals
 A for that program and language: 227 in Python and 206 in Blood. The main measure was the share caught, with each program weighted equally, and intervals from
 resampling the ten programs. By design this leaves out mistakes that our hidden tests did not notice, and 38 silent mistakes in the shared files.
 
-### 2.5 Planning and records
+### 2.5 Pilot of experiment D: programs from vague requests
+
+Ten Claude Haiku 5.5 agents each wrote one Python program from a short request and one worked example, with biop-ai available. The tests were corrected for the faults in Section 3.5. We kept only those whose answer followed from the request or the example, or on
+which the expert had agreed with us: 88 of good input and 108 of input to refuse. A wrong answer was silent if no message named the problem. We had planned a larger experiment with second agents, to run only if at least 8 of the 10 programs gave a silent wrong answer on good input.
+
+### 2.6 Planning and records
 
 The question, main measures and decision rules of each experiment were committed to version control before it ran; the analysis code for experiment B was committed with its results. The dates come from our own
 computer, and the history was made public only when the work was finished, so no outside party can vouch for them. Experiment A was started, stopped before we looked at any result, and restarted, because a slow script risked false
@@ -234,6 +240,15 @@ here. Most of the work was done by trying every small input, trying random large
 BioBlood was checked in a similar way, with the original library as the reference. In a logged run, 23,675 alignments of sequences derived from real proteins agreed with biop-ai in score and printed layout, and 4.7 million search scores agreed with
 parasail. Agreement with an original reproduces its behaviour, right or wrong. Timings are given with the software.
 
+### 3.8 Programs from vague requests failed on damaged files, not ordinary ones
+
+One of the ten programs gave a silent wrong answer on good input, so the larger experiment did not go ahead (`results/vague/RESULTS.md`). That program had one wrong letter in its table for the opposite strand. It passed its worked example and the agent's own six tests, and was wrong only for enzyme sites with certain ambiguous letters.
+
+On damaged files, such as those with repeated names, empty records or digits in a sequence, nine of the ten programs gave at least one silent wrong answer, in 31% of these tests on average. In 9 of 15 cases of odd but real data, the program made a choice and did not tell the user.
+The enzyme program did cut on both strands, which our detailed task sheet had wrong.
+
+This is one run for each task, by one model, on utilities that biop-ai mostly covers. The example settled much that the request left open. We corrected one fault in our scorer after the run; it changed one result and not the decision.
+
 ## 4. Discussion
 
 We expected a strict language to prevent silent errors, and a list of properties to help agents find them. We found no clear support for either. One worked example
@@ -242,21 +257,22 @@ caught three quarters of the planted silent errors, nearly all of them the obvio
 A compiler can tell that a program is consistent. It cannot tell that `<` should have been `<=`. That knowledge must come from an example or a description of the problem. Both of ours came from the same specification, so neither could expose an error in it. In our enzyme task, two programs, a reference, a set of tests and four checking agents agreed on an answer that a molecular biologist would reject. Ron and colleagues found the same when many agents wrote one program. Shared
 failures often traced to the specification \[12\].
 
-Five practical points follow, for small utilities like these.
+Six practical points follow, for small utilities like these.
 
 - **Start with one worked example whose answer you trust.** It takes one command, and it catches obvious mistakes. Do not take a pass as proof, because it missed 47 of our 53 subtle mistakes.
 - **Then ask an agent for checks of rare cases and bad input.** Our worked examples missed most of these mistakes.
 - **Have someone who knows the science read the specification.** Tests and checks written from a specification cannot find an error in it.
+- **Ask for damaged files to be refused.** Programs written from a vague request mostly read them without complaint.
 - **When the data is odd but real, make the program say what it did.** A choice that is not stated is also a kind of silent error.
 - **Compare with established software on awkward cases, not only typical ones.** Ours used four enzymes of the same kind.
 
 ### Limitations
 
-- **Agents guarded correct programs.** They were told that the program was right. Whether they would find an error in a program that may be wrong is a different question, and the more useful one.
+- **Agents guarded correct programs.** They were told that the program was right. Whether they would find an error in a program that may be wrong is a different question, and the more useful one. Our pilot produced too few wrong programs to ask it.
 - **The worked examples were written by us**, to show the main features, and their answers came from the same reference as the hidden tests. So they could not disagree with our measure of a wrong answer. In practice
   someone has to establish the right answer first, and a careless example would catch less.
 - **We counted only mistakes our hidden tests could see.** Mistakes that none of them noticed (4%) were not given to the agents.
-- **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page.
+- **The specifications were unusually complete.** Much scientific code starts from a sentence, not a page. The pilot in Section 3.8 is a first step.
 - **Ten small, deterministic, single-file utilities are not bioinformatics.** There are no alignments in SAM format, variants, genome coordinates, joins between tables, statistics, random methods or large data. Many real silent errors
   arise in those.
 - **Few programs, one run in each cell, one model.** Only large effects could be seen, and one agent's choices could move an average. The two sets of agents ran at different times.
@@ -276,8 +292,8 @@ three quarters of the silent mistakes but few of the subtle ones. Agents' checks
 
 ## Use of AI
 
-Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial and wrote the checks in
-experiment B. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
+Claude Opus 5.6 wrote BioBlood, the ten programs, the tests, the properties, the analysis and this draft. Claude Haiku 5.5 agents did the trial, wrote the checks in
+experiment B and wrote the programs of the pilot. Four more Claude Opus 5.6 agents reviewed earlier versions. Dan Bolser proposed the comparison of Blood and Python, including agents writing pipelines and formal verification, chose the
 direction at each stage, approved each experiment, and gave the expert answers in Section 3.5.
 
 ## References
